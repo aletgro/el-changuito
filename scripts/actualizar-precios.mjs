@@ -94,7 +94,11 @@ const ITEMS = [
   { name: "Jabón Dove", q: "jabon dove", unit: "un", qty: 1, must: [/dove/i, /jab[óo]n/i], reject: [/l[íi]quido/i] },
   { name: "Jabón líquido manos", q: "jabon liquido manos", unit: "un", qty: 1, must: [/jab[óo]n l[íi]quido/i], reject: [/ropa|matic/i] },
   { name: "Jabón líquido ropa", q: "jabon liquido para ropa", unit: "l", qty: 3, must: [/jab[óo]n l[íi]quido|jab[óo]n para ropa/i], reject: [/manos|tocador|glicerina/i] },
-  { name: "Lavandina", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i], reject: [/ropa color/i] },
+  // Dos lavandinas desde el 20/11/2026: la de limpieza sigue el criterio de siempre (cualquiera, la más
+  // barata por litro); la de cocina es la COMÚN sin aditivos, la que sirve para desinfectar verduras
+  // y agua: nada de triple acción, gel, antisplash, perfumadas ni concentradas (otra dosis)
+  { name: "Lavandina para cocina", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i, /tradicional|cl[aá]sica|com[uú]n|original/i], reject: [/ropa|triple|gel\b|antisplash|lavanda|c[ií]trica|glaciar|perfum|aroma|fragancia|concentrad/i] },
+  { name: "Lavandina para limpieza", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i], reject: [/ropa color/i] },
   { name: "Limpia vidrios", q: "limpiavidrios", unit: "un", qty: 1, must: [/vidrio/i], reject: [/auto/i] },
   { name: "Papel higiénico", q: "papel higienico", unit: "m", qty: 120, must: [/higi[ée]nico/i], reject: [/h[úu]medo/i] },
   { name: "Pastilla inodoro", q: "pastilla inodoro", unit: "un", qty: 1, must: [/inodoro/i], reject: [] },

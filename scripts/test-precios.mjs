@@ -445,6 +445,27 @@ test("Sal fina: la ENTREfina no es sal fina aunque esté más barata (listado re
   assert.equal(elegir(itemDia("Sal fina 500 g"), [{ nombre: "Sal Entrefina DIA Parrillera 500 Gr.", precio: 900, lista: 900 }]), null);
 });
 
+test("Lavandinas: la de cocina es la común sin aditivos; la de limpieza, cualquiera (listado real de DIA, 20/11/2026)", () => {
+  const listado = [
+    { nombre: "Lavandina Clasica Heroe 1 Lt.", precio: 1160, lista: 1160 },
+    { nombre: "Lavandina Tradicional Dia 2 Lt.", precio: 2290, lista: 2290 },
+    { nombre: "Lavandina Común Odex 2 Lts.", precio: 2000, lista: 2000 },
+    { nombre: "Lavandina Concentrada Querubín 2 Lts.", precio: 2500, lista: 2500 },
+    { nombre: "Lavandina Ayudín Original 1 Lt.", precio: 1390, lista: 1390 },
+    { nombre: "Lavandina En Gel Heroe 700 Ml.", precio: 2800, lista: 2800 },
+    { nombre: "Lavandina DIA Triple Acción 1 Lt.", precio: 894, lista: 1490 }, // en oferta: la más barata, pero lleva detergente
+    { nombre: "Lavandina Ayudín Antisplash 1 Lt.", precio: 900, lista: 2390 },
+    { nombre: "Lavandina en Gel Ayudín Lavanda 700 Ml.", precio: 800, lista: 3850 },
+  ];
+  const cocina = elegir(itemDia("Lavandina para cocina"), listado);
+  assert.equal(cocina.p, 1160);
+  assert.match(cocina.n, /^Lavandina Clasica Heroe 1 Lt\./);
+  const limpieza = elegir(itemDia("Lavandina para limpieza"), listado);
+  assert.match(limpieza.n, /Triple Acción/);
+  // Sin común a la vista, la de cocina no cae en una con aditivos
+  assert.equal(elegir(itemDia("Lavandina para cocina"), listado.slice(3).filter((c) => !/Original/.test(c.nombre))), null);
+});
+
 test("Guantes grandes: solo talle grande, el paquete más barato (listado real de DIA, 08/09/2026)", () => {
   const el = elegir(itemDia("Guantes grandes"), [
     { nombre: "Guantes Dia Medianos 2 Ud.", precio: 2690, lista: 2690 },   // otro talle

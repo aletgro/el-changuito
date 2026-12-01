@@ -61,6 +61,9 @@ dom.window.localStorage.setItem("el-changuito-v1", JSON.stringify({
           { id: "v1", name: "Vinagre de manzana 1 L", note: "", spec: "", have: false },
           { id: "e1", name: "Esponja", note: "", spec: "", have: true },
           { id: "a1", name: "Aceite de girasol 1 L", note: "", spec: "", have: false },
+          // para la migración v22: la lavandina única, por comprar y con precio (se parte en el lugar donde esté)
+          { id: "l1", name: "Lavandina", note: "nota lavandina", spec: "", have: false, price: 894, priceNote: "Lavandina DIA Triple Acción 1 Lt.", priceV: "26/09/2026" },
+          { id: "l2", name: "Limpia vidrios", note: "", spec: "", have: true },
         ],
       }],
     },
@@ -218,7 +221,7 @@ test("v9 es idempotente: el historial de Huevo no se re-siembra tras nuevos guar
 test("v10/v16: renombres de DIA conservando estado (vinagre, esponja, aceite)", () => {
   const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
   const almacen = data.stores.find((s) => s.id === "dia").sections[0];
-  const nombres = almacen.items.map((it) => it.name);
+  const nombres = almacen.items.map((it) => it.name).slice(0, 3); // después vienen las lavandinas (v22)
   assert.deepEqual(nombres, ["Vinagre de manzana 500 ml", "Esponja salvauñas", "Aceite de girasol"]);
   assert.equal(almacen.items[2].have, false, "el aceite seguía por comprar");
   assert.equal(almacen.items[0].have, false, "el vinagre seguía por comprar");
@@ -306,6 +309,23 @@ test("v20: Champiñones en lata queda en COTO/Almacén antes del Extracto, y Car
   const otros = data.stores.find((s) => s.id === "otros");
   assert.ok(!otros.sections.some((sec) => /carm[ií]n/i.test(sec.name)));
   assert.ok(!otros.sections.some((sec) => sec.items.some((it) => it.name === "Hongos para cocinar")));
+});
+
+test("v22: la Lavandina se parte en 'para cocina' + 'para limpieza', conservando estado, nota y id, una sola vez", () => {
+  const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
+  const dia = data.stores.find((s) => s.id === "dia");
+  assert.equal(dia.sections.flatMap((sec) => sec.items).filter((it) => /^Lavandina/.test(it.name)).length, 2, "no se duplica en otra sección");
+  const limp = dia.sections.find((sec) => sec.name === "Almacén");
+  const nombres = limp.items.map((it) => it.name);
+  assert.ok(!nombres.includes("Lavandina"), "el nombre viejo no queda");
+  const iC = nombres.indexOf("Lavandina para cocina");
+  assert.ok(iC >= 0 && nombres[iC + 1] === "Lavandina para limpieza" && nombres[iC + 2] === "Limpia vidrios");
+  assert.equal(nombres.filter((n) => /^Lavandina/.test(n)).length, 2);
+  const limpieza = limp.items[iC + 1];
+  assert.equal(limpieza.id, "l1");
+  assert.equal(limpieza.note, "nota lavandina");
+  assert.equal(limpieza.have, false, "sigue por comprar");
+  assert.equal(limp.items[iC].have, false, "la de cocina nace por comprar como la vieja");
 });
 
 test("v7: la salsa de pescado se mudó a Dietética/Muy duraderos y la sección New Garden desapareció", () => {

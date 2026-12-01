@@ -136,7 +136,7 @@ function seedStores() {
       note: "Supermercado general: todo lo que no tiene un lugar mejor.",
       sections: [
         { id: nid(), name: "Almacén", items: [I("Aceite de girasol"), I("Agua mineral bidón"), I("Arroz integral 1 kg"), I("Atún"), I("Azúcar 500 g"), I("Grasa bovina 1 kg"), I("Harina de maíz 1 kg"), I("Leche larga vida"), I("Maicena 500 g"), I("Papas fritas"), I("Polenta 1 kg"), I("Sal entrefina 500 g"), I("Sal fina 500 g"), I("Sal gruesa 500 g"), I("Vinagre de alcohol 1 L"), I("Vinagre de manzana 500 ml"), I("Yerba 1 kg")] },
-        { id: nid(), name: "Limpieza e higiene", items: [I("Aerosol de ambiente"), I("Bolsa de basura baño"), I("Cif crema"), I("Desinfectante de piso"), I("Desinfectante de superficies"), I("Detergente líquido"), I("Esponja salvauñas"), I("Guantes grandes"), I("Jabón Dove"), I("Jabón líquido manos"), I("Jabón líquido ropa"), I("Lavandina"), I("Limpia vidrios"), I("Papel higiénico"), I("Pastilla inodoro"), I("Rollo de cocina"), I("Suavizante"), I("Trapo de piso"), I("Trapo rejilla"), I("Trapo amarillo"), I("Virulana")] },
+        { id: nid(), name: "Limpieza e higiene", items: [I("Aerosol de ambiente"), I("Bolsa de basura baño"), I("Cif crema"), I("Desinfectante de piso"), I("Desinfectante de superficies"), I("Detergente líquido"), I("Esponja salvauñas"), I("Guantes grandes"), I("Jabón Dove"), I("Jabón líquido manos"), I("Jabón líquido ropa"), I("Lavandina para cocina"), I("Lavandina para limpieza"), I("Limpia vidrios"), I("Papel higiénico"), I("Pastilla inodoro"), I("Rollo de cocina"), I("Suavizante"), I("Trapo de piso"), I("Trapo rejilla"), I("Trapo amarillo"), I("Virulana")] },
         { id: nid(), name: "Almacén (compra secundaria)", items: [I("Arvejas en lata"), I("Caldo en cubos"), I("Choclo en lata"), I("Jardinera en lata"), I("Jugo de tomate en sachet"), I("Levadura"), I("Pan rallado")] },
         { id: nid(), name: "Electricidad", items: [I("4 pilas AAA", "Control + balanza")] },
         { id: nid(), name: "Otros", items: [I("Escarbadientes"), I("Film transparente"), I("Papel aluminio"), I("Papel manteca")] },
@@ -809,6 +809,41 @@ function migrate(stores) {
     const iAlm = s.sections.findIndex((sec) => sec.name === "Almacén");
     if (iAlm < 0) return { ...s, sections: [{ id: "mig-coto-almacen", name: "Almacén", items: [caballa] }, ...s.sections] };
     return { ...s, sections: s.sections.map((sec, i) => (i === iAlm ? { ...sec, items: [caballa, ...sec.items] } : sec)) };
+  });
+
+  // v22 · DIA/Limpieza e higiene: la Lavandina se parte en dos. La de siempre pasa a "Lavandina para
+  //       limpieza" (mismo criterio: conserva estado y precio) y nace "Lavandina para cocina" (la común,
+  //       sin aditivos) justo antes, con el mismo estado: si la lavandina estaba por comprar, las dos lo están.
+  out = out.map((s) => {
+    if (s.id !== "dia" || s.sections.some((sec) => sec.items.some((it) => it.name === "Lavandina para cocina"))) return s;
+    const vieja = s.sections.flatMap((sec) => sec.items).find((it) => it.name === "Lavandina" || it.name === "Lavandina para limpieza");
+    const have = vieja ? vieja.have !== false : true;
+    const cocina = { id: "mig-lavandina-cocina", name: "Lavandina para cocina", note: "", spec: "", have };
+    const conVieja = s.sections.findIndex((sec) => sec.items.includes(vieja));
+    if (conVieja >= 0) {
+      return {
+        ...s,
+        sections: s.sections.map((sec, i) => {
+          if (i !== conVieja) return sec;
+          const j = sec.items.indexOf(vieja);
+          const limpieza = { ...vieja, name: "Lavandina para limpieza" };
+          return { ...sec, items: [...sec.items.slice(0, j), cocina, limpieza, ...sec.items.slice(j + 1)] };
+        }),
+      };
+    }
+    // Sin ninguna lavandina en el celular: nacen las dos en Limpieza e higiene (la sección existe desde v18)
+    const limpieza = { id: "mig-lavandina-limpieza", name: "Lavandina para limpieza", note: "", spec: "", have: true };
+    const iLimp = s.sections.findIndex((sec) => sec.name === "Limpieza e higiene");
+    if (iLimp < 0) return s;
+    return {
+      ...s,
+      sections: s.sections.map((sec, i) => {
+        if (i !== iLimp) return sec;
+        const iLv = sec.items.findIndex((it) => it.name === "Limpia vidrios");
+        const nuevas = [cocina, limpieza];
+        return { ...sec, items: iLv >= 0 ? [...sec.items.slice(0, iLv), ...nuevas, ...sec.items.slice(iLv)] : [...sec.items, ...nuevas] };
+      }),
+    };
   });
 
   // v5 · asegurar campos de precio y aplicar la foto embebida como base

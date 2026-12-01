@@ -105,10 +105,12 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    referencia del Mercado Central, especie NABO) · v20 saca los hongos de Carmín (borra
    "Hongos para cocinar" y la sección Carmín si queda vacía) y suma "Champiñones en lata" a
    COTO/Almacén antes de Extracto de tomate; si los hongos estaban por comprar, la lata nace
-   por comprar · v21 suma Caballa en lata a COTO/Almacén, primera de la sección.
+   por comprar · v21 suma Caballa en lata a COTO/Almacén, primera de la sección. · v22 parte la Lavandina de DIA en dos: la de siempre
+   pasa a "Lavandina para limpieza" (conserva id, estado y precio) y nace "Lavandina para cocina"
+   justo antes, con el mismo `have` (si estaba por comprar, las dos lo están).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v25**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v26**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -392,7 +394,12 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   must filtra) · "Agua mineral bidón": botellas y bidones compiten por litro cubierto ·
   "Sal fina 500 g" (08/09/2026): "Sal ENTREfina" pasaba el must `/fina/` y ganaba por
   barata; ahora `must` exige `\bsal\b` y `\bfina\b` (palabras enteras) y `reject`
-  suma entrefina y salero. Entrefina y gruesa son ítems aparte, no equivalentes.
+  suma entrefina y salero. Entrefina y gruesa son ítems aparte, no equivalentes. · **Lavandinas** (20/11/2026, pedido del usuario: "una para limpieza y otra para
+  cocina"): "Lavandina para limpieza" = el criterio de siempre (cualquiera, la más barata por
+  litro, triple acción incluida) · "Lavandina para cocina" = la COMÚN sin aditivos (must
+  tradicional/clásica/común/original; afuera triple acción, gel, antisplash, perfumadas y
+  concentradas), la que sirve para desinfectar verduras y agua. Supuesto a validar con el
+  usuario: DIA no vende ninguna rotulada "para cocina".
 - **Suavizante** (08/09/2026): igual que el aceite, UNA botella de la más barata POR LITRO
   del tamaño que sea (`unit:"un", qty:1, comparaPor:"l"`); antes `unit:"l", qty:1` hacía
   comprar 2× 900 ml para "cubrir" el litro. `q` son dos búsquedas: con "para ropa" DIA no
