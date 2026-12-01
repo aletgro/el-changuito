@@ -819,14 +819,24 @@ async function preciosFarmacity() {
 
 /* ---------- OTROS LUGARES (páginas puntuales que indicó el usuario, 09/08/2026) ----------
    Carmín (carmin.com.ar, TiendaNube): búsqueda server-rendered con JSON-LD.
-   BonVino y Tienda Nova: página de producto fija; el precio del producto principal
+   Laur y Tienda Nova (TiendaNube): página de producto fija; el precio del producto principal
    sale del bloque de analytics ("item_name":"...","price":N), común a ambas. */
 const CAB_HTML = { headers: { "user-agent": "Mozilla/5.0 (compatible; ElChanguito/1.0)", accept: "text/html" } };
 
 const ITEMS_OTROS = [
   // (Carmín salió el 12/09/2026: los hongos pasaron a "Champiñones en lata" de COTO. Las búsquedas de TiendaNube
   //  con `base` + `qs` quedan disponibles en preciosOtros() para otro comercio.)
-  { name: "Aceto balsámico Millán", url: "https://www.bonvino.com.ar/productos/252002/", must: [/aceto/i] },
+  // Laur (laurbuenosaires.com, desde el 01/12/2026): páginas fijas que eligió el usuario. `transferencia`:
+  // el precio publicado es el de lista y Laur hace -15% pagando por transferencia, que es como paga el
+  // usuario → se aplica el % que la PROPIA página anuncia (dtoTransferencia); si deja de anunciarlo, vuelve
+  // al de lista. El must verifica que la página siga siendo ese producto, si no queda el precio anterior.
+  { name: "Aceite de oliva Laur 500 ml", url: "https://www.laurbuenosaires.com/productos/laur-virgen-extra-500ml-sin-tacc/", transferencia: true, must: [/aceite de oliva/i, /laur/i, /\b500\s*(ml|cc)\b/i] },
+  // El aceto es el BIDÓN de 2 L (hasta el 01/12/2026: la botella de 250 ml de BonVino)
+  { name: "Aceto balsámico Millán 2 L", url: "https://www.laurbuenosaires.com/productos/aceto-balsamico-millan-2l/", transferencia: true, must: [/aceto/i, /mill[aá]n/i, /\b2\s*l(ts?|itros?)?\b/i] },
+  // Vinagres Lucaévivo, la botella suelta (no la caja "Vinagres LUCAéVIVO" x3)
+  { name: "Vinagre de manzana Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-manzana-lucaevivo/", transferencia: true, must: [/^vinagre de manzana/i, /luca[eé]vivo/i] },
+  { name: "Vinagre de vino blanco Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-vino-blanco-lucaevivo/", transferencia: true, must: [/^vinagre de vino blanco/i, /luca[eé]vivo/i] },
+  { name: "Vinagre de vino tinto Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-vino-tinto-lucaevivo/", transferencia: true, must: [/^vinagre de vino tinto/i, /luca[eé]vivo/i] },
   { name: "Salsa de soja Lee Kum Kee premium", url: "https://www.tiendanova.com/productos/lee-kum-kee-salsa-de-soja-premium-500ml/", must: [/lee kum kee/i] },
 ];
 
@@ -865,14 +875,31 @@ function productoDePagina(html) {
   return paresDesdeTiendaNube(html)[0] || null;
 }
 
+/* Descuento por transferencia que anuncia una página de TiendaNube en su bloque de medios de pago
+   ("15% de descuento pagando con Transferencia o depósito bancario"; entre medio hay etiquetas HTML) */
+function dtoTransferencia(html) {
+  const txt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const m = txt.match(/(\d+(?:[.,]\d+)?)\s*% de descuento pagando con transferencia/i);
+  const pct = m ? Number(m[1].replace(",", ".")) : 0;
+  return pct > 0 && pct < 100 ? pct : 0;
+}
+
+/* Precio de una página fija; con `transferencia`, el efectivo pagando así y el de lista a la vista */
+function precioDePagina(item, html) {
+  const p = productoDePagina(html);
+  if (!p || !item.must.every((re) => re.test(p.nombre))) return null;
+  const pct = item.transferencia ? dtoTransferencia(html) : 0;
+  if (!pct) return { p: Math.round(p.precio), n: p.nombre, url: item.url };
+  return { p: Math.round(p.precio * (1 - pct / 100)), n: `${p.nombre} · -${pct}% por transferencia (lista $${Math.round(p.precio).toLocaleString("es-AR")})`, url: item.url };
+}
+
 async function preciosOtros() {
   const out = [];
   for (const item of ITEMS_OTROS) {
     let el = null;
     try {
       if (item.url) {
-        const p = productoDePagina(await (await fetch(item.url, CAB_HTML)).text());
-        if (p && item.must.every((re) => re.test(p.nombre))) el = { p: Math.round(p.precio), n: p.nombre, url: item.url };
+        el = precioDePagina(item, await (await fetch(item.url, CAB_HTML)).text());
       } else {
         const cand = [];
         for (const q of item.qs) {
@@ -1360,7 +1387,7 @@ async function main() {
     }
   }
 
-  // --- Otros lugares (Carmín, BonVino, Tienda Nova) ---
+  // --- Otros lugares (Laur, Tienda Nova) ---
   console.log("\n— Otros lugares —");
   let resOtros = [];
   try { resOtros = await preciosOtros(); } catch (e) { console.log("OTROS: error → " + e.message); }
@@ -1445,7 +1472,7 @@ export {
   ITEMS_COTO, PARTES_CARNE, NOMBRES_COTO, modaPrecios, promoCoto, paresDesdeCoto, porKgCoto, notaPorKg, comboCoto, asadoCoto, buscarCoto, preciosCoto,
   ITEMS_DIETETICA, NOMBRES_DIETETICA, RECHAZO_DIET, normalizarPeso, paresProductoFa, paresVariacionesFa, buscarFrutosAre,
   paresDesdeNewGarden, buscarNewGarden, preciosDietetica,
-  ITEMS_OTROS, NOMBRES_OTROS, paresDesdeTiendaNube, productoDePagina, preciosOtros,
+  ITEMS_OTROS, NOMBRES_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, preciosOtros,
   ITEMS_PESCE, NOMBRES_PESCE, preciosPesce,
   VERDU_SIMPLES, VERDU_PICKS, NOMBRES_VERDU, regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, preciosVerdu, catCoto, esDeVerduleria,
   MC_VERDU, mcParaVerdu, aplicarMC,

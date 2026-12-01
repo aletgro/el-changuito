@@ -985,12 +985,30 @@
       "d": -1485,
       "dv": "12/11/2026"
     },
-    "Aceto balsámico Millán": {
-      "p": 8640,
-      "n": "Aceto Balsamico Millan",
-      "url": "https://www.bonvino.com.ar/productos/252002/",
-      "d": 2400,
-      "dv": "16/11/2026"
+    "Aceite de oliva Laur 500 ml": {
+      "p": 13739,
+      "n": "Aceite de Oliva Laur Virgen Extra 500ml · -15% por transferencia (lista $16.164)",
+      "url": "https://www.laurbuenosaires.com/productos/laur-virgen-extra-500ml-sin-tacc/"
+    },
+    "Aceto balsámico Millán 2 L": {
+      "p": 31319,
+      "n": "Aceto Balsámico Millan 2L · -15% por transferencia (lista $36.846)",
+      "url": "https://www.laurbuenosaires.com/productos/aceto-balsamico-millan-2l/"
+    },
+    "Vinagre de manzana Lucaévivo": {
+      "p": 6290,
+      "n": "Vinagre de manzana LUCAéVIVO · -15% por transferencia (lista $7.400)",
+      "url": "https://www.laurbuenosaires.com/productos/vinagre-de-manzana-lucaevivo/"
+    },
+    "Vinagre de vino blanco Lucaévivo": {
+      "p": 6290,
+      "n": "Vinagre de vino blanco LUCAéVIVO · -15% por transferencia (lista $7.400)",
+      "url": "https://www.laurbuenosaires.com/productos/vinagre-de-vino-blanco-lucaevivo/"
+    },
+    "Vinagre de vino tinto Lucaévivo": {
+      "p": 6290,
+      "n": "Vinagre de vino tinto LUCAéVIVO · -15% por transferencia (lista $7.400)",
+      "url": "https://www.laurbuenosaires.com/productos/vinagre-de-vino-tinto-lucaevivo/"
     },
     "Salsa de soja Lee Kum Kee premium": {
       "p": 10500,

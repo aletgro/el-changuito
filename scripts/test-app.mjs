@@ -37,6 +37,8 @@ dom.window.localStorage.setItem("el-changuito-v1", JSON.stringify({
       sections: [
         { id: "o1", name: "Carmín (congelados)", items: [{ id: "c1", name: "Champiñones congelados", note: "vieja nota", spec: "", have: false }] },
         { id: "o2", name: "New Garden", items: [{ id: "n1", name: "Salsa de pescado", note: "", spec: "", have: true }] },
+        { id: "o4", name: "Esquina de las Aceitunas", items: [{ id: "ac1", name: "Aceitunas", note: "", spec: "", have: false }] },
+        { id: "o3", name: "BonVino", items: [{ id: "b1", name: "Aceto balsámico Millán", note: "nota aceto", spec: "", have: true, price: 8640, priceNote: "Aceto Balsamico Millan", priceD: 2400, priceV: "30/11/2026" }] },
       ],
     },
     {
@@ -104,6 +106,12 @@ test("la app renderiza y muestra lo pendiente del usuario", () => {
   assert.ok(texto.length > 100, "el DOM quedó vacío");
   assert.match(texto, /Nueces 500 g/);
   assert.match(texto, /nota del usuario/);
+});
+
+test("Comprar: Aceitunas lleva el link fijo a la Esquina de las Aceitunas aunque no tenga precio", () => {
+  const a = [...dom.window.document.querySelectorAll("a")].find((x) => x.href === "https://www.laesquinadelasaceitunas.com/aceitunas");
+  assert.ok(a, "falta el link de la Esquina");
+  assert.match(a.textContent, /ver en la Esquina/);
 });
 
 test("Comprar: ya no existe el botón 'todo comprado' (se apretaba sin querer)", () => {
@@ -328,6 +336,32 @@ test("v22: la Lavandina se parte en 'para cocina' + 'para limpieza', conservando
   assert.equal(limp.items[iC].have, false, "la de cocina nace por comprar como la vieja");
 });
 
+test("v23: el aceto pasa de BonVino (250 ml) a Laur (bidón de 2 L), conservando id, nota y estado", () => {
+  const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
+  const otros = data.stores.find((s) => s.id === "otros");
+  assert.ok(!otros.sections.some((sec) => sec.name === "BonVino"));
+  const laur = otros.sections.filter((sec) => sec.name === "Laur");
+  assert.equal(laur.length, 1);
+  const aceto = laur[0].items.find((it) => it.name === "Aceto balsámico Millán 2 L");
+  assert.ok(!laur[0].items.some((it) => it.name === "Aceto balsámico Millán"));
+  assert.equal(aceto.id, "b1");
+  assert.equal(aceto.note, "nota aceto");
+  assert.equal(aceto.have, true);
+  assert.notEqual(aceto.price, 8640, "el precio de la botella no queda pegado al bidón");
+  assert.equal(aceto.priceD || 0, 0, "sin flecha por el cambio de envase");
+});
+
+test("v24: Laur suma el aceite de oliva (antes del aceto) y los tres vinagres (después), en stock y una sola vez", () => {
+  const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
+  const laur = data.stores.find((s) => s.id === "otros").sections.find((sec) => sec.name === "Laur");
+  assert.deepEqual(laur.items.map((it) => it.name), [
+    "Aceite de oliva Laur 500 ml", "Aceto balsámico Millán 2 L",
+    "Vinagre de manzana Lucaévivo", "Vinagre de vino blanco Lucaévivo", "Vinagre de vino tinto Lucaévivo",
+  ]);
+  assert.ok(laur.items.every((it) => it.have), "nacen en stock (el aceto viene en stock en la semilla)");
+  assert.equal(new Set(laur.items.map((it) => it.id)).size, 5, "ids únicos");
+});
+
 test("v7: la salsa de pescado se mudó a Dietética/Muy duraderos y la sección New Garden desapareció", () => {
   const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
   const diet = data.stores.find((s) => s.id === "diet");
@@ -449,6 +483,9 @@ dom2.window.localStorage.setItem("el-changuito-v1", JSON.stringify({
           // precio viejo de un SKU fantasma de COTO: la foto nueva trae p: 0 y lo tiene que borrar
           { id: "vc", name: "Cúrcuma", note: "", spec: "", have: true, price: 1799, priceNote: "Cúrcuma · $1.799/kg · COTO", priceSrc: "coto", priceV: "04/09/2026" },
           { id: "vf", name: "Fruta", type: "pick", options: ["Banana", "Pomelo", "Papaya"], picked: [], note: "", spec: "", have: false },
+          // migración v25: pasan a "A veces en stock" (última), conservando estado y precio (en stock: no tocan los totales de Comprar)
+          { id: "vt", name: "Tomate", note: "nota tomate", spec: "", have: true, price: 2999, priceNote: "Tomate Redondo · $2.999/kg · DIA", priceSrc: "dia", priceV: "04/09/2026" },
+          { id: "vl", name: "Limón", note: "", spec: "", have: true },
         ],
       }],
     },
@@ -713,6 +750,23 @@ test("Listas: la píldora 'ver en DIA ↗' acompaña la nota de precio también 
   assert.ok([...dom2.window.document.querySelectorAll("a")].find((a) => a.textContent === "ver en COTO ↗"), "el pick Fruta lleva la página de la opción más barata");
 });
 
+test("v25: Limón y Tomate pasan a 'A veces en stock', última de Verdulería, con su estado, nota y precio; una sola vez", () => {
+  const data = JSON.parse(dom2.window.localStorage.getItem("el-changuito-v1"));
+  const verdu = data.stores.find((s) => s.id === "verdu");
+  const ult = verdu.sections[verdu.sections.length - 1];
+  assert.equal(ult.name, "A veces en stock");
+  assert.equal(verdu.sections.filter((sec) => sec.name === "A veces en stock").length, 1);
+  assert.deepEqual(ult.items.map((it) => it.name), ["Limón", "Tomate"]); // orden fijo: Limón, Palta, Tomate (Palta no estaba en la semilla)
+  const tomate = ult.items[1];
+  assert.equal(tomate.id, "vt");
+  assert.equal(tomate.have, true);
+  assert.equal(tomate.note, "nota tomate");
+  assert.ok(tomate.price > 0, "conserva precio");
+  const siempre = verdu.sections.find((sec) => sec.name === "Siempre en stock");
+  assert.ok(!siempre.items.some((it) => ["Limón", "Palta", "Tomate"].includes(it.name)));
+  assert.ok(siempre.items.some((it) => it.name === "Papa"), "lo demás se queda");
+});
+
 /* ---------- Descuentos por día configurables desde la app (Listas) ---------- */
 const editor2 = () => [...dom2.window.document.querySelectorAll("button")].find((b) => /editar dtos ▾/.test(b.textContent));
 const tarjeta2 = (nombre) => [...dom2.window.document.querySelectorAll("section")].find((sec) => new RegExp(nombre).test(sec.textContent));
@@ -843,6 +897,78 @@ test("Pick: al compactar de nuevo, lo que elegiste sigue a la vista aunque esté
   assert.equal(filas4(), 9);
   assert.ok(boton4(/^ver las 12 ▾$/));
   assert.match(boton4(/^Comprado/).textContent, /\(1\)/);
+});
+
+
+/* ---------- "A veces en stock" → "Siempre en stock" en plena temporada (01/12/2026) ----------
+   App con la FECHA FIJA (el resultado no depende del mes en que corra el test): en enero el Tomate
+   está en pico y Limón/Palta no; en julio, al revés. Es solo vista: lo guardado no se mueve. */
+const appEnFecha = async (anio, mes, sections) => {
+  const d = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  d.window.eval(`(() => { const R = Date; const FIJO = new R(${anio}, ${mes - 1}, 15, 12).getTime();
+    class F extends R { constructor(...a) { super(...(a.length ? a : [FIJO])); } static now() { return FIJO; } }
+    window.Date = F; })()`);
+  d.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [{ id: "verdu", name: "Verdulería", emoji: "🥬", color: "#3E8914", note: "", sections }] }));
+  d.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  d.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d.window);
+  return d;
+};
+const it5 = (id, name, have) => ({ id, name, note: "", spec: "", have });
+// Bloque de una sección en Comprar: el span del título → su botón → el div de la sección
+const bloque = (d, nombre) => {
+  const span = [...d.window.document.querySelectorAll("span")].find((x) => x.textContent === nombre);
+  return span ? span.parentElement.parentElement : null;
+};
+
+const dom5 = await appEnFecha(2027, 1, [
+  { id: "s1", name: "Siempre en stock", items: [it5("a", "Ajo", false), it5("z", "Zanahoria", false)] },
+  { id: "s2", name: "A veces en stock", items: [it5("l", "Limón", false), it5("p", "Palta", false), it5("t", "Tomate", false)] },
+]);
+
+test("Temporada (enero): el Tomate en plena temporada se ve en 'Siempre en stock', en orden; Limón y Palta siguen en 'A veces'", () => {
+  const siempre = bloque(dom5, "Siempre en stock"), aVeces = bloque(dom5, "A veces en stock");
+  assert.ok(siempre && aVeces, "faltan las secciones en Comprar");
+  assert.match(siempre.textContent, /Ajo[\s\S]*Tomate[\s\S]*Zanahoria/);
+  assert.match(aVeces.textContent, /Limón[\s\S]*Palta/);
+  assert.doesNotMatch(aVeces.textContent, /Tomate/);
+  const data = JSON.parse(dom5.window.localStorage.getItem("el-changuito-v1"));
+  assert.deepEqual(data.stores[0].sections[1].items.map((i) => i.name), ["Limón", "Palta", "Tomate"], "lo guardado no se mueve");
+});
+
+[...bloque(dom5, "Siempre en stock").querySelectorAll('button[aria-label="Marcar como comprado"]')]
+  .find((b) => b.parentElement.textContent.includes("Tomate")).click();
+await new Promise((r) => setTimeout(r, 450)); // la app guarda con 300 ms de demora
+
+test("Temporada (enero): comprar el Tomate desde 'Siempre en stock' lo marca en su sección real ('A veces en stock')", () => {
+  const data = JSON.parse(dom5.window.localStorage.getItem("el-changuito-v1"));
+  const [siempre, aVeces] = data.stores[0].sections;
+  assert.equal(aVeces.items.find((i) => i.name === "Tomate").have, true);
+  assert.ok(!siempre.items.some((i) => i.name === "Tomate"), "no se duplica en Siempre");
+  assert.equal(aVeces.items.find((i) => i.name === "Palta").have, false, "lo demás no se toca");
+});
+
+const dom6 = await appEnFecha(2027, 7, [
+  { id: "s1", name: "Siempre en stock", items: [it5("a", "Ajo", false), it5("z", "Zanahoria", true)] },
+  { id: "s2", name: "A veces en stock", items: [it5("l", "Limón", false), it5("p", "Palta", false)] },
+]);
+
+test("Temporada (julio): Limón y Palta en plena temporada pasan a 'Siempre en stock' y 'A veces' vacía no se muestra", () => {
+  const siempre = bloque(dom6, "Siempre en stock");
+  assert.match(siempre.textContent, /Ajo[\s\S]*Limón[\s\S]*Palta/);
+  assert.equal(bloque(dom6, "A veces en stock"), null);
+});
+
+[...dom6.window.document.querySelectorAll("button")].find((b) => /^📋Listas$/.test(b.textContent)).click();
+await new Promise((r) => setTimeout(r, 80));
+[...dom6.window.document.querySelectorAll("button")].find((b) => /Verdulería/.test(b.textContent)).click();
+await new Promise((r) => setTimeout(r, 80));
+
+test("Temporada (julio): en Listas tampoco aparece la sección 'A veces' vacía; 'Siempre en stock' cuenta los 4", () => {
+  const texto = dom6.window.document.body.textContent;
+  assert.match(texto, /Siempre en stock/);
+  assert.doesNotMatch(texto, /A veces en stock/);
+  assert.match(texto, /4 ítems|3 por comprar/);
 });
 
 console.log(`\n${pasan} tests de app OK`);

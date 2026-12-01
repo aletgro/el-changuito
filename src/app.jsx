@@ -88,6 +88,32 @@ function seasonOf(name, month) {
   return "out";
 }
 
+/* "A veces en stock" → "Siempre en stock" mientras está en PLENA temporada (pedido 01/12/2026).
+   Es solo VISTA: lo guardado no cambia, así que al terminar el pico vuelve solo a su sección.
+   Entra en orden alfabético; si la sección "A veces" queda vacía, no se muestra. Tocar el ítem
+   funciona igual: patchItem lo encuentra por id aunque la vista lo muestre en otra sección. */
+function conTemporada(stores, month) {
+  return stores.map((s) => {
+    if (s.id !== "verdu") return s;
+    const iAv = s.sections.findIndex((sec) => sec.name === "A veces en stock");
+    const iSiempre = s.sections.findIndex((sec) => sec.name === "Siempre en stock");
+    if (iAv < 0 || iSiempre < 0) return s;
+    const enPico = s.sections[iAv].items.filter((it) => seasonOf(it.name, month) === "peak");
+    if (!enPico.length) return s;
+    const siempre = [...s.sections[iSiempre].items];
+    for (const it of enPico) {
+      const j = siempre.findIndex((x) => x.name.localeCompare(it.name, "es") > 0);
+      siempre.splice(j < 0 ? siempre.length : j, 0, it);
+    }
+    return {
+      ...s,
+      sections: s.sections
+        .map((sec, i) => (i === iSiempre ? { ...sec, items: siempre } : i === iAv ? { ...sec, items: sec.items.filter((it) => !enPico.includes(it)) } : sec))
+        .filter((sec, i) => i !== iAv || sec.items.length > 0),
+    };
+  });
+}
+
 function estacionDe(month) {
   if ([12, 1, 2].includes(month)) return { name: "verano", emoji: "☀️" };
   if ([3, 4, 5].includes(month)) return { name: "otoño", emoji: "🍂" };
@@ -184,7 +210,7 @@ function seedStores() {
       id: "verdu", name: "Verdulería", emoji: "🥬", color: "#3E8914",
       note: "Comprar por temporada. Súper solo si hay mega oferta.",
       sections: [
-        { id: nid(), name: "Siempre en stock", items: [I("Ajo"), I("Cebolla"), I("Cúrcuma"), I("Jengibre"), I("Limón"), I("Morrón"), I("Papa"), I("Palta"), I("Tomate"), I("Zanahoria")] },
+        { id: nid(), name: "Siempre en stock", items: [I("Ajo"), I("Cebolla"), I("Cúrcuma"), I("Jengibre"), I("Morrón"), I("Papa"), I("Zanahoria")] },
         {
           id: nid(), name: "Algo de cada categoría", items: [
             P("Fruta", FRUTAS),
@@ -196,6 +222,7 @@ function seedStores() {
             P("Aromáticos de cocción", ["Puerro (frío)", "Verdeo (calor)"]),
           ]
         },
+        { id: nid(), name: "A veces en stock", items: [I("Limón"), I("Palta"), I("Tomate")] },
       ],
     },
     {
@@ -223,7 +250,7 @@ function seedStores() {
       note: "Cada producto tiene su lugar identificado.",
       sections: [
         { id: nid(), name: "Tercero", items: [G("Café"), I("Aceite de oliva"), I("Miel"), I("Comida para gatos"), I("Piedras sanitarias para gatos")] },
-        { id: nid(), name: "BonVino", items: [I("Aceto balsámico Millán")] },
+        { id: nid(), name: "Laur", items: [I("Aceite de oliva Laur 500 ml"), I("Aceto balsámico Millán 2 L"), I("Vinagre de manzana Lucaévivo"), I("Vinagre de vino blanco Lucaévivo"), I("Vinagre de vino tinto Lucaévivo")] },
         { id: nid(), name: "Tienda Nova", items: [I("Salsa de soja Lee Kum Kee premium")] },
         { id: nid(), name: "Esquina de las Aceitunas", items: [I("Aceitunas")] },
         { id: nid(), name: "Papelera", items: [I("Bolsas arranque 10x15"), I("Bolsas basura 34x38"), I("16 contenedores n°1"), I("15 contenedores n°2"), I("4 contenedores n°3")] },
@@ -299,13 +326,19 @@ const OnlineChip = () => (
 const ETIQUETA_SRC = { dia: "DIA", coto: "COTO" };
 /* Página del producto en el sitio de origen (precios.json: `url`, o `urls: [{ n, url }]` en los
    compuestos de carnicería). En el ítem queda `priceLinks: [{ url, n? }]`; la pinta LinkChips. */
-const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["bonvino", "BonVino"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"]];
+const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["laurbuenosaires", "Laur"], ["laesquinadelasaceitunas", "la Esquina"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"]];
 const tiendaDeUrl = (url) => {
   let host = "";
   try { host = new URL(url).hostname; } catch (e) { return ""; }
   const t = TIENDA_URL.find(([k]) => host.includes(k));
   return t ? t[1] : host.replace(/^www\./, "");
 };
+/* Links fijos para ítems SIN precio del robot (la página es de categoría, no de un producto):
+   se muestran igual que los de precios.json. Pedido 01/12/2026: la Esquina de las Aceitunas. */
+const LINK_FIJO = {
+  "Aceitunas": [{ url: "https://www.laesquinadelasaceitunas.com/aceitunas" }],
+};
+const linksDeItem = (it) => (it.price > 0 && it.priceLinks) || LINK_FIJO[it.name] || null;
 const linksDe = (snap) => {
   if (!snap || typeof snap !== "object") return null;
   if (Array.isArray(snap.urls) && snap.urls.length) return snap.urls;
@@ -467,6 +500,11 @@ function applyPrices(stores, prices, version) {
     })),
   }));
 }
+
+const A_VECES = ["Limón", "Palta", "Tomate"]; // Verdulería/"A veces en stock" (v25)
+const LAUR_ACEITE = "Aceite de oliva Laur 500 ml";
+const LAUR_ACETO = "Aceto balsámico Millán 2 L";
+const LAUR_VINAGRES = ["Vinagre de manzana Lucaévivo", "Vinagre de vino blanco Lucaévivo", "Vinagre de vino tinto Lucaévivo"];
 
 /* Normaliza datos guardados con versiones anteriores de la app */
 function migrate(stores) {
@@ -846,6 +884,57 @@ function migrate(stores) {
     };
   });
 
+  // v23 · Otros lugares: el aceto pasa de BonVino a Laur y de la botella de 250 ml al bidón de 2 L.
+  //       La sección "BonVino" se llama "Laur" y el ítem "Aceto balsámico Millán 2 L" (conserva id, nota y
+  //       estado; el precio viejo se borra: era otro envase y otro comercio)
+  out = out.map((s) => s.id !== "otros" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => ({
+      ...sec,
+      name: sec.name === "BonVino" ? "Laur" : sec.name,
+      items: sec.items.map((it) => it.name !== "Aceto balsámico Millán" ? it
+        : { ...it, name: "Aceto balsámico Millán 2 L", price: 0, priceNote: "", priceD: 0, priceDV: "", priceLinks: null, priceOnline: false, priceV: "" }),
+    })),
+  });
+
+  // v24 · Otros lugares/Laur: suma Aceite de oliva Laur 500 ml (antes del aceto) y los tres vinagres
+  //       Lucaévivo (después), en stock. Crea la sección si falta (después de Tercero).
+  out = out.map((s) => {
+    if (s.id !== "otros") return s;
+    const nuevo = (name, i) => ({ id: "mig-laur-" + i, name, note: "", spec: "", have: true });
+    const iLaur = s.sections.findIndex((sec) => sec.name === "Laur");
+    if (iLaur < 0) {
+      const iTer = s.sections.findIndex((sec) => sec.name === "Tercero");
+      const nueva = { id: "mig-otros-laur", name: "Laur", items: [LAUR_ACEITE, LAUR_ACETO, ...LAUR_VINAGRES].map(nuevo) };
+      return { ...s, sections: [...s.sections.slice(0, iTer + 1), nueva, ...s.sections.slice(iTer + 1)] };
+    }
+    return {
+      ...s,
+      sections: s.sections.map((sec, i) => {
+        if (i !== iLaur) return sec;
+        const tiene = (n) => sec.items.some((it) => it.name === n);
+        const antes = tiene(LAUR_ACEITE) ? [] : [nuevo(LAUR_ACEITE, 0)];
+        const despues = LAUR_VINAGRES.filter((n) => !tiene(n)).map((n, j) => nuevo(n, j + 1));
+        return { ...sec, items: [...antes, ...sec.items, ...despues] };
+      }),
+    };
+  });
+
+  // v25 · Verdulería: Limón, Palta y Tomate pasan de "Siempre en stock" a la sección nueva "A veces en stock",
+  //       ÚLTIMA de Verdulería (pedido 01/12/2026). Se mudan enteros (estado, precios, nota); la sección solo
+  //       se crea si hay alguno para mudar, y si ya existe quedan los que estén afuera adentro.
+  out = out.map((s) => {
+    if (s.id !== "verdu") return s;
+    const esDeAVeces = (it) => A_VECES.includes(it.name);
+    const iAv = s.sections.findIndex((sec) => sec.name === "A veces en stock");
+    const sueltos = s.sections.filter((_, i) => i !== iAv).flatMap((sec) => sec.items.filter(esDeAVeces));
+    if (!sueltos.length) return s;
+    const resto = s.sections.filter((_, i) => i !== iAv).map((sec) => ({ ...sec, items: sec.items.filter((it) => !esDeAVeces(it)) }));
+    const previa = iAv >= 0 ? s.sections[iAv] : { id: "mig-verdu-a-veces", name: "A veces en stock", items: [] };
+    const items = [...previa.items, ...sueltos].sort((a, b) => A_VECES.indexOf(a.name) - A_VECES.indexOf(b.name));
+    return { ...s, sections: [...resto, { ...previa, items }] };
+  });
+
   // v5 · asegurar campos de precio y aplicar la foto embebida como base
   out = out.map((s) => ({
     ...s,
@@ -964,7 +1053,7 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
         {it.price > 0 && it.priceNote && !(it.askPrice && hist.length > 0) ? (
           <div className="text-xs mt-1 font-medium" style={{ color: "#4E6B35" }}>→ {it.priceNote}</div>
         ) : null}
-        {it.price > 0 && it.priceLinks ? <div className="mt-1"><LinkChips links={it.priceLinks} /></div> : null}
+        {linksDeItem(it) ? <div className="mt-1"><LinkChips links={linksDeItem(it)} /></div> : null}
         <MCLine mc={it.priceMC} />
         {it.askPrice && hist.length > 0 ? (
           <div className="text-xs mt-1 italic" style={{ color: "#A39B89" }}>
@@ -1701,7 +1790,7 @@ function DisplayRow({ it, color, month, onToggle, contexto = "" }) {
         {contexto ? <div className="text-xs" style={{ color: "#A39B89" }}>{contexto}</div> : null}
         {it.dyn ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{dynNote(it.dyn, month)}</div> : it.note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{it.note}</div> : null}
         {it.price > 0 && it.priceNote ? <div className="text-xs mt-1" style={{ color: "#A39B89" }}>{it.priceNote}</div> : null}
-        {it.price > 0 && it.priceLinks ? <div className="mt-1"><LinkChips links={it.priceLinks} /></div> : null}
+        {linksDeItem(it) ? <div className="mt-1"><LinkChips links={linksDeItem(it)} /></div> : null}
         <MCLine mc={it.priceMC} />
         {it.type === "pick" && it.picked && it.picked.length > 0 ? (
           <div className="text-xs mt-1 italic" style={{ color: "#A39B89" }}>Última compra: {it.picked.join(", ")}</div>
@@ -1915,13 +2004,20 @@ function App() {
       .catch(() => {});
   }, [loaded]);
 
+  // La sección que llega es la de la VISTA (conTemporada puede mostrar un ítem en otra): si el ítem no
+  // está ahí, se busca en la primera sección del comercio que lo tenga
   const patchItem = (sId, secId, itId, patch) =>
-    setStores((prev) => prev.map((s) => s.id !== sId ? s : {
-      ...s,
-      sections: s.sections.map((sec) => sec.id !== secId ? sec : {
-        ...sec,
-        items: sec.items.map((it) => it.id !== itId ? it : { ...it, ...(typeof patch === "function" ? patch(it) : patch) }),
-      }),
+    setStores((prev) => prev.map((s) => {
+      if (s.id !== sId) return s;
+      const tiene = (sec) => sec.items.some((it) => it.id === itId);
+      const real = (s.sections.find((sec) => sec.id === secId && tiene(sec)) || s.sections.find(tiene) || {}).id;
+      return {
+        ...s,
+        sections: s.sections.map((sec) => sec.id !== real ? sec : {
+          ...sec,
+          items: sec.items.map((it) => it.id !== itId ? it : { ...it, ...(typeof patch === "function" ? patch(it) : patch) }),
+        }),
+      };
     }));
 
   const resetAll = () => setStores(seedStores());
@@ -1937,6 +2033,7 @@ function App() {
       </div>
     );
   }
+  const vista = conTemporada(stores, month); // lo de "A veces en stock" en plena temporada, en "Siempre en stock"
 
   const tabs = [
     { id: "comprar", label: "Comprar", emoji: "🧺", badge: totalPending },
@@ -1961,8 +2058,8 @@ function App() {
       </header>
 
       <main className="max-w-2xl mx-auto px-4 pt-4" style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom))" }}>
-        {tab === "comprar" ? <ShoppingView stores={stores} month={month} patchItem={patchItem} priceDate={priceDate} descuentos={descuentosEf} /> : null}
-        {tab === "listas" ? <ListsView stores={stores} month={month} patchItem={patchItem} resetAll={resetAll}
+        {tab === "comprar" ? <ShoppingView stores={vista} month={month} patchItem={patchItem} priceDate={priceDate} descuentos={descuentosEf} /> : null}
+        {tab === "listas" ? <ListsView stores={vista} month={month} patchItem={patchItem} resetAll={resetAll}
           descuentos={descuentosEf} dtosPropios={dtosPropios} setDtoStore={setDtoStore} /> : null}
         {tab === "temporada" ? <SeasonView month={month} /> : null}
       </main>

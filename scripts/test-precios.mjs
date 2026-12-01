@@ -8,7 +8,7 @@ import {
   parseQty, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
   ITEMS_COTO, PARTES_CARNE, modaPrecios, promoCoto, paresDesdeCoto, porKgCoto, notaPorKg, comboCoto, asadoCoto,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
-  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
+  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, catCoto, esDeVerduleria, VERDU_SIMPLES, VERDU_PICKS, MC_VERDU, mcParaVerdu, aplicarMC,
 } from "./actualizar-precios.mjs";
 
@@ -1211,7 +1211,7 @@ test("mejorVerdura: gana el más barato entre DIA y COTO, y un COTO absurdo (<40
   assert.equal(mejorVerdura("Cebolla", null, null), null);
 });
 
-/* ---------- Otros lugares (Carmín / BonVino / Tienda Nova) ---------- */
+/* ---------- Otros lugares (Carmín / Laur / Tienda Nova) ---------- */
 test("paresDesdeTiendaNube: productos desde JSON-LD (ItemList y Product sueltos)", () => {
   const html = `<script type="application/ld+json">{"@type":"ItemList","itemListElement":[
     {"@type":"ListItem","item":{"@type":"Product","name":"MIX DE HONGOS IQF (500G) - BIOMAC","offers":{"price":7702.39}}},
@@ -1255,6 +1255,48 @@ test("Verdulería: la referencia y cada opción del pick recuerdan la página de
 test("productoDePagina: el producto principal sale del bloque de analytics", () => {
   const p = productoDePagina('x{"item_id":"1","item_name":"Aceto Balsamico Millan","price":6240,"item_category2":"x"}');
   assert.deepEqual(p, { nombre: "Aceto Balsamico Millan", precio: 6240, lista: 6240 });
+});
+
+test("Laur: -15% pagando por transferencia, leído de la propia página (bloque de medios de pago de TiendaNube, 01/12/2026)", () => {
+  // Tal cual viene en el HTML: el % y el texto separados por etiquetas, y los otros medios en 0%
+  const pagos = `<div class="js-info-payment-method"> <span>0%</span> de descuento pagando con Tarjetas de crédito </div>
+    <div class="js-info-payment-method"><span class="text-accent">15%</span> de descuento pagando con EFECTIVO UNICAMENTE RETIRO EN EL LOCAL</div>
+    <div class="js-info-payment-method"><span class="text-accent">15%</span> de descuento <strong>pagando con Transferencia o depósito bancario</strong></div>`;
+  assert.equal(dtoTransferencia(pagos), 15);
+  assert.equal(dtoTransferencia("<span>0%</span> de descuento pagando con Transferencia"), 0);
+  assert.equal(dtoTransferencia("sin medios de pago"), 0);
+  const html = (nombre, precio) => `x{"item_name":"${nombre}","price":${precio}}x` + pagos;
+  const item = (n) => ITEMS_OTROS.find((i) => i.name === n);
+  for (const n of ["Aceite de oliva Laur 500 ml", "Aceto balsámico Millán 2 L", "Vinagre de manzana Lucaévivo", "Vinagre de vino blanco Lucaévivo", "Vinagre de vino tinto Lucaévivo"]) {
+    assert.ok(item(n) && item(n).transferencia, `${n}: falta en el robot o sin transferencia`);
+    assert.match(item(n).url, /^https:\/\/www\.laurbuenosaires\.com\/productos\//);
+  }
+  assert.deepEqual(precioDePagina(item("Aceite de oliva Laur 500 ml"), html("Aceite de Oliva Laur Virgen Extra 500ml", 16164)), {
+    p: 13739, n: "Aceite de Oliva Laur Virgen Extra 500ml · -15% por transferencia (lista $16.164)",
+    url: "https://www.laurbuenosaires.com/productos/laur-virgen-extra-500ml-sin-tacc/",
+  });
+  assert.equal(precioDePagina(item("Vinagre de vino tinto Lucaévivo"), html("Vinagre de vino tinto LUCA\\u00e9VIVO", 7400)).p, 6290);
+  // Si Laur deja de anunciar el dto, vuelve al precio de lista (sin nota de transferencia)
+  assert.deepEqual(precioDePagina(item("Vinagre de manzana Lucaévivo"), `x{"item_name":"Vinagre de manzana LUCAéVIVO","price":7400}x`),
+    { p: 7400, n: "Vinagre de manzana LUCAéVIVO", url: "https://www.laurbuenosaires.com/productos/vinagre-de-manzana-lucaevivo/" });
+  // La caja x3 o el otro vinagre no pasan por la botella pedida; Tienda Nova no lleva el dto de Laur
+  assert.equal(precioDePagina(item("Vinagre de manzana Lucaévivo"), html("Vinagres LUCAéVIVO", 22000)), null);
+  assert.equal(precioDePagina(item("Vinagre de vino blanco Lucaévivo"), html("Vinagre de vino tinto LUCAéVIVO", 7400)), null);
+  assert.equal(precioDePagina(item("Aceite de oliva Laur 500 ml"), html("Laur Virgen Extra 1L Sin Tacc Aceite de Oliva", 30000)), null);
+  assert.equal(precioDePagina(item("Salsa de soja Lee Kum Kee premium"), html("Lee Kum Kee Salsa de Soja Premium 500ml", 10500)).p, 10500);
+});
+
+test("Aceto: el bidón de 2 L de Laur; si la página pasa a ser otro envase, no vale (01/12/2026)", () => {
+  const aceto = ITEMS_OTROS.find((i) => i.name === "Aceto balsámico Millán 2 L");
+  assert.match(aceto.url, /^https:\/\/www\.laurbuenosaires\.com\/productos\//);
+  const vale = (nombre) => aceto.must.every((re) => re.test(nombre));
+  const pagina = productoDePagina('x{"item_name":"Aceto Bals\\u00e1mico Millan 2L","price":36846,"item_brand":"Mill\\u00e1n"}'); // tal cual la sirve Laur
+  assert.deepEqual(pagina, { nombre: "Aceto Balsámico Millan 2L", precio: 36846, lista: 36846 });
+  assert.ok(vale(pagina.nombre));
+  assert.ok(vale("Aceto Balsámico Millán 2 Lts"));
+  assert.ok(!vale("Aceto Millan 250ml Sin Tacc"));       // la botella de antes
+  assert.ok(!vale("Aceto Millan x 30ml"));
+  assert.ok(!vale("Combo Aceto Balsámico Millan x6"));
 });
 
 

@@ -32,7 +32,9 @@ precios-mayoristas/ultimo.json  ← salida de ese script: último día publicado
   origen, desde `url`/`urls` de `precios.json`; la pinta `LinkChips` como píldora
   "ver en COTO ↗" bajo la nota de precio en Listas y Comprar, una por corte en Combo/Asado
   ("falda ↗ · osobuco ↗") y solo "↗" en cada opción con precio de un pick; abre en otra
-  pestaña y frena el click de la fila), `priceOnline` (desde `online` de `precios.json`:
+  pestaña y frena el click de la fila; los ítems SIN precio del robot pueden llevar un link fijo
+  en `LINK_FIJO` de `src/app.jsx` — hoy Aceitunas → la Esquina de las Aceitunas, página de
+  categoría en Wix — y `linksDeItem()` elige cuál pintar), `priceOnline` (desde `online` de `precios.json`:
   el descuento o la promo solo vale comprando por internet; chip "solo online" junto al
   precio en Listas, Comprar y el resumen de precios, y "· solo online" en la opción de un
   pick) + opcionales
@@ -107,10 +109,17 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    COTO/Almacén antes de Extracto de tomate; si los hongos estaban por comprar, la lata nace
    por comprar · v21 suma Caballa en lata a COTO/Almacén, primera de la sección. · v22 parte la Lavandina de DIA en dos: la de siempre
    pasa a "Lavandina para limpieza" (conserva id, estado y precio) y nace "Lavandina para cocina"
-   justo antes, con el mismo `have` (si estaba por comprar, las dos lo están).
+   justo antes, con el mismo `have` (si estaba por comprar, las dos lo están) · v23 el aceto
+   pasa de BonVino a Laur y de la botella de 250 ml al bidón de 2 L: la sección "BonVino" de
+   Otros lugares pasa a "Laur" y el ítem a "Aceto balsámico Millán 2 L" (conserva id, nota y
+   estado; borra el precio viejo, que era de otro envase) · v24 suma a Otros lugares/Laur
+   "Aceite de oliva Laur 500 ml" (antes del aceto) y "Vinagre de manzana / de vino blanco / de
+   vino tinto Lucaévivo" (después), en stock; crea la sección después de Tercero si falta · v25
+   Verdulería: Limón, Palta y Tomate pasan de "Siempre en stock" a la sección nueva "A veces en
+   stock", la ÚLTIMA de Verdulería (se mudan enteros; la sección solo nace si hay algo que mudar).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v26**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v29**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -124,6 +133,13 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    La pestaña Temporada arranca en el mes actual y tiene una tira de 12 letras (E F M A
    M J J A S O N D) para consultar cualquier otro mes, con "volver a hoy"; el mes de
    hoy queda marcado con borde aunque se esté mirando otro.
+   Verdulería/"A veces en stock" (Limón, Palta, Tomate; pedido 01/12/2026): lo que está en PLENA
+   temporada (`p` de `SEASON`) se MUESTRA en "Siempre en stock" (orden alfabético) y la sección
+   "A veces" se oculta si queda vacía. Es solo vista (`conTemporada()` en App, mes real, no el
+   que se mira en la pestaña Temporada): lo guardado no se mueve y al terminar el pico vuelve
+   solo. `patchItem` busca el ítem por id en todo el comercio si no está en la sección que le
+   pasa la vista. Sin pico a propósito (el usuario lo sabe y no le molesta): Banana, Perejil,
+   Verdeo; sin dato en `SEASON`: Ajo, Cebolla, Cúrcuma, Jengibre, Papa, Zanahoria.
 6. **`askSpec`** (campo "qué buscar" al activar) es solo para: Café, Crema rosácea,
    Proteína, Queso premium, Fiambre, Té a elección. No generalizarlo. Ídem `askPrice`
    (precio pagado al comprar, con historial): solo Huevo.
@@ -252,9 +268,15 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
 - Otros lugares (`ITEMS_OTROS`): Carmín salió el 12/09/2026 (los hongos pasaron a
   "Champiñones en lata" de COTO); la búsqueda TiendaNube con `base` + `qs`
   (`paresDesdeTiendaNube`) sigue disponible en `preciosOtros()` para otro comercio.
-  BonVino y Tienda Nova con página de producto FIJA (`url`) → `productoDePagina()`
+  Laur y Tienda Nova (TiendaNube) con página de producto FIJA (`url`) → `productoDePagina()`
   lee el bloque de analytics (`"item_name":"...","price":N`); el `must` verifica que
   la página siga siendo el producto correcto, si no queda el precio anterior.
+  `precioDePagina()` arma el precio; con `transferencia: true` (todo Laur, pedido 01/12/2026:
+  el usuario paga por transferencia) aplica el % que la PROPIA página anuncia en el bloque de
+  medios de pago de TiendaNube ("15% de descuento pagando con Transferencia o depósito
+  bancario", `dtoTransferencia()`) y la nota muestra el de lista ("· -15% por transferencia
+  (lista $36.846)"). Si la página deja de anunciarlo, vuelve al de lista. NO pasa por el
+  sistema de descuentos por día: Laur es una sección de Otros lugares, no un comercio.
 
 - **Mercado Central (mayorista, desde 07/09/2026)**: referencia EXTRA en Verdulería, junto
   al minorista más barato (DIA/COTO), que es donde el usuario puede ir a comprar. NUNCA
@@ -349,7 +371,10 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   así que el precio pagado no se pisa. "Té a elección" excluido (askSpec
   variable). Piñones (ítem nuevo, migración v6) y Salsa de pescado (mudada a
   Dietética/Muy duraderos por migración v7) salen de New Garden.
-- **Otros lugares (ANDANDO desde 09/08/2026)**: Aceto balsámico Millán desde BonVino · Salsa de soja Lee Kum Kee
+- **Otros lugares (ANDANDO desde 09/08/2026)**: Laur (páginas fijas elegidas por el usuario,
+  -15% por transferencia aplicado): Aceite de oliva Laur 500 ml (Virgen Extra, la de vidrio) ·
+  vinagres Lucaévivo de manzana, de vino blanco y de vino tinto (la botella suelta, no la caja
+  x3; Laur no publica el tamaño) · Aceto balsámico Millán 2 L (el BIDÓN, pedido 01/12/2026) desde Laur (laurbuenosaires.com; hasta el 01/12/2026 era la botella de 250 ml de BonVino; el nombre cambió para que el salto de precio no saliera como suba) · Salsa de soja Lee Kum Kee
   premium desde Tienda Nova (páginas de producto fijas: si cambian la URL, avisar).
 - **Verdulería (referencia DIA/COTO desde 09/2026)**: el usuario compra en la verdulería
   de barrio; la referencia es el más barato entre DIA y COTO para cada verdura/fruta
