@@ -1,5 +1,5 @@
 {
-  "version": "03/12/2026",
+  "version": "04/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -133,8 +133,8 @@
     },
     "Papas fritas": {
       "p": 4800,
-      "n": "Papas Fritas Tubo Dia Sabor Barbacoa 150 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-barbacoa-150-gr-243251/p",
+      "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
       "d": 1850,
       "dv": "02/12/2026"
     },
@@ -314,11 +314,11 @@
       "dv": "03/12/2026"
     },
     "Trapo de piso": {
-      "p": 2300,
-      "n": "Trapo de Piso Gris Dia 1 Ud.",
-      "url": "https://diaonline.supermercadosdia.com.ar/trapo-de-piso-gris-dia-1-ud-32892/p",
-      "d": 575,
-      "dv": "17/11/2026"
+      "p": 2700,
+      "n": "Trapo Piso Amarillo Doble Dia 1 Ud. · oferta -25%",
+      "url": "https://diaonline.supermercadosdia.com.ar/trapo-piso-amarillo-doble-dia-1-ud-303163/p",
+      "d": 400,
+      "dv": "04/12/2026"
     },
     "Trapo rejilla": {
       "p": 1620,
@@ -387,11 +387,11 @@
       "url": "https://diaonline.supermercadosdia.com.ar/pan-rallado-exclusivo-400-gr-174474/p"
     },
     "4 pilas AAA": {
-      "p": 2662,
+      "p": 2665,
       "n": "Pilas Aaa Dia 4 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/pilas-aaa-dia-4-ud-296048/p",
-      "d": -1433,
-      "dv": "02/12/2026"
+      "d": 3,
+      "dv": "04/12/2026"
     },
     "Escarbadientes": {
       "p": 2251,
@@ -420,10 +420,10 @@
       "dv": "17/11/2026"
     },
     "Fundente": {
-      "p": 7999,
-      "n": "800 g de Cremoso El Puente. Valor por kg fraccionado · $9.999/kg",
-      "d": 400,
-      "dv": "03/11/2026"
+      "p": 10919,
+      "n": "800 g de Cremoso El Puente. Valor por kg fraccionado · $13.649/kg",
+      "d": 2920,
+      "dv": "04/12/2026"
     },
     "Pizza": {
       "p": 7040,
@@ -455,7 +455,7 @@
       "op": {
         "Sardo": 10175,
         "Reggianito": 10584,
-        "Romano": 10820,
+        "Romano": 10520,
         "Provolone": 11624
       }
     },
@@ -550,8 +550,8 @@
       "dv": "30/11/2026"
     },
     "Asado": {
-      "p": 26498,
-      "n": "tapa de asado $13.499/kg + tira $12.999/kg · estimo 1 kg de c/u",
+      "p": 23998,
+      "n": "tapa de asado $10.999/kg + tira $12.999/kg · estimo 1 kg de c/u",
       "urls": [
         {
           "n": "tapa de asado",
@@ -562,8 +562,8 @@
           "url": "https://www.coto.com.ar/productos/asado-del-medio-estancias-coto-x-kg-/_/R-00047979-00047979-200"
         }
       ],
-      "d": 1500,
-      "dv": "09/11/2026"
+      "d": -2500,
+      "dv": "04/12/2026"
     },
     "Ají molido / pimentón picante 100 g": {
       "p": 1194,
@@ -580,18 +580,18 @@
       "dv": "30/11/2026"
     },
     "Canela 15 g": {
-      "p": 1320,
-      "n": "15 g de Canela en Rama x 100 g · $88.000/kg · New Garden",
-      "url": "https://newgarden.com.ar/canela-en-rama-x-100-g.html",
-      "d": 615,
-      "dv": "03/12/2026"
+      "p": 750,
+      "n": "15 g de Canela en Rama Partida 100 g · $50.000/kg · New Garden",
+      "url": "https://newgarden.com.ar/canela-en-rama-partida-100-g.html",
+      "d": -570,
+      "dv": "04/12/2026"
     },
     "Clavos de olor 10 g": {
-      "p": 750,
-      "n": "10 g de Clavo de Olor en Grano 50 Gr · $75.000/kg · New Garden",
+      "p": 700,
+      "n": "10 g de Clavo de Olor en Grano 50 Gr · $70.000/kg · New Garden",
       "url": "https://newgarden.com.ar/clavo-de-olor-en-grano-50-gr.html",
-      "d": 110,
-      "dv": "05/11/2026"
+      "d": -50,
+      "dv": "04/12/2026"
     },
     "Comino 100 g": {
       "p": 3300,
@@ -745,11 +745,11 @@
       "dv": "30/11/2026"
     },
     "Copos de maíz 500 g": {
-      "p": 3800,
-      "n": "500 g de Copos de Maiz x 500 g · $7.600/kg · New Garden",
+      "p": 4400,
+      "n": "500 g de Copos de Maiz x 500 g · $8.800/kg · New Garden",
       "url": "https://newgarden.com.ar/copos-de-maiz-x-500-g.html",
-      "d": 200,
-      "dv": "16/11/2026"
+      "d": 600,
+      "dv": "04/12/2026"
     },
     "Polvo para hornear 100 g": {
       "p": 605,
@@ -837,16 +837,18 @@
       "dv": "04/09/2026"
     },
     "Anís 20 g": {
-      "p": 540,
-      "n": "20 g de Anis en Grano 100 Gr · $27.000/kg · New Garden",
-      "url": "https://newgarden.com.ar/anis-en-grano-100-gr.html"
+      "p": 560,
+      "n": "20 g de Anis en Grano 100 Gr · $28.000/kg · New Garden",
+      "url": "https://newgarden.com.ar/anis-en-grano-100-gr.html",
+      "d": 20,
+      "dv": "04/12/2026"
     },
     "Cardamomo 20 g": {
-      "p": 4480,
-      "n": "20 g de Cardamomo en Grano Verde 50 gr · $224.000/kg · New Garden",
+      "p": 4680,
+      "n": "20 g de Cardamomo en Grano Verde 50 gr · $234.000/kg · New Garden",
       "url": "https://newgarden.com.ar/cardamomo-en-grano-verde-50-g.html",
-      "d": 160,
-      "dv": "13/10/2026"
+      "d": 200,
+      "dv": "04/12/2026"
     },
     "Eneldo 10 g": {
       "p": 210,
@@ -854,16 +856,18 @@
       "url": "https://newgarden.com.ar/eneldo-100-gr.html"
     },
     "Estragón 10 g": {
-      "p": 200,
-      "n": "10 g de Estragon en Hojas x 100 g · $20.000/kg · New Garden",
+      "p": 230,
+      "n": "10 g de Estragon en Hojas x 100 g · $23.000/kg · New Garden",
       "url": "https://newgarden.com.ar/estragon-en-hojas-x-100-g.html",
       "d": 30,
-      "dv": "13/10/2026"
+      "dv": "04/12/2026"
     },
     "Fenogreco 15 g": {
-      "p": 180,
-      "n": "15 g de Fenogreco Entero 100 g · $12.000/kg · New Garden",
-      "url": "https://newgarden.com.ar/fenogreco-entero-100-g.html"
+      "p": 210,
+      "n": "15 g de Fenogreco Entero 100 g · $14.000/kg · New Garden",
+      "url": "https://newgarden.com.ar/fenogreco-entero-100-g.html",
+      "d": 30,
+      "dv": "04/12/2026"
     },
     "Alcohol": {
       "p": 3713,
@@ -918,11 +922,11 @@
       "dv": "03/12/2026"
     },
     "Hilo dental": {
-      "p": 2085,
-      "n": "Hilo Dental Farmacity Sabor Menta x 2 un x 50 m · 2x1 llevando 2 · oferta -50% · $21/m",
+      "p": 2295,
+      "n": "Hilo Dental Farmacity Sabor Menta x 2 un x 50 m · 2x1 llevando 2 · oferta -50% · $23/m",
       "url": "https://www.farmacity.com/hilo-dental-farmacity-sabor-menta-x-2-un-x-50-m/p",
-      "d": -2085,
-      "dv": "01/11/2026"
+      "d": 210,
+      "dv": "04/12/2026"
     },
     "Máquina de afeitar": {
       "p": 4645,
@@ -1007,9 +1011,11 @@
       "url": "https://www.laurbuenosaires.com/productos/vinagre-de-vino-tinto-lucaevivo/"
     },
     "Salsa de soja Lee Kum Kee premium": {
-      "p": 10500,
+      "p": 11600,
       "n": "Lee Kum Kee Salsa de Soja Premium 500ml",
-      "url": "https://www.tiendanova.com/productos/lee-kum-kee-salsa-de-soja-premium-500ml/"
+      "url": "https://www.tiendanova.com/productos/lee-kum-kee-salsa-de-soja-premium-500ml/",
+      "d": 1100,
+      "dv": "04/12/2026"
     },
     "Salmón": {
       "p": 98000,
@@ -1038,8 +1044,8 @@
       "d": -187,
       "dv": "03/12/2026",
       "mc": {
-        "p": 5221,
-        "f": "02/12/2026"
+        "p": 5188,
+        "f": "04/12/2026"
       }
     },
     "Cebolla": {
@@ -1051,8 +1057,8 @@
       "d": -700,
       "dv": "02/12/2026",
       "mc": {
-        "p": 717,
-        "f": "02/12/2026"
+        "p": 683,
+        "f": "04/12/2026"
       }
     },
     "Cúrcuma": {
@@ -1060,7 +1066,7 @@
       "n": "hoy ni DIA ni COTO la venden fresca",
       "mc": {
         "p": 3500,
-        "f": "02/12/2026"
+        "f": "04/12/2026"
       }
     },
     "Jengibre": {
@@ -1073,7 +1079,7 @@
       "dv": "06/11/2026",
       "mc": {
         "p": 3600,
-        "f": "02/12/2026"
+        "f": "04/12/2026"
       }
     },
     "Limón": {
@@ -1086,36 +1092,35 @@
       "d": -45,
       "dv": "03/12/2026",
       "mc": {
-        "p": 1935,
-        "f": "02/12/2026"
+        "p": 1737,
+        "f": "04/12/2026"
       }
     },
     "Morrón": {
-      "p": 4690,
-      "n": "Morrón Rojo · $4.690/kg · DIA",
-      "s": "dia",
+      "p": 5999,
+      "n": "Pimiento Rojo · $5.999/kg · COTO",
+      "s": "coto",
       "u": "kg",
-      "url": "https://diaonline.supermercadosdia.com.ar/morron-rojo-x-kg-90123/p",
-      "d": 791,
-      "dv": "02/12/2026",
+      "url": "https://www.coto.com.ar/productos/pimiento-rojo-xkg-/_/R-00000671-00000671-200",
+      "d": 1309,
+      "dv": "04/12/2026",
       "mc": {
-        "p": 1835,
-        "f": "02/12/2026",
+        "p": 1985,
+        "f": "04/12/2026",
         "n": "Pimiento morron rojo"
       }
     },
     "Papa": {
-      "p": 2209,
-      "n": "Papa Blanca (Bolsa Entre 1,5 Kg A 2 Kg) · $2.209/kg · solo online · COTO",
-      "s": "coto",
+      "p": 2290,
+      "n": "Papa Negra · $2.290/kg · DIA",
+      "s": "dia",
       "u": "kg",
-      "url": "https://www.coto.com.ar/productos/papa-blanca-bolsa-entre-1-5-kg-a-2-kg--/_/R-00012705-00012705-200",
-      "online": true,
-      "d": -81,
-      "dv": "03/12/2026",
+      "url": "https://diaonline.supermercadosdia.com.ar/papa-negra-x-kg-90094/p",
+      "d": 81,
+      "dv": "04/12/2026",
       "mc": {
-        "p": 640,
-        "f": "02/12/2026"
+        "p": 533,
+        "f": "04/12/2026"
       }
     },
     "Palta": {
@@ -1127,8 +1132,8 @@
       "d": 1000,
       "dv": "20/11/2026",
       "mc": {
-        "p": 5545,
-        "f": "02/12/2026"
+        "p": 5452,
+        "f": "04/12/2026"
       }
     },
     "Tomate": {
@@ -1138,8 +1143,8 @@
       "u": "kg",
       "url": "https://diaonline.supermercadosdia.com.ar/tomate-comercial-en-bolsa-malla-x-1-kg-90076/p",
       "mc": {
-        "p": 1500,
-        "f": "02/12/2026",
+        "p": 1341,
+        "f": "04/12/2026",
         "n": "Tomate redondo"
       }
     },
@@ -1153,14 +1158,14 @@
       "d": -31,
       "dv": "03/12/2026",
       "mc": {
-        "p": 804,
-        "f": "02/12/2026"
+        "p": 817,
+        "f": "04/12/2026"
       }
     },
     "Fruta": {
-      "p": 1390,
-      "n": "la más barata hoy: Pomelo ($1.390/kg, DIA) · 20/26 con precio",
-      "s": "dia",
+      "p": 1133,
+      "n": "la más barata hoy: Mandarina ($1.133/kg, COTO) · 19/26 con precio",
+      "s": "coto",
       "u": "kg",
       "op": {
         "Ananá": {
@@ -1169,8 +1174,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/anana-x-kg-90137/p",
           "mc": {
-            "p": 2038,
-            "f": "02/12/2026"
+            "p": 2207,
+            "f": "04/12/2026"
           }
         },
         "Arándanos": {
@@ -1179,8 +1184,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/arandanos-125-gr-261379/p",
           "mc": {
-            "p": 16667,
-            "f": "02/12/2026"
+            "p": 18889,
+            "f": "04/12/2026"
           }
         },
         "Banana": {
@@ -1190,19 +1195,19 @@
           "url": "https://www.coto.com.ar/productos/banana-cavendish-x-kg-/_/R-00000446-00000446-200",
           "online": true,
           "mc": {
-            "p": 1506,
-            "f": "02/12/2026"
+            "p": 1565,
+            "f": "04/12/2026"
           }
         },
         "Cereza": {
-          "p": 11049,
+          "p": 8499,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/cereza-x-kg-/_/R-00000450-00000450-200",
           "online": true,
           "mc": {
-            "p": 11920,
-            "f": "02/12/2026"
+            "p": 10560,
+            "f": "04/12/2026"
           }
         },
         "Ciruela": {
@@ -1212,29 +1217,28 @@
           "url": "https://www.coto.com.ar/productos/ciruela-x-kg-/_/R-00063594-00063594-200",
           "online": true,
           "mc": {
-            "p": 2511,
-            "f": "02/12/2026"
+            "p": 2489,
+            "f": "04/12/2026"
           }
         },
         "Durazno": {
-          "p": 5099,
-          "s": "coto",
+          "p": 4990,
+          "s": "dia",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/durazno-comercial-xkg-/_/R-00000494-00000494-200",
-          "online": true,
+          "url": "https://diaonline.supermercadosdia.com.ar/durazno-x-kg-90135/p",
           "mc": {
-            "p": 4407,
-            "f": "02/12/2026"
+            "p": 4694,
+            "f": "04/12/2026"
           }
         },
         "Frutilla": {
-          "p": 7999,
+          "p": 6999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/frutillas-seleccion-x-kg-/_/R-00000497-00000497-200",
           "mc": {
             "p": 3350,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Higo": {
@@ -1250,18 +1254,18 @@
           "url": "https://www.coto.com.ar/productos/kiwi-haywa-mono-azul-500g-/_/R-00498828-00498828-200",
           "online": true,
           "mc": {
-            "p": 5408,
-            "f": "02/12/2026"
+            "p": 5760,
+            "f": "04/12/2026"
           }
         },
         "Mandarina": {
-          "p": 1499,
+          "p": 1133,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/mandarina-murcot-xkg-/_/R-00000516-00000516-200",
+          "url": "https://www.coto.com.ar/productos/mandarina-cosecha-criolla-peso-aproximado-1-5kg--/_/R-00013177-00013177-200",
           "mc": {
-            "p": 685,
-            "f": "02/12/2026"
+            "p": 704,
+            "f": "04/12/2026"
           }
         },
         "Mango": {
@@ -1272,7 +1276,7 @@
           "online": true,
           "mc": {
             "p": 2972,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Manzana": {
@@ -1281,8 +1285,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/manzana-pink-lady-x-kg-/_/R-00000704-00000704-200",
           "mc": {
-            "p": 2702,
-            "f": "02/12/2026"
+            "p": 2745,
+            "f": "04/12/2026"
           }
         },
         "Melón": {
@@ -1293,18 +1297,7 @@
           "online": true,
           "mc": {
             "p": 3197,
-            "f": "02/12/2026"
-          }
-        },
-        "Mora": {
-          "p": 21245,
-          "s": "coto",
-          "u": "kg",
-          "url": "https://www.coto.com.ar/productos/moras-gergal-160g-/_/R-00065364-00065364-200",
-          "online": true,
-          "mc": {
-            "p": 12000,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Naranja": {
@@ -1313,8 +1306,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/naranja-ombl-xkg-/_/R-00000420-00000420-200",
           "mc": {
-            "p": 870,
-            "f": "02/12/2026"
+            "p": 865,
+            "f": "04/12/2026"
           }
         },
         "Papaya": {
@@ -1325,7 +1318,7 @@
           "online": true,
           "mc": {
             "p": 3100,
-            "f": "02/12/2026",
+            "f": "04/12/2026",
             "n": "Mamon"
           }
         },
@@ -1333,11 +1326,11 @@
           "p": 2549,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/pera-d-anjou-x-kg-/_/R-00059439-00059439-200",
+          "url": "https://www.coto.com.ar/productos/pera-packams-x-kg-/_/R-00000544-00000544-200",
           "online": true,
           "mc": {
-            "p": 2300,
-            "f": "02/12/2026"
+            "p": 2317,
+            "f": "04/12/2026"
           }
         },
         "Pomelo": {
@@ -1346,8 +1339,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/pomelo-x-kg-90115/p",
           "mc": {
-            "p": 806,
-            "f": "02/12/2026"
+            "p": 1139,
+            "f": "04/12/2026"
           }
         },
         "Sandía": {
@@ -1356,8 +1349,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/sandia-x-kg-90192/p",
           "mc": {
-            "p": 1075,
-            "f": "02/12/2026"
+            "p": 1142,
+            "f": "04/12/2026"
           }
         },
         "Uva": {
@@ -1366,20 +1359,26 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/p-uva-sultan-morena-x-kg-/_/R-00064947-00064947-200",
           "mc": {
-            "p": 8250,
-            "f": "02/12/2026"
+            "p": 8083,
+            "f": "04/12/2026"
+          }
+        },
+        "Mora": {
+          "mc": {
+            "p": 13333,
+            "f": "04/12/2026"
           }
         },
         "Pitahaya (fruta del dragón)": {
           "mc": {
             "p": 20000,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         }
       },
-      "url": "https://diaonline.supermercadosdia.com.ar/pomelo-x-kg-90115/p",
-      "d": 257,
-      "dv": "02/12/2026"
+      "url": "https://www.coto.com.ar/productos/mandarina-cosecha-criolla-peso-aproximado-1-5kg--/_/R-00013177-00013177-200",
+      "d": -257,
+      "dv": "04/12/2026"
     },
     "Solo ensalada": {
       "p": 1954,
@@ -1393,8 +1392,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/apio-x-kg-90130/p",
           "mc": {
-            "p": 1000,
-            "f": "02/12/2026"
+            "p": 1073,
+            "f": "04/12/2026"
           }
         },
         "Berro": {
@@ -1404,7 +1403,7 @@
           "url": "https://www.coto.com.ar/productos/berro-x-kg-/_/R-00000594-00000594-200",
           "mc": {
             "p": 2500,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Lechuga": {
@@ -1414,38 +1413,38 @@
           "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
           "online": true,
           "mc": {
-            "p": 1182,
-            "f": "02/12/2026"
+            "p": 1222,
+            "f": "04/12/2026"
           }
         },
         "Rabanitos": {
-          "p": 5699,
+          "p": 4999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/rabanito-x-kg-/_/R-00000646-00000646-200",
           "mc": {
             "p": 1800,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Radicheta": {
-          "p": 8632,
+          "p": 8177,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/radicheta-ximabe-220g-/_/R-00618225-00618225-200",
           "mc": {
-            "p": 2250,
-            "f": "02/12/2026"
+            "p": 2000,
+            "f": "04/12/2026"
           }
         },
         "Rúcula": {
-          "p": 8632,
+          "p": 8177,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/rucula-ximabe-220g-/_/R-00618226-00618226-200",
           "mc": {
-            "p": 3333,
-            "f": "02/12/2026"
+            "p": 3167,
+            "f": "04/12/2026"
           }
         }
       },
@@ -1455,8 +1454,8 @@
       "dv": "03/12/2026"
     },
     "Estructurales": {
-      "p": 1104,
-      "n": "la más barata hoy: Zapallito ($1.104/kg, COTO, solo online) · 7/9 con precio",
+      "p": 1019,
+      "n": "la más barata hoy: Zapallito ($1.019/kg, COTO, solo online) · 7/9 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
@@ -1467,24 +1466,24 @@
           "url": "https://www.coto.com.ar/productos/alcaucil-argent-xkg-/_/R-00017614-00017614-200"
         },
         "Berenjena": {
-          "p": 2804,
+          "p": 2549,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/berenjena-x-kg-/_/R-00000593-00000593-200",
           "online": true,
           "mc": {
-            "p": 931,
-            "f": "02/12/2026"
+            "p": 869,
+            "f": "04/12/2026"
           }
         },
         "Brócoli": {
-          "p": 4299,
+          "p": 3699,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/brocoli-x-kg-/_/R-00000598-00000598-200",
           "mc": {
             "p": 1063,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Hakusay": {
@@ -1493,19 +1492,19 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/hakusay-x-kg-/_/R-00000571-00000571-200",
           "mc": {
-            "p": 775,
-            "f": "02/12/2026",
+            "p": 800,
+            "f": "04/12/2026",
             "n": "Acusay"
           }
         },
         "Hinojo": {
-          "p": 4499,
+          "p": 3699,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/hinojo-x-kg-/_/R-00000647-00000647-200",
           "mc": {
             "p": 1067,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Repollo": {
@@ -1515,40 +1514,40 @@
           "url": "https://www.coto.com.ar/productos/repollo-blanco-x-kg-/_/R-00000678-00000678-200",
           "online": true,
           "mc": {
-            "p": 656,
-            "f": "02/12/2026"
+            "p": 639,
+            "f": "04/12/2026"
           }
         },
         "Zapallito": {
-          "p": 1104,
+          "p": 1019,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
           "online": true,
           "mc": {
-            "p": 491,
-            "f": "02/12/2026",
+            "p": 444,
+            "f": "04/12/2026",
             "n": "Zapallito redondo"
           }
         },
         "Espárragos": {
           "mc": {
-            "p": 3333,
-            "f": "02/12/2026"
+            "p": 3400,
+            "f": "04/12/2026"
           }
         },
         "Zucchini": {
           "mc": {
-            "p": 833,
-            "f": "02/12/2026",
+            "p": 917,
+            "f": "04/12/2026",
             "n": "Zapallito largo"
           }
         }
       },
       "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
       "online": true,
-      "d": -195,
-      "dv": "03/12/2026"
+      "d": -85,
+      "dv": "04/12/2026"
     },
     "Apoyo": {
       "p": 2804,
@@ -1562,8 +1561,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
           "mc": {
-            "p": 613,
-            "f": "02/12/2026"
+            "p": 640,
+            "f": "04/12/2026"
           }
         },
         "Chaucha": {
@@ -1573,28 +1572,28 @@
           "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
           "online": true,
           "mc": {
-            "p": 883,
-            "f": "02/12/2026"
+            "p": 900,
+            "f": "04/12/2026"
           }
         },
         "Espinaca": {
-          "p": 14995,
+          "p": 13632,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/espinaca-ximabe-220g-/_/R-00618216-00618216-200",
           "mc": {
-            "p": 1400,
-            "f": "02/12/2026"
+            "p": 1450,
+            "f": "04/12/2026"
           }
         },
         "Kale": {
-          "p": 5699,
+          "p": 4999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/kale-verde-x-kg-/_/R-00011946-00011946-200",
           "mc": {
             "p": 900,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         }
       },
@@ -1604,20 +1603,20 @@
       "dv": "03/12/2026"
     },
     "Contundentes": {
-      "p": 2399,
-      "n": "la más barata hoy: Choclo ($2.399/kg, COTO) · 6/8 con precio",
+      "p": 1999,
+      "n": "la más barata hoy: Choclo ($1.999/kg, COTO) · 6/8 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
         "Batata": {
-          "p": 3229,
+          "p": 2974,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/batata-x-kg-/_/R-00072041-00072041-200",
           "online": true,
           "mc": {
-            "p": 1994,
-            "f": "02/12/2026"
+            "p": 1824,
+            "f": "04/12/2026"
           }
         },
         "Calabaza": {
@@ -1626,29 +1625,29 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/zapallo-x-kg-94087/p",
           "mc": {
-            "p": 1403,
-            "f": "02/12/2026",
+            "p": 1177,
+            "f": "04/12/2026",
             "n": "Zapallo"
           }
         },
         "Choclo": {
-          "p": 2399,
+          "p": 1999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/choclo-amarillo-xkg-/_/R-00000614-00000614-200",
           "mc": {
-            "p": 792,
-            "f": "02/12/2026"
+            "p": 758,
+            "f": "04/12/2026"
           }
         },
         "Coliflor": {
-          "p": 3999,
+          "p": 3499,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/coliflor-x-kg-/_/R-00000619-00000619-200",
           "mc": {
-            "p": 717,
-            "f": "02/12/2026"
+            "p": 683,
+            "f": "04/12/2026"
           }
         },
         "Remolacha": {
@@ -1658,36 +1657,37 @@
           "url": "https://diaonline.supermercadosdia.com.ar/remolacha-x-kg-90125/p",
           "mc": {
             "p": 700,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Zapallo anco": {
-          "p": 2990,
-          "s": "dia",
+          "p": 2549,
+          "s": "coto",
           "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/anco-x-kg-90120/p",
+          "url": "https://www.coto.com.ar/productos/zapallo-anco-x-kg-/_/R-00000688-00000688-200",
+          "online": true,
           "mc": {
-            "p": 1583,
-            "f": "02/12/2026",
+            "p": 1261,
+            "f": "04/12/2026",
             "n": "Zapallo anc.cokena"
           }
         },
         "Mandioca": {
           "mc": {
-            "p": 775,
-            "f": "02/12/2026"
+            "p": 800,
+            "f": "04/12/2026"
           }
         },
         "Nabo": {
           "mc": {
             "p": 1500,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         }
       },
       "url": "https://www.coto.com.ar/productos/choclo-amarillo-xkg-/_/R-00000614-00000614-200",
-      "d": 400,
-      "dv": "03/12/2026"
+      "d": -400,
+      "dv": "04/12/2026"
     },
     "Hierbas de terminación": {
       "p": 8660,
@@ -1701,8 +1701,8 @@
           "u": "un",
           "url": "https://www.coto.com.ar/productos/albahaca-x-uni-/_/R-00037201-00037201-200",
           "mc": {
-            "p": 450,
-            "f": "02/12/2026"
+            "p": 470,
+            "f": "04/12/2026"
           }
         },
         "Perejil": {
@@ -1712,13 +1712,13 @@
           "url": "https://www.coto.com.ar/productos/perejil-crespo-organico-uni-150-grm-/_/R-00092927-00092927-200",
           "mc": {
             "p": 1000,
-            "f": "02/12/2026"
+            "f": "04/12/2026"
           }
         },
         "Cilantro": {
           "mc": {
             "p": 10000,
-            "f": "02/12/2026",
+            "f": "04/12/2026",
             "n": "Cilandro"
           }
         }
@@ -1728,19 +1728,19 @@
       "dv": "03/12/2026"
     },
     "Aromáticos de cocción": {
-      "p": 18660,
-      "n": "la más barata hoy: Puerro (frío) ($18.660/kg, COTO) · 2/2 con precio",
+      "p": 17327,
+      "n": "la más barata hoy: Puerro (frío) ($17.327/kg, COTO) · 2/2 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
         "Puerro (frío)": {
-          "p": 18660,
+          "p": 17327,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
           "mc": {
-            "p": 1550,
-            "f": "02/12/2026"
+            "p": 1450,
+            "f": "04/12/2026"
           }
         },
         "Verdeo (calor)": {
@@ -1750,15 +1750,15 @@
           "url": "https://www.coto.com.ar/productos/cebolla-de-verdeo-x-uni-/_/R-00046634-00046634-200",
           "online": true,
           "mc": {
-            "p": 1400,
-            "f": "02/12/2026",
+            "p": 1450,
+            "f": "04/12/2026",
             "n": "Ceb.verdeo"
           }
         }
       },
       "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
-      "d": 1333,
-      "dv": "03/12/2026"
+      "d": -1333,
+      "dv": "04/12/2026"
     },
     "Guantes grandes": {
       "p": 3545,
