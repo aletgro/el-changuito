@@ -1,5 +1,5 @@
 {
-  "version": "04/12/2026",
+  "version": "05/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -56,6 +56,208 @@
           "pct": 25
         }
       ]
+    }
+  },
+  "carnes": {
+    "f": "05/12/2026",
+    "cortes": {
+      "Arañita": {
+        "p": 17899,
+        "n": "Arañita",
+        "url": "https://www.coto.com.ar/productos/aranita-x-kg-/_/R-00042660-00042660-200"
+      },
+      "Asado de tira": {
+        "p": 12999,
+        "n": "Asado Del Medio Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/asado-del-medio-estancias-coto-x-kg-/_/R-00047979-00047979-200"
+      },
+      "Azotillo": {
+        "p": 10999,
+        "n": "Azotillo",
+        "url": "https://www.coto.com.ar/productos/azotillo-x-kg-/_/R-00041457-00041457-200"
+      },
+      "Bife ancho con hueso": {
+        "p": 14999,
+        "n": "Bife Ancho",
+        "url": "https://www.coto.com.ar/productos/bife-ancho-x-kg-/_/R-00041385-00041385-200"
+      },
+      "Bife angosto con hueso": {
+        "p": 16499,
+        "n": "Bife Angosto Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/bife-angosto-estancias-coto-x-kg-/_/R-00047987-00047987-200"
+      },
+      "Bife con lomo (T-bone)": {
+        "p": 17499,
+        "n": "Bife Con Lomo Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/bife-con-lomo-estancias-coto-x-kg-/_/R-00047988-00047988-200"
+      },
+      "Bife de chorizo": {
+        "p": 15990,
+        "n": "Bife De Chorizo Coto",
+        "pn": 21999,
+        "url": "https://www.coto.com.ar/productos/bife-de-chorizo-coto-xkg-/_/R-00029804-00029804-200"
+      },
+      "Bola de lomo": {
+        "p": 17499,
+        "n": "Bola De Lomo Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/bola-de-lomo-estancias-coto-x-kg-/_/R-00047993-00047993-200"
+      },
+      "Carnaza": {
+        "p": 10990,
+        "n": "Carnaza",
+        "url": "https://www.coto.com.ar/productos/carnaza-x-kg-/_/R-00041383-00041383-200"
+      },
+      "Colita de cuadril": {
+        "p": 20499,
+        "n": "Colita De Cuadril Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/colita-de-cuadril-estancias-coto-x-kg-/_/R-00047990-00047990-200"
+      },
+      "Cuadrada": {
+        "p": 17499,
+        "n": "Cuadrada Novillito Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/cuadrada-novillito-estancias-coto-x-kg-/_/R-00029905-00029905-200"
+      },
+      "Cuadril": {
+        "p": 18499,
+        "n": "Cuadril Selección",
+        "url": "https://www.coto.com.ar/productos/cuadril-seleccion-x-kg-/_/R-00042317-00042317-200"
+      },
+      "Entraña": {
+        "p": 22499,
+        "n": "Entraña Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/entrana-estancias-coto-x-kg-/_/R-00047982-00047982-200"
+      },
+      "Falda": {
+        "p": 6999,
+        "n": "Falda",
+        "url": "https://www.coto.com.ar/productos/falda-x-kg-/_/R-00041392-00041392-200"
+      },
+      "Lomo": {
+        "p": 25499,
+        "n": "Lomo Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/lomo-estancias-coto-x-kg-/_/R-00047989-00047989-200"
+      },
+      "Marucha": {
+        "p": 11599,
+        "n": "Marucha",
+        "pn": 12999,
+        "url": "https://www.coto.com.ar/productos/marucha-x-kg-/_/R-00043060-00043060-200"
+      },
+      "Matambre": {
+        "p": 15499,
+        "n": "Matambre Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/matambre-estancias-coto-x-kg-/_/R-00047996-00047996-200"
+      },
+      "Nalga": {
+        "p": 19499,
+        "n": "Nalga Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/nalga-estancias-coto-x-kg-/_/R-00047991-00047991-200"
+      },
+      "Ojo de bife": {
+        "p": 22999,
+        "n": "Ojo De Bife Coto",
+        "url": "https://www.coto.com.ar/productos/ojo-de-bife-coto-xkg-/_/R-00029810-00029810-200"
+      },
+      "Osobuco": {
+        "p": 9899,
+        "n": "Osobuco De Garron",
+        "url": "https://www.coto.com.ar/productos/osobuco-de-garron-x-kg-/_/R-00041463-00041463-200"
+      },
+      "Paleta": {
+        "p": 15799,
+        "n": "Paleta Del Centro Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/paleta-del-centro-estancias-coto-x-kg-/_/R-00047984-00047984-200"
+      },
+      "Palomita": {
+        "p": 15699,
+        "n": "Palomita",
+        "url": "https://www.coto.com.ar/productos/palomita-x-kg-/_/R-00041448-00041448-200"
+      },
+      "Peceto": {
+        "p": 20999,
+        "n": "Peceto Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/peceto-estancias-coto-x-kg-/_/R-00047994-00047994-200"
+      },
+      "Picada desgrasada": {
+        "p": 15699,
+        "n": "Picada Desgrasada Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/picada-desgrasada-estancias-coto-x-kg-/_/R-00048124-00048124-200"
+      },
+      "Picada especial": {
+        "p": 11299,
+        "n": "Picada Especial",
+        "pn": 12999,
+        "url": "https://www.coto.com.ar/productos/picada-especial-x-kg-/_/R-00069607-00069607-200"
+      },
+      "Roast beef": {
+        "p": 14999,
+        "n": "Roast Beef Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/roast-beef-estancias-coto-x-kg-/_/R-00047985-00047985-200"
+      },
+      "Tapa de asado": {
+        "p": 10999,
+        "n": "Tapa De Asado Especial",
+        "pn": 13499,
+        "url": "https://www.coto.com.ar/productos/tapa-de-asado-especial-x-kg-/_/R-00047861-00047861-200"
+      },
+      "Tapa de cuadril (picaña)": {
+        "p": 19999,
+        "n": "Picanha Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/picanha-estancias-coto-x-kg-/_/R-00043059-00043059-200"
+      },
+      "Tapa de nalga": {
+        "p": 15499,
+        "n": "Tapa De Nalga Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/tapa-de-nalga-estancias-coto-x-kg-/_/R-00048128-00048128-200"
+      },
+      "Tomahawk": {
+        "p": 24099,
+        "n": "Tomahawk Coto",
+        "url": "https://www.coto.com.ar/productos/tomahawk-coto-x-kg-/_/R-00041340-00041340-200"
+      },
+      "Tortuguita": {
+        "p": 15499,
+        "n": "Tortuguita",
+        "url": "https://www.coto.com.ar/productos/tortuguita-x-kg-/_/R-00042294-00042294-200"
+      },
+      "Vacío": {
+        "p": 18499,
+        "n": "Vacío Del Centro Estancias Coto",
+        "url": "https://www.coto.com.ar/productos/vacio-del-centro-estancias-coto-x-kg-/_/R-00047980-00047980-200"
+      }
+    },
+    "achuras": {
+      "Molleja": {
+        "p": 25000,
+        "n": "Molleja",
+        "url": "https://www.coto.com.ar/productos/molleja-x-kg-/_/R-00000078-00000078-200"
+      },
+      "Chinchulín": {
+        "p": 6500,
+        "n": "Chinchulin",
+        "url": "https://www.coto.com.ar/productos/chinchulin-x-kg-/_/R-00000028-00000028-200"
+      },
+      "Riñón": {
+        "p": 4800,
+        "n": "Riñón",
+        "url": "https://www.coto.com.ar/productos/rinon-x-kg-/_/R-00000079-00000079-200"
+      },
+      "Chorizo": {
+        "p": 8999,
+        "n": "Chorizo De Cerdo CIUDAD DEL LAGO",
+        "pn": 10800,
+        "url": "https://www.coto.com.ar/productos/chorizo-de-cerdo-ciudad-del-lago-x-kg-/_/R-00036502-00036502-200"
+      },
+      "Lengua": {
+        "p": 10000,
+        "n": "Lengua",
+        "url": "https://www.coto.com.ar/productos/lengua-x-kg-/_/R-00000082-00000082-200"
+      },
+      "Morcilla": {
+        "p": 8300,
+        "n": "Morcilla Vasca CIUDAD DEL LAGO",
+        "url": "https://www.coto.com.ar/productos/morcilla-vasca-ciudad-del-lago-x-kg-/_/R-00036509-00036509-200"
+      }
     }
   },
   "prices": {
@@ -525,45 +727,6 @@
       "url": "https://www.coto.com.ar/productos/pollo-entero-fresco-x-uni-4-kg-refrigerado-/_/R-00012791-00012791-200",
       "d": -4399,
       "dv": "27/11/2026"
-    },
-    "Roast beef": {
-      "p": 14999,
-      "n": "Roast Beef Estancias Coto · $14.999/kg",
-      "url": "https://www.coto.com.ar/productos/roast-beef-estancias-coto-x-kg-/_/R-00047985-00047985-200",
-      "d": 3000,
-      "dv": "30/11/2026"
-    },
-    "Combo de temporada": {
-      "p": 29498,
-      "n": "marucha $11.599/kg + arañita $17.899/kg · estimo 1 kg de c/u",
-      "urls": [
-        {
-          "n": "marucha",
-          "url": "https://www.coto.com.ar/productos/marucha-x-kg-/_/R-00043060-00043060-200"
-        },
-        {
-          "n": "arañita",
-          "url": "https://www.coto.com.ar/productos/aranita-x-kg-/_/R-00042660-00042660-200"
-        }
-      ],
-      "d": -1400,
-      "dv": "30/11/2026"
-    },
-    "Asado": {
-      "p": 23998,
-      "n": "tapa de asado $10.999/kg + tira $12.999/kg · estimo 1 kg de c/u",
-      "urls": [
-        {
-          "n": "tapa de asado",
-          "url": "https://www.coto.com.ar/productos/tapa-de-asado-especial-x-kg-/_/R-00047861-00047861-200"
-        },
-        {
-          "n": "tira",
-          "url": "https://www.coto.com.ar/productos/asado-del-medio-estancias-coto-x-kg-/_/R-00047979-00047979-200"
-        }
-      ],
-      "d": -2500,
-      "dv": "04/12/2026"
     },
     "Ají molido / pimentón picante 100 g": {
       "p": 1194,
@@ -1035,14 +1198,13 @@
       "url": "https://www.tiendapesce.com.ar/productos/mejillon-pelado-x-kilo/"
     },
     "Ajo": {
-      "p": 1062,
-      "n": "Ajo Malla X 3 Uni · $354/un · solo online · COTO",
+      "p": 625,
+      "n": "Ajo Malla X 3 Uni · 2x1 llevando 2 · $208/un · COTO",
       "s": "coto",
       "u": "un",
       "url": "https://www.coto.com.ar/productos/ajo-malla-x-3-uni-/_/R-00036666-00036666-200",
-      "online": true,
-      "d": -187,
-      "dv": "03/12/2026",
+      "d": -437,
+      "dv": "05/12/2026",
       "mc": {
         "p": 5188,
         "f": "04/12/2026"
@@ -1661,11 +1823,10 @@
           }
         },
         "Zapallo anco": {
-          "p": 2549,
-          "s": "coto",
+          "p": 2490,
+          "s": "dia",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/zapallo-anco-x-kg-/_/R-00000688-00000688-200",
-          "online": true,
+          "url": "https://diaonline.supermercadosdia.com.ar/anco-x-kg-90120/p",
           "mc": {
             "p": 1261,
             "f": "04/12/2026",
