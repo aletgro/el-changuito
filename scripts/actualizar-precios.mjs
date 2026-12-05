@@ -415,21 +415,80 @@ const ITEMS_COTO = [
   { name: "Pollo entero", q: "pollo entero", unit: "un", qty: 1, comparaPor: "kg", must: [/pollo/i, /entero/i, /refrigerado|fresco/i], reject: [/congelad|spiedo|relleno|trozado|arrollado|matambre|milanesa|empanad|brochette|bocadito/i] },
 ];
 
-/* Carnicería: cortes al peso, todos "X KG" → el precio publicado ES por kg.
-   Criterio del usuario (09/08/2026): mostrar el precio POR KILO de cada corte;
-   los ítems compuestos suman $/kg de cada corte ("estimo 1 kg de c/u"). */
-const PARTES_CARNE = {
-  roast: { q: "roast beef", must: [/roast beef/i, /x ?kg/i], reject: [/empanada|congelad/i] },
-  falda: { q: "falda", must: [/falda/i, /x ?kg/i], reject: [/cerdo/i] },
-  osobuco: { q: "osobuco", must: [/osobuco/i, /x ?kg/i], reject: [/cerdo/i] },
-  marucha: { q: "marucha", must: [/marucha/i, /x ?kg/i], reject: [/cerdo/i] },
-  aranita: { q: "arañita", must: [/ara[ñn]ita/i, /x ?kg/i], reject: [/gomitas/i] },
-  vacio: { q: "vacio", must: [/vac[íi]o/i, /x ?kg/i], reject: [/al vac[íi]o|env(?:asado)? ?vac[íi]o|cerdo|lomo|picanha|spiedo|congelad|chorizo|morcilla|leberwurst|matambre/i] },
-  tapa: { q: "tapa de asado", must: [/tapa de asado/i, /x ?kg/i], reject: [/braceada|ahumada/i] },
-  tira: { q: "asado", must: [/asado del medio|tira de asado|asado de bife/i, /x ?kg/i], reject: [/cerdo|cordero|braceada|ahumada|congelad/i] },
-};
+const NOMBRES_COTO = ITEMS_COTO.map((i) => i.name);
 
-const NOMBRES_COTO = [...ITEMS_COTO.map((i) => i.name), "Roast beef", "Combo de temporada", "Asado"];
+/* Carnicería, recomendación por comida (pedido 05/12/2026): la app elige qué corte conviene para
+   cada comida con el precio del día (src/carnes.js), así que el robot publica TODOS los cortes
+   vacunos en `carnes.cortes` de precios.json: { p: $/kg de hoy, pn?: $/kg normal si está rebajado,
+   n: producto, url?, online? }. Reemplaza a los ítems "Combo de temporada" y "Roast beef".
+   `name` = nombre exacto del corte en src/carnes.js. Gana el más barato por kilo entre los
+   productos de la categoría Bovinos que se venden por kilo; precio general (moda entre sucursales). */
+const CAT_BOVINOS = /bovinos/i;
+const RECHAZO_CORTE = /bra[cs]ead|ahumad|congelad|milanes|hamburgues|cocid|marinad|adobad|empanad/i;
+const CORTES_CARNE = [
+  { name: "Arañita", q: "arañita", must: [/ara[ñn]ita/i] },
+  { name: "Asado de tira", q: "asado", must: [/asado del medio|tira de asado|asado de tira/i] },
+  { name: "Azotillo", q: "azotillo", must: [/azotillo/i] },
+  { name: "Bife ancho con hueso", q: "bife ancho", must: [/bife ancho/i] },
+  { name: "Bife angosto con hueso", q: "bife angosto", must: [/bife angosto/i] },
+  { name: "Bife con lomo (T-bone)", q: "bife con lomo", must: [/bife con lomo|t-?bone/i] },
+  { name: "Bife de chorizo", q: "bife de chorizo", must: [/bife de chorizo/i] },
+  { name: "Bola de lomo", q: "bola de lomo", must: [/bola de lomo/i] },
+  { name: "Carnaza", q: "carnaza", must: [/carnaza/i] },
+  { name: "Colita de cuadril", q: "colita de cuadril", must: [/colita de cuadril/i] },
+  { name: "Cuadrada", q: "cuadrada", must: [/cuadrada/i] },
+  { name: "Cuadril", q: "cuadril", must: [/cuadril/i], reject: [/colita|tapa de|picanha|pica[ñn]a/i] },
+  { name: "Entraña", q: "entraña", must: [/entra[ñn]a/i] },
+  { name: "Falda", q: "falda", must: [/falda/i] },
+  { name: "Lomo", q: "lomo", must: [/^lomo\b/i], reject: [/medall[oó]n/i] },
+  { name: "Marucha", q: "marucha", must: [/marucha/i] },
+  { name: "Matambre", q: "matambre", must: [/matambre/i], reject: [/arrollad|rellen|pizza/i] },
+  { name: "Nalga", q: "nalga", must: [/^nalga\b/i] },
+  { name: "Ojo de bife", q: "ojo de bife", must: [/ojo de bife/i] },
+  { name: "Osobuco", q: "osobuco", must: [/osobuco/i] },
+  { name: "Paleta", q: "paleta", must: [/^paleta\b/i] },
+  { name: "Palomita", q: "palomita", must: [/palomita/i] },
+  { name: "Peceto", q: "peceto", must: [/^peceto\b/i], reject: [/feteado/i] },
+  { name: "Picada desgrasada", q: "picada", must: [/picada desgrasada/i] },
+  { name: "Picada especial", q: "picada", must: [/picada especial/i] },
+  { name: "Roast beef", q: "roast beef", must: [/roast beef/i] },
+  { name: "Tapa de asado", q: "tapa de asado", must: [/tapa de asado/i] },
+  { name: "Tapa de cuadril (picaña)", q: ["picanha", "tapa de cuadril"], must: [/picanha|pica[ñn]a|tapa de cuadril/i] },
+  { name: "Tapa de nalga", q: "tapa de nalga", must: [/tapa de nalga/i] },
+  { name: "Tomahawk", q: "tomahawk", must: [/tomahawk/i] },
+  { name: "Tortuguita", q: "tortuguita", must: [/tortuguita/i] },
+  { name: "Vacío", q: "vacio", must: [/^vac[íi]o\b/i] },
+];
+
+/* Sucursales de COTO donde compra el usuario (pedido 05/12/2026): códigos separados por coma o
+   espacio en la variable de entorno COTO_SUCURSALES. Con la lista cargada, el robot revisa en
+   cuáles figura disponible cada producto (`store_availability` del catálogo) y lo INFORMA en
+   `suc`. NO cambia qué se elige ni qué se recomienda (decisión del usuario: "que recomiende todo
+   igual, esté o no en sucursal; pero que me avise para poder accionar"): `suc: []` = no está en
+   ninguna. Con la lista vacía no viaja `suc` y nada cambia. El precio sigue siendo el general (la moda entre
+   todas las sucursales). OJO: el dato es lo que publica el catálogo web, no el mostrador.
+   PRIVACIDAD (pedido del usuario): los códigos dicen dónde compra, así que NO salen en ningún lado:
+   ni en el log ni en precios.json. Todo se nombra por la POSICIÓN en la lista: "sucursal 1" es el
+   primer código, "sucursal 2" el segundo… (`suc: [1, 2]` = posiciones con stock). */
+/* Toma los números del texto y nada más, así vale cualquier forma de escribir la lista: "501, 78",
+   "501 78", "[501, 78]" o '["501","78"]' (un secreto de GitHub no se puede volver a mirar, así que
+   conviene que no dependa del formato). Completa con ceros a 3 dígitos y saca repetidos. */
+const leerSucursales = (txt) => [...new Set((String(txt || "").match(/\d+/g) || []).map((c) => c.padStart(3, "0")))];
+const SUCURSALES_COTO = leerSucursales(process.env.COTO_SUCURSALES);
+const SUCURSALES_VISTAS = new Set(); // POSICIONES de la lista que aparecieron en algún producto (para avisar de un código mal escrito)
+const txtSucursales = (suc) => (suc.length === 1 ? `sucursal ${suc[0]}` : `sucursales ${suc.slice(0, -1).join(", ")} y ${suc[suc.length - 1]}`);
+/* Para el log: en qué posiciones de la lista hay stock (nunca el código) */
+const stockLog = (el) => (!el || !Array.isArray(el.suc) ? "" : el.suc.length ? `  · stock en ${txtSucursales(el.suc)}` : "  ⚠ SIN STOCK en tus sucursales");
+
+/* Ítems de la lista de COTO: se elige como siempre (el stock NO influye) y al elegido se le anota
+   `suc`, las posiciones de la lista de sucursales donde figura ese producto (se lo reconoce por su
+   página). Sin candidatos marcados (lista de sucursales vacía) devuelve `elige(candidatos)` tal cual. */
+function conSucursales(candidatos, elige) {
+  const el = elige(candidatos);
+  if (!el || !el.url) return el;
+  const cand = candidatos.find((c) => c.url === el.url && Array.isArray(c.suc));
+  return cand ? { ...el, suc: cand.suc } : el;
+}
 
 function modaPrecios(valores) {
   if (!valores.length) return null;
@@ -460,6 +519,37 @@ function promoCoto(dto, precioBase) {
   return { precio, txt: llevando ? `${etiqueta} llevando ${llevando}` : null };
 }
 
+/* Achuras (pedido 05/12/2026: "las mismas recomendaciones según las ofertas para las achuras").
+   `name` = opción del ítem "Achura" de la app y nombre en ACHURAS de src/carnes.js. Mollejas,
+   chinchulines, riñón y lengua están en Menudencias; chorizo y morcilla, en Embutidos, y solo valen
+   los que se venden por kilo (los envasados por unidad no son comparables). Viajan en
+   `carnes.achuras` de precios.json, con la misma forma que los cortes. */
+const CAT_MENUDENCIAS = /menudencias/i;
+const CAT_EMBUTIDOS = /embutidos/i;
+const ACHURAS_CARNE = [
+  { name: "Molleja", q: "molleja", cat: CAT_MENUDENCIAS, must: [/molleja/i] },
+  { name: "Chinchulín", q: "chinchulin", cat: CAT_MENUDENCIAS, must: [/chinchul[ií]n/i] },
+  { name: "Riñón", q: "riñon", cat: CAT_MENUDENCIAS, must: [/^ri[ñn][oó]n\b/i] },
+  { name: "Chorizo", q: "chorizo", cat: CAT_EMBUTIDOS, must: [/chorizo/i], reject: [/colorado|seco|espa[ñn]ol|cantimpalo|candelario|salame|copet[ií]n|bomb[oó]n/i] },
+  { name: "Lengua", q: "lengua", cat: CAT_MENUDENCIAS, must: [/^lengua\b/i], reject: [/\bcong\b/i] },
+  { name: "Morcilla", q: "morcilla", cat: CAT_EMBUTIDOS, must: [/morcilla/i], reject: [/copet[ií]n|bomb[oó]n/i] },
+];
+
+/* Rebajas de COTO que YA están en listPrice (carnicería, 05/12/2026): el descuento llega sin
+   discountText y con el precio normal en regularPriceText ("Precio Contado: $12999"). Devuelve ese
+   precio normal si es mayor que el de hoy; si no hay rebaja, null. */
+function normalCoto(dtos, precio) {
+  for (const d of dtos || []) {
+    const m = String(d?.regularPriceText || "").match(/\$\s*([\d.,]+)/);
+    if (!m) continue;
+    let txt = m[1].replace(/[.,]$/, "");
+    if (/[.,]\d{2}$/.test(txt)) txt = txt.slice(0, -3);  // centavos
+    const v = Number(txt.replace(/[.,]/g, ""));           // lo que queda son separadores de miles
+    if (v > precio) return v;
+  }
+  return null;
+}
+
 /* Categorías de COTO: data.groups[] trae grupos con display_name y path_list (la ruta completa,
    "Categorias › Frescos › Frutas y Verduras › Hortalizas"); las juntamos en un texto. */
 function catCoto(groups) {
@@ -475,12 +565,16 @@ function catCoto(groups) {
    SKUs FANTASMA: el catálogo trae productos con precio en todas las sucursales pero
    `store_availability` VACÍO (la "Cebolla Premium" a $999, las bolsas a $299, la Sémola COTO
    en 2x1): no se venden en ninguna sucursal y no se encuentran en el sitio → se descartan. */
-function paresDesdeCoto(data) {
+function paresDesdeCoto(data, sucursales = SUCURSALES_COTO) {
   const out = [];
   for (const res of data?.response?.results || []) {
     const nombre = String(res.value || "").replace(/\s+/g, " ").trim();
-    const sucursales = res.data?.store_availability;
-    if (Array.isArray(sucursales) && sucursales.length === 0) continue;
+    const disponibleEn = res.data?.store_availability;
+    if (Array.isArray(disponibleEn) && disponibleEn.length === 0) continue;
+    // con sucursales configuradas: ¿figura en alguna de las del usuario? (sin el dato, no se marca)
+    const codigos = Array.isArray(disponibleEn) ? disponibleEn.map((c) => String(c).padStart(3, "0")) : null;
+    const suc = codigos && sucursales.length ? sucursales.map((c, i) => (codigos.includes(c) ? i + 1 : 0)).filter(Boolean) : null; // posiciones con stock
+    if (suc) suc.forEach((i) => SUCURSALES_VISTAS.add(i));
     const valores = (res.data?.price || []).map((p) => p.listPrice ?? p.formatPrice).filter((v) => v > 0);
     const precio = modaPrecios(valores);
     if (!nombre || !precio) continue;
@@ -491,7 +585,9 @@ function paresDesdeCoto(data) {
     const pesable = Number(res.data?.product_weighable) === 1 || /^KGS?$/i.test(String(res.data?.product_unit_of_measure || ""));
     // oferta solo digital: sale_type "Exclusivas" o imágenes OfertaDigital/ExclusivoDigital en alguna sucursal
     const online = (res.data?.sale_type || []).some((t) => /exclusiv/i.test(String(t))) || (res.data?.price || []).some((p) => /digital/i.test([p.saleImage1, p.saleImage2, p.saleImage3].join(" ")));
-    const conPesable = (o) => conOnline(pesable ? { ...o, pesable: true } : o, online);
+    // rebaja ya metida en listPrice: el precio normal viene al lado ("Precio Contado: $12999")
+    const normal = normalCoto(res.data?.discounts, precio);
+    const conPesable = (o) => conOnline({ ...o, ...(pesable ? { pesable: true } : {}), ...(normal ? { normal } : {}), ...(suc ? { suc } : {}) }, online);
     const promo = promoCoto((res.data?.discounts || [])[0], precio);
     if (promo && !promo.txt) out.push(conPesable(conCat(conUrl({ nombre, precio: promo.precio, lista: precio }, url), cat))); // oferta directa: ES el precio
     else {
@@ -509,82 +605,86 @@ async function buscarCoto(query) {
   return paresDesdeCoto(await r.json());
 }
 
-/* El corte más barato por kg que cumpla los filtros de la parte */
-function porKgCoto(candidatos, parte) {
-  let mejor = null;
-  for (const c of candidatos) {
-    if (!parte.must.every((re) => re.test(c.nombre))) continue;
-    if (parte.reject.some((re) => re.test(c.nombre))) continue;
-    if (!mejor || c.precio < mejor.precio) mejor = c;
-  }
-  return mejor;
-}
-
 const limpiarCorte = (s) => s.replace(/\s+/g, " ").replace(/\s+x\s*kg\.?$/i, "").trim();
 const pesos = (v) => "$" + Math.round(v).toLocaleString("es-AR");
 
-/* Corte suelto: el precio del ítem ES el precio por kilo */
-const notaPorKg = (c) => conOnline(conUrl({ p: Math.round(c.precio), n: `${limpiarCorte(c.nombre)} · ${pesos(c.precio)}/kg${c.online ? SOLO_ONLINE : ""}` }, c.url), c.online);
-const soloOnline = (c) => (c.online ? " (solo online)" : "");
-
-/* Compuestos (Combo, Asado): una página por corte → `urls: [{ n: etiqueta, url }]` */
-const urlsDeCortes = (obj, cortes) => {
-  const urls = cortes.filter((c) => c.url).map((c) => ({ n: c.et, url: c.url }));
-  return urls.length ? { ...obj, urls } : obj;
-};
-
-/* Combo de temporada: misma regla que la app (abr–sep = frío) */
-function comboCoto(porParte, invernal) {
-  const [c1, c2] = invernal ? [porParte.falda, porParte.osobuco] : [porParte.marucha, porParte.aranita];
-  if (!c1 || !c2) return null;
-  const [et1, et2] = invernal ? ["falda", "osobuco"] : ["marucha", "arañita"];
-  return conOnline(urlsDeCortes({
-    p: Math.round(c1.precio + c2.precio),
-    n: `${et1} ${pesos(c1.precio)}/kg${soloOnline(c1)} + ${et2} ${pesos(c2.precio)}/kg${soloOnline(c2)} · estimo 1 kg de c/u`,
-  }, [{ et: et1, url: c1.url }, { et: et2, url: c2.url }]), c1.online || c2.online);
+/* Un corte (o una achura) para la recomendación: el más barato por kilo entre los productos de su
+   categoría (Bovinos, salvo que el corte diga otra en `cat`) que cumplen los filtros. `pn` solo
+   viaja si hoy está rebajado (precio normal mayor al de hoy); `suc`, si hay sucursales
+   configuradas (dónde figura; no influye en la elección). */
+function elegirCorte(corte, candidatos) {
+  const categoria = corte.cat || CAT_BOVINOS;
+  let mejor = null;
+  for (const c of candidatos) {
+    if (!categoria.test(c.cat || "")) continue;
+    if (!c.pesable && !/x ?kg/i.test(c.nombre)) continue;
+    if (/llevando \d/i.test(c.nombre)) continue; // promo "llevando N": no es el precio de un kilo suelto
+    if (!corte.must.every((re) => re.test(c.nombre))) continue;
+    if (RECHAZO_CORTE.test(c.nombre) || (corte.reject || []).some((re) => re.test(c.nombre))) continue;
+    if (!mejor || c.precio < mejor.precio) mejor = c;
+  }
+  if (!mejor) return null;
+  const normal = mejor.normal > mejor.precio ? mejor.normal : mejor.lista > mejor.precio ? mejor.lista : 0;
+  const out = { p: Math.round(mejor.precio), n: limpiarCorte(mejor.nombre) };
+  if (normal) out.pn = Math.round(normal);
+  if (Array.isArray(mejor.suc)) out.suc = mejor.suc; // posiciones de la lista de sucursales con stock
+  return conOnline(conUrl(out, mejor.url), mejor.online);
 }
 
-/* Asado: vacío o tapa de asado (el más barato) + tira de asado */
-function asadoCoto(porParte) {
-  const opciones = [porParte.tapa && { et: "tapa de asado", ...porParte.tapa }, porParte.vacio && { et: "vacío", ...porParte.vacio }].filter(Boolean);
-  if (!opciones.length || !porParte.tira) return null;
-  opciones.sort((a, b) => a.precio - b.precio);
-  const base = opciones[0];
-  const tira = porParte.tira;
-  return conOnline(urlsDeCortes({
-    p: Math.round(base.precio + tira.precio),
-    n: `${base.et} ${pesos(base.precio)}/kg${soloOnline(base)} + tira ${pesos(tira.precio)}/kg${soloOnline(tira)} · estimo 1 kg de c/u`,
-  }, [{ et: base.et, url: base.url }, { et: "tira", url: tira.url }]), base.online || tira.online);
+/* Todos los cortes (o las achuras, con `lista = ACHURAS_CARNE`): [nombre, elegido | null, huboError].
+   Con error de red el corte conserva lo anterior (lo decide armarCarnes); sin match, queda afuera. */
+async function preciosCarnes(buscar = buscadorCoto(), lista = CORTES_CARNE) {
+  const out = [];
+  for (const corte of lista) {
+    try {
+      const cand = [];
+      for (const q of [].concat(corte.q)) cand.push(...await buscar(q));
+      out.push([corte.name, elegirCorte(corte, cand), false]);
+    } catch (e) { out.push([corte.name, null, true]); }
+  }
+  return out;
 }
 
-function mesAR() {
-  return new Date(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" })).getMonth() + 1;
+/* Lo leído hoy + lo anterior → { nombre: elegido } y cuántos se leyeron hoy */
+function juntarCortes(res, antes = {}) {
+  const cortes = {};
+  let leidos = 0;
+  for (const [name, el, error] of res) {
+    if (el) { cortes[name] = el; leidos++; } else if (error && antes[name]) cortes[name] = antes[name];
+  }
+  return { cortes, leidos };
 }
 
-async function preciosCoto() {
+/* Arma `carnes` de precios.json a partir de lo leído hoy y de lo anterior. `resAchuras` es opcional:
+   si hoy no se leyó ninguna achura, quedan las anteriores. `sucursales` = cuántas hay configuradas. */
+function armarCarnes(res, previo, hoy, nSucursales = SUCURSALES_COTO.length, resAchuras = null) {
+  const { cortes, leidos } = juntarCortes(res, previo && previo.cortes);
+  if (leidos === 0) return previo || null;
+  const ach = resAchuras ? juntarCortes(resAchuras, previo && previo.achuras) : null;
+  const achuras = ach && ach.leidos > 0 ? ach.cortes : previo && previo.achuras;
+  return { f: hoy, ...(nSucursales > 0 ? { sucursales: nSucursales } : {}), cortes, ...(achuras && Object.keys(achuras).length ? { achuras } : {}) };
+}
+
+/* Buscador de COTO con memoria: una sola consulta por texto en toda la corrida */
+function buscadorCoto() {
   const cache = new Map();
-  const buscar = async (q) => {
+  return async (q) => {
     if (!cache.has(q)) { cache.set(q, await buscarCoto(q)); await dormir(300); }
     return cache.get(q);
   };
+}
+
+async function preciosCoto(buscar = buscadorCoto()) {
   const out = [];
   for (const item of ITEMS_COTO) {
     let el = null;
     try {
       const cand = [];
       for (const q of [].concat(item.q)) cand.push(...await buscar(q)); // q puede ser una búsqueda o varias
-      el = elegir(item, cand);
+      el = conSucursales(cand, (c) => elegir(item, c));
     } catch (e) { /* sin red: queda sin match */ }
     out.push([item.name, el]);
   }
-  const invernal = mesAR() >= 4 && mesAR() <= 9;
-  const porParte = {};
-  for (const clave of [...(invernal ? ["falda", "osobuco"] : ["marucha", "aranita"]), "vacio", "tapa", "tira", "roast"]) {
-    try { porParte[clave] = porKgCoto(await buscar(PARTES_CARNE[clave].q), PARTES_CARNE[clave]); } catch (e) { porParte[clave] = null; }
-  }
-  out.push(["Roast beef", porParte.roast ? notaPorKg(porParte.roast) : null]);
-  out.push(["Combo de temporada", comboCoto(porParte, invernal)]);
-  out.push(["Asado", asadoCoto(porParte)]);
   return out;
 }
 
@@ -1339,18 +1439,48 @@ async function main() {
   // --- COTO ---
   console.log("\n— COTO —");
   let resCoto = [];
-  try { resCoto = await preciosCoto(); } catch (e) { console.log("COTO: error → " + e.message); }
+  const buscarEnCoto = buscadorCoto(); // lo comparten los ítems de la lista y los cortes de carnicería
+  if (SUCURSALES_COTO.length) console.log(`(reviso stock en ${SUCURSALES_COTO.length} ${SUCURSALES_COTO.length === 1 ? "sucursal" : "sucursales"} de COTO_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`);
+  try { resCoto = await preciosCoto(buscarEnCoto); } catch (e) { console.log("COTO: error → " + e.message); }
   if (resCoto.length === 0) resCoto = NOMBRES_COTO.map((n) => [n, null]);
+  // "Combo de temporada" y "Roast beef" ya no son ítems (los reemplaza la recomendación por comida)
+  delete precios["Combo de temporada"];
+  delete precios["Roast beef"];
+  delete precios["Asado"]; // ídem: el asado es una de las comidas del ítem "Vaca"
   for (const [name, el] of resCoto) {
     if (el) {
       const elD = conDelta(el, previoPrices[name], hoy);
       precios[name] = elD;
       ok++;
-      console.log(`✔ ${name} → $${elD.p}  (${elD.n})${flecha(elD, hoy)}`);
+      console.log(`✔ ${name} → $${elD.p}  (${elD.n})${flecha(elD, hoy)}${stockLog(elD)}`);
     } else {
       fallos.push(name);
       console.log(`✘ ${name} → sin match (queda el precio anterior si había)`);
     }
+  }
+
+  // --- Carnicería COTO: todos los cortes, para la recomendación por comida ---
+  console.log("\n— Carnicería COTO (cortes para la recomendación por comida) —");
+  let resCarnes = [];
+  try { resCarnes = await preciosCarnes(buscarEnCoto); } catch (e) { console.log("CARNICERÍA: error → " + e.message); }
+  let resAchuras = [];
+  try { resAchuras = await preciosCarnes(buscarEnCoto, ACHURAS_CARNE); } catch (e) { console.log("ACHURAS: error → " + e.message); }
+  const carnes = armarCarnes(resCarnes, previo.carnes, hoy, SUCURSALES_COTO.length, resAchuras);
+  const logCorte = ([name, el, error], donde) => {
+    if (el) console.log(`✔ ${name} → $${el.p}/kg  (${el.n})${el.pn ? `  ★ rebajado, normal $${el.pn}` : ""}${el.online ? "  · solo online" : ""}${stockLog(el)}`);
+    else console.log(error ? `✘ ${name} → error de red (queda el precio anterior si había)` : `✘ ${name} → sin match en ${donde} (sale de la recomendación)`);
+  };
+  resCarnes.forEach((r) => logCorte(r, "Bovinos"));
+  console.log(`(${resCarnes.filter(([, el]) => el).length}/${CORTES_CARNE.length} cortes leídos hoy)`);
+  console.log("\n— Achuras COTO —");
+  resAchuras.forEach((r) => logCorte(r, "Menudencias/Embutidos por kilo"));
+  if (SUCURSALES_COTO.length) {
+    // El stock no cambia lo que se elige: es un aviso para que el usuario decida qué hacer
+    const sinStock = [...resCoto, ...resCarnes, ...resAchuras].filter(([, el]) => el && Array.isArray(el.suc) && el.suc.length === 0).map(([name]) => name);
+    console.log(sinStock.length ? `⚠ Sin stock en ninguna de tus sucursales: ${sinStock.join(", ")}` : "(todo lo de COTO figura en alguna de tus sucursales)");
+    // un código mal escrito no aparece en ningún producto: se avisa por su posición, sin nombrarlo
+    const desconocidas = SUCURSALES_COTO.map((_, i) => i + 1).filter((i) => !SUCURSALES_VISTAS.has(i));
+    if (SUCURSALES_VISTAS.size && desconocidas.length) console.log(`⚠ COTO_SUCURSALES: la ${txtSucursales(desconocidas)} de tu lista no figura en ningún producto del catálogo; revisá ese código.`);
   }
 
   // --- Dietética (Frutos del Are, precios de referencia) ---
@@ -1461,7 +1591,7 @@ async function main() {
     process.exit(1);
   }
 
-  fs.writeFileSync(archivo, JSON.stringify({ version: fechaHoyAR(), descuentos: DESCUENTOS, prices: precios }, null, 2) + "\n");
+  fs.writeFileSync(archivo, JSON.stringify({ version: fechaHoyAR(), descuentos: DESCUENTOS, ...(carnes ? { carnes } : {}), prices: precios }, null, 2) + "\n");
   console.log(`\nListo: ${ok}/${ITEMS.length + ITEMS_ELPUENTE.length + NOMBRES_COTO.length + NOMBRES_DIETETICA.length + NOMBRES_FARMACITY.length + NOMBRES_OTROS.length + NOMBRES_PESCE.length + NOMBRES_VERDU.length} ítems actualizados en ${archivo} (versión ${fechaHoyAR()}).`);
   if (fallos.length) console.log("Sin match (revisar consultas): " + fallos.join(", "));
 }
@@ -1469,7 +1599,8 @@ async function main() {
 export {
   parseQty, elegir, buscarVtex, paresDesdeVtex, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   ITEMS, ITEMS_ELPUENTE, parsearListadoElPuente, candidatosElPuente,
-  ITEMS_COTO, PARTES_CARNE, NOMBRES_COTO, modaPrecios, promoCoto, paresDesdeCoto, porKgCoto, notaPorKg, comboCoto, asadoCoto, buscarCoto, preciosCoto,
+  ITEMS_COTO, NOMBRES_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, buscarCoto, preciosCoto, leerSucursales, conSucursales, txtSucursales, stockLog, ACHURAS_CARNE,
+  CORTES_CARNE, elegirCorte, preciosCarnes, armarCarnes,
   ITEMS_DIETETICA, NOMBRES_DIETETICA, RECHAZO_DIET, normalizarPeso, paresProductoFa, paresVariacionesFa, buscarFrutosAre,
   paresDesdeNewGarden, buscarNewGarden, preciosDietetica,
   ITEMS_OTROS, NOMBRES_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, preciosOtros,

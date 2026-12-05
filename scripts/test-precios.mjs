@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import {
   parseQty, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
-  ITEMS_COTO, PARTES_CARNE, modaPrecios, promoCoto, paresDesdeCoto, porKgCoto, notaPorKg, comboCoto, asadoCoto,
+  ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
   ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, catCoto, esDeVerduleria, VERDU_SIMPLES, VERDU_PICKS, MC_VERDU, mcParaVerdu, aplicarMC,
@@ -15,6 +15,8 @@ import {
 const item = (name) => ITEMS_ELPUENTE.find((i) => i.name === name);
 const itemCoto = (name) => ITEMS_COTO.find((i) => i.name === name);
 const itemDiet = (name) => ITEMS_DIETETICA.find((i) => i.name === name);
+const corteCarne = (name) => CORTES_CARNE.find((c) => c.name === name);
+const BOV = "Categorias / Frescos / Carniceria / Carnes / Bovinos";
 let pasan = 0;
 const test = (nombre, fn) => { // soporta tests async (llamarlos con await)
   const ok = () => { pasan++; console.log("✔ " + nombre); };
@@ -226,20 +228,11 @@ test("elegir(): el ganador conserva la url de su página (y no inventa una si el
   assert.equal("url" in sin, false);
 });
 
-test("Carnicería: el corte suelto lleva su url; Combo y Asado, una página por corte", () => {
+test("Carnicería: cada corte lleva el link a su página (y si no hay, no viaja el campo)", () => {
   const U = (n) => `https://www.coto.com.ar/productos/_/R-${n}-${n}-200`;
-  const roast = notaPorKg({ nombre: "Roast Beef Estancias Coto X KG", precio: 13299, url: U("00000010") });
+  const roast = elegirCorte(corteCarne("Roast beef"), [{ nombre: "Roast Beef Estancias Coto X KG", precio: 13299, lista: 13299, cat: BOV, url: U("00000010") }]);
   assert.equal(roast.url, U("00000010"));
-  const combo = comboCoto({ falda: { nombre: "Falda X KG", precio: 7699, url: U("00000011") }, osobuco: { nombre: "Osobuco X KG", precio: 7899, url: U("00000012") } }, true);
-  assert.deepEqual(combo.urls, [{ n: "falda", url: U("00000011") }, { n: "osobuco", url: U("00000012") }]);
-  assert.equal("url" in combo, false);
-  const asado = asadoCoto({
-    vacio: { nombre: "Vacío X KG", precio: 17499, url: U("00000013") },
-    tapa: { nombre: "Tapa De Asado X KG", precio: 13299, url: U("00000014") },
-    tira: { nombre: "Asado Del Medio X KG", precio: 12499, url: U("00000015") },
-  });
-  assert.deepEqual(asado.urls, [{ n: "tapa de asado", url: U("00000014") }, { n: "tira", url: U("00000015") }]);
-  assert.equal("urls" in comboCoto({ falda: { nombre: "Falda X KG", precio: 7699 }, osobuco: { nombre: "Osobuco X KG", precio: 7899 } }, true), false); // sin urls, sin campo
+  assert.equal("url" in elegirCorte(corteCarne("Falda"), [{ nombre: "Falda X KG", precio: 7699, lista: 7699, cat: BOV }]), false);
 });
 
 const HARINAS = [
@@ -333,14 +326,98 @@ test("Sémola: solo Pureza o Bonalma; ni fideos de sémola ni la marca COTO aunq
   assert.match(el.n, /Pureza/);
 });
 
-test("Roast beef: el precio del ítem ES el precio por kilo, con nota limpia", () => {
-  const corte = porKgCoto([
-    { nombre: "Roast Beef Estancias Coto X KG", precio: 13299, lista: 13299 },
-    { nombre: "Empanadas De Roast Beef X6 Empanadas Zen 600g", precio: 3875, lista: 3875 },
-  ], PARTES_CARNE.roast);
-  const el = notaPorKg(corte);
-  assert.equal(el.p, 13299);
-  assert.equal(el.n, "Roast Beef Estancias Coto · $13.299/kg");
+/* ---------- Carnicería: todos los cortes, para la recomendación por comida (05/12/2026) ---------- */
+test("normalCoto: lee el precio normal de 'Precio Contado: $…' solo si es mayor que el de hoy", () => {
+  assert.equal(normalCoto([{ discountText: null, discountPrice: "$11599.00", regularPriceText: "Precio Contado: $12999" }], 11599), 12999);
+  assert.equal(normalCoto([{ regularPriceText: "Precio Contado: $12.999,00" }], 11599), 12999);
+  assert.equal(normalCoto([{ regularPriceText: "Precio Contado: $21999.00" }], 15990), 21999);
+  assert.equal(normalCoto([{ regularPriceText: "Precio Contado: $11599" }], 11599), null); // sin rebaja
+  assert.equal(normalCoto([], 11599), null);
+  assert.equal(normalCoto(undefined, 11599), null);
+});
+
+test("paresDesdeCoto: la rebaja de carnicería ya viene en listPrice y el candidato lleva `normal`", () => {
+  const pares = paresDesdeCoto({ response: { results: [
+    { value: "Marucha X KG", data: { url: "_/R-00043060-00043060-200", store_availability: ["185"], product_weighable: 1,
+      price: [{ store: "185", listPrice: 11599, saleImage2: "NoAcumulable.png" }, { store: "078", listPrice: 11599 }, { store: "090", listPrice: 9199 }],
+      discounts: [{ takingText: null, discountText: null, discountPrice: "$11599.00", regularPriceText: "Precio Contado: $12999" }],
+      groups: [{ display_name: "Bovinos", path_list: [{ display_name: "Categorias" }, { display_name: "Frescos" }, { display_name: "Carniceria" }, { display_name: "Carnes" }] }] } },
+    { value: "Arañita X KG", data: { url: "_/R-00042660-00042660-200", store_availability: ["185"], product_weighable: 1, price: [{ store: "185", listPrice: 17899 }], discounts: [],
+      groups: [{ display_name: "Bovinos", path_list: [{ display_name: "Carniceria" }] }] } },
+  ] } });
+  assert.equal(pares.length, 2);
+  assert.equal(pares[0].precio, 11599); // la moda entre sucursales
+  assert.equal(pares[0].normal, 12999);
+  assert.equal("normal" in pares[1], false);
+  const el = elegirCorte(corteCarne("Marucha"), pares);
+  assert.deepEqual(el, { p: 11599, n: "Marucha", pn: 12999, url: "https://www.coto.com.ar/productos/marucha-x-kg-/_/R-00043060-00043060-200" });
+  assert.deepEqual(Object.keys(elegirCorte(corteCarne("Arañita"), pares)).sort(), ["n", "p", "url"]); // sin rebaja no viaja `pn`
+});
+
+test("elegirCorte: el más barato por kilo, solo de Bovinos, sin elaborados ni promos 'llevando N'", () => {
+  const cand = [
+    { nombre: "Roast Beef Estancias Coto X KG", precio: 13299, lista: 13299, cat: BOV },
+    { nombre: "Empanadas De Roast Beef X6 Empanadas Zen 600g", precio: 3875, lista: 3875, cat: "Categorias / Congelados" },
+    { nombre: "Roast Beef Braseado X KG", precio: 9000, lista: 9000, cat: BOV },
+    { nombre: "Roast Beef X KG · 2x1 llevando 2", precio: 6650, lista: 13299, cat: BOV },
+    { nombre: "Roast Beef Feedlot X KG", precio: 15999, lista: 15999 }, // sin categoría: afuera
+  ];
+  assert.deepEqual(elegirCorte(corteCarne("Roast beef"), cand), { p: 13299, n: "Roast Beef Estancias Coto" });
+  assert.equal(elegirCorte(corteCarne("Roast beef"), []), null);
+});
+
+test("elegirCorte: no confunde cortes de nombre parecido (cuadril/colita/picaña, nalga/tapa, lomo/bola, peceto/cerdo, vacío)", () => {
+  const cand = [
+    { nombre: "Colita De Cuadril Estancias Coto X KG", precio: 20499, cat: BOV },
+    { nombre: "Tapa De Cuadril X KG", precio: 19000, cat: BOV },
+    { nombre: "Picanha Estancias Coto X KG", precio: 19999, cat: BOV },
+    { nombre: "Cuadril Selección X KG", precio: 18499, cat: BOV },
+    { nombre: "Tapa De Nalga Estancias Coto X KG", precio: 15499, cat: BOV },
+    { nombre: "Nalga Estancias Coto X KG", precio: 19499, cat: BOV },
+    { nombre: "Bola De Lomo Estancias Coto X KG", precio: 17499, cat: BOV },
+    { nombre: "Bife Con Lomo Estancias Coto X KG", precio: 17499, cat: BOV },
+    { nombre: "Lomo Medallon X KG", precio: 20000, cat: BOV },
+    { nombre: "Lomo Estancias Coto X KG", precio: 25499, cat: BOV },
+    { nombre: "Peceto De Cerdo X KG", precio: 10000, cat: "Categorias / Frescos / Carniceria / Carnes / Porcinos" },
+    { nombre: "Peceto Feteado X KG", precio: 19000, cat: BOV },
+    { nombre: "Peceto Estancias Coto X KG", precio: 20999, cat: BOV },
+    { nombre: "Picanha Envasado Al Vacío (Peso Aproximado De La Unidad 1,440kg) X Kg", precio: 9000, cat: BOV },
+    { nombre: "Vacío Del Centro Estancias Coto X KG", precio: 18499, cat: BOV },
+    { nombre: "Asado (peso Aproximado De La Unidad 2.170 Kg) X KG", precio: 9000, cat: BOV },
+    { nombre: "Asado Del Medio Estancias Coto X KG", precio: 12999, cat: BOV },
+  ];
+  const p = (nombre) => elegirCorte(corteCarne(nombre), cand).p;
+  assert.equal(p("Cuadril"), 18499);
+  assert.equal(p("Colita de cuadril"), 20499);
+  assert.equal(p("Tapa de cuadril (picaña)"), 9000); // la envasada también es picaña: gana la más barata por kilo
+  assert.equal(p("Nalga"), 19499);
+  assert.equal(p("Tapa de nalga"), 15499);
+  assert.equal(p("Lomo"), 25499);
+  assert.equal(p("Bola de lomo"), 17499);
+  assert.equal(p("Bife con lomo (T-bone)"), 17499);
+  assert.equal(p("Peceto"), 20999);
+  assert.equal(p("Vacío"), 18499);
+  assert.equal(p("Asado de tira"), 12999);
+});
+
+test("elegirCorte: una oferta directa (15%Dto) también deja el precio normal en `pn`", () => {
+  const el = elegirCorte(corteCarne("Osobuco"), [{ nombre: "Osobuco De Garron X KG", precio: 8414, lista: 9899, cat: BOV, online: true }]);
+  assert.deepEqual(el, { p: 8414, n: "Osobuco De Garron", pn: 9899, online: true });
+});
+
+test("armarCarnes: con error de red el corte conserva lo anterior; sin match, sale; si no se leyó nada, queda todo lo previo", () => {
+  const previo = { f: "04/12/2026", cortes: { "Falda": { p: 6999, n: "Falda" }, "Osobuco": { p: 9899, n: "Osobuco De Garron" }, "Marucha": { p: 12999, n: "Marucha" } } };
+  const hoy = armarCarnes([["Falda", { p: 7200, n: "Falda" }, false], ["Osobuco", null, true], ["Marucha", null, false]], previo, "05/12/2026");
+  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda" }, "Osobuco": { p: 9899, n: "Osobuco De Garron" } } });
+  assert.equal(armarCarnes([["Falda", null, true]], previo, "05/12/2026"), previo);
+  assert.equal(armarCarnes([], undefined, "05/12/2026"), null);
+});
+
+test("CORTES_CARNE: los nombres son los cortes de las tablas de la app (src/carnes.js), sin faltantes ni sobrantes", async () => {
+  const { COMIDAS, CARNES_SNAPSHOT } = await import("../src/carnes.js");
+  const enTablas = [...new Set(COMIDAS.flatMap((c) => c.filas.map((f) => f[0])))].sort();
+  assert.deepEqual(CORTES_CARNE.map((c) => c.name).sort(), enTablas);
+  assert.deepEqual(Object.keys(CARNES_SNAPSHOT.cortes).sort(), enTablas);
 });
 
 test("Pollo entero: SOLO refrigerado al mejor $/kg; congelado y elaborados afuera", () => {
@@ -355,39 +432,128 @@ test("Pollo entero: SOLO refrigerado al mejor $/kg; congelado y elaborados afuer
   assert.match(el.n, /\$4\.399\/kg/);
 });
 
-test("porKgCoto: elige el corte más barato y filtra cerdo/lomo/envasados", () => {
+/* ---------- Sucursales de COTO (COTO_SUCURSALES, 05/12/2026) ----------
+   Los códigos de estos tests son inventados. En la SALIDA del robot nunca va un código: todo se
+   nombra por la posición en la lista (sucursal 1, sucursal 2…). */
+test("leerSucursales: acepta comas, espacios y saltos; completa con ceros a 3 dígitos; vacío = sin lista", () => {
+  assert.deepEqual(leerSucursales("501, 78  603;501\n9"), ["501", "078", "603", "009"]);
+  // con corchetes o comillas, como una lista, también vale: solo cuentan los números
+  assert.deepEqual(leerSucursales("[501, 78]"), ["501", "078"]);
+  assert.deepEqual(leerSucursales('["501","78"]'), ["501", "078"]);
+  assert.deepEqual(leerSucursales(" 501,78 "), ["501", "078"]);
+  assert.deepEqual(leerSucursales(""), []);
+  assert.deepEqual(leerSucursales("[]"), []);
+  assert.deepEqual(leerSucursales(undefined), []);
+});
+
+const bovinos = [{ display_name: "Bovinos", path_list: [{ display_name: "Carniceria" }] }];
+const CATALOGO_SUC = { response: { results: [
+  { value: "Marucha X KG", data: { url: "_/R-1-1-200", store_availability: ["056", "501"], product_weighable: 1, price: [{ store: "501", listPrice: 11599 }], discounts: [], groups: bovinos } },
+  { value: "Marucha Feedlot X KG", data: { url: "_/R-2-2-200", store_availability: ["603"], product_weighable: 1, price: [{ store: "603", listPrice: 9999 }], discounts: [], groups: bovinos } },
+  { value: "Arañita X KG", data: { url: "_/R-3-3-200", store_availability: ["603"], product_weighable: 1, price: [{ store: "603", listPrice: 17899 }], discounts: [], groups: bovinos } },
+  { value: "Falda X KG", data: { url: "_/R-4-4-200", product_weighable: 1, price: [{ store: "603", listPrice: 6999 }], discounts: [], groups: bovinos } },
+  { value: "Osobuco De Garron X KG", data: { url: "_/R-5-5-200", store_availability: ["501", "702"], product_weighable: 1, price: [{ store: "501", listPrice: 9899 }], discounts: [], groups: bovinos } },
+] } };
+
+test("Sucursales: con la lista vacía nada cambia (ningún candidato lleva `suc`)", () => {
+  const pares = paresDesdeCoto(CATALOGO_SUC, []);
+  assert.equal(pares.some((c) => "sinStock" in c || "suc" in c), false);
+  const marucha = elegirCorte(corteCarne("Marucha"), pares);
+  assert.equal(marucha.p, 9999); // la más barata, como siempre
+  assert.equal("suc" in marucha, false);
+});
+
+test("Sucursales: cada candidato dice en qué POSICIONES de la lista hay stock; el código no sale por ningún lado", () => {
+  // el ejemplo del usuario: con la lista [A, B], si A tiene stock es la sucursal 1; si es B, la 2
+  const pares = paresDesdeCoto(CATALOGO_SUC, ["501", "702"]);
+  const suc = Object.fromEntries(pares.map((c) => [c.nombre, c.suc]));
+  assert.deepEqual(suc["Marucha X KG"], [1]);              // está en la primera de la lista
+  assert.deepEqual(suc["Osobuco De Garron X KG"], [1, 2]); // en las dos
+  assert.deepEqual(suc["Arañita X KG"], []);               // en ninguna
+  assert.equal(suc["Falda X KG"], undefined);              // el catálogo no trae el dato: no se marca
+  assert.deepEqual(paresDesdeCoto(CATALOGO_SUC, ["702", "501"]).find((c) => c.nombre === "Marucha X KG").suc, [2]); // misma sucursal, otra posición
+  const salida = JSON.stringify([pares, CORTES_CARNE.map((c) => elegirCorte(c, pares))]);
+  assert.doesNotMatch(salida, /501|702/, "un código de sucursal quedó en la salida");
+});
+
+test("Sucursales: el stock NO cambia qué se elige (se recomienda todo igual); solo se informa dónde hay", () => {
+  const pares = paresDesdeCoto(CATALOGO_SUC, ["501", "702"]);
+  assert.equal(pares.some((c) => "sinStock" in c), false);
+  const marucha = elegirCorte(corteCarne("Marucha"), pares);
+  assert.equal(marucha.p, 9999);                  // gana la más barata aunque no esté en las sucursales…
+  assert.deepEqual(marucha.suc, []);              // …y el aviso es el vacío: no está en ninguna
+  assert.equal(marucha.p, elegirCorte(corteCarne("Marucha"), paresDesdeCoto(CATALOGO_SUC, [])).p, "misma elección con y sin lista");
+  assert.deepEqual(elegirCorte(corteCarne("Osobuco"), pares).suc, [1, 2]);
+  assert.deepEqual(elegirCorte(corteCarne("Arañita"), pares).suc, []);
+  assert.equal("suc" in elegirCorte(corteCarne("Falda"), pares), false); // sin el dato de disponibilidad no se marca
+});
+
+test("conSucursales (ítems de la lista de COTO): elige como siempre y le anota al elegido dónde hay; la nota no se toca", () => {
+  const elige = (cand) => { const c = [...cand].sort((a, b) => a.precio - b.precio)[0]; return c ? { p: c.precio, n: "el más barato", url: c.url } : null; };
+  const A = { nombre: "A", precio: 100, url: "u/a", suc: [] };
+  const B = { nombre: "B", precio: 150, url: "u/b", suc: [2] };
+  assert.deepEqual(conSucursales([A, B], elige), { p: 100, n: "el más barato", url: "u/a", suc: [] });   // el más barato, aunque no haya
+  assert.deepEqual(conSucursales([B], elige), { p: 150, n: "el más barato", url: "u/b", suc: [2] });
+  assert.deepEqual(conSucursales([{ nombre: "C", precio: 90, url: "u/c" }], elige), { p: 90, n: "el más barato", url: "u/c" }); // sin lista: como siempre
+  assert.equal(conSucursales([], elige), null);
+});
+
+/* ---------- Achuras (05/12/2026): mismas recomendaciones según las ofertas ---------- */
+const MENUD = "Categorias / Frescos / Carniceria / Carnes / Menudencias";
+const EMBUT = "Categorias / Frescos / Carniceria / Embutidos";
+const achura = (name) => ACHURAS_CARNE.find((c) => c.name === name);
+
+test("Achuras: una por cada opción del ítem de la app; por kilo, de su categoría, con precio normal si está rebajada", () => {
+  assert.deepEqual(ACHURAS_CARNE.map((c) => c.name), ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla"]);
   const cand = [
-    { nombre: "Vacío Del Centro Estancias Coto X KG", precio: 17499, lista: 17499 },
-    { nombre: "Vacio (peso Aproximado De La Unidad 440g) X KG", precio: 25599, lista: 25599 },
-    { nombre: "Vacio De Cerdo X KG", precio: 8900, lista: 8900 },
-    { nombre: "Lomo Al Vacio (peso Aproximado De La Unidad 1,430kg) X KG", precio: 31999, lista: 31999 },
-    { nombre: "Vacio Al Spiedo Coto X Kg", precio: 40009, lista: 40009 },
+    { nombre: "Molleja X KG", precio: 25000, lista: 25000, cat: MENUD, pesable: true },
+    { nombre: "Chinchulin X Kg", precio: 6500, lista: 6500, cat: MENUD, pesable: true },
+    { nombre: "Riñón X KG", precio: 4800, lista: 4800, cat: MENUD, pesable: true },
+    { nombre: "Riñonada Novillito Estancias COTO X Kg", precio: 18499, lista: 18499, cat: BOV, pesable: true },
+    { nombre: "Chorizo Coto X Uni", precio: 1559, lista: 2399, cat: "Categorias / Comidas Elaboradas / X Unidad - Porción" },
+    { nombre: "Chorizo Fresco Paladini Tradicional 360g", precio: 7700, lista: 7700, cat: EMBUT },
+    { nombre: "Chorizo De Cerdo Bombon CIUDAD DEL LAGO X Kg", precio: 8500, normal: 10900, lista: 8500, cat: EMBUT, pesable: true },
+    { nombre: "Chorizo De Cerdo CIUDAD DEL LAGO X Kg", precio: 8999, normal: 10800, lista: 8999, cat: EMBUT, pesable: true },
+    { nombre: "Chorizo Colorado X Kg", precio: 5000, lista: 5000, cat: EMBUT, pesable: true },
+    { nombre: "Lengua X Kg", precio: 10000, lista: 10000, cat: MENUD, pesable: true },
+    { nombre: "Lengua Cong. Xkg", precio: 9000, lista: 9000, cat: MENUD, pesable: true },
+    { nombre: "Lengua Vinagreta Xkg", precio: 14299, lista: 21999, cat: "Categorias / Comidas Elaboradas / X Kg", pesable: true },
+    { nombre: "Filete De Lenguado Congelado X Kg", precio: 23199, lista: 28999, cat: "Categorias / Pescadería / Filete", pesable: true },
+    { nombre: "Morcilla Cocida Coto X Unidad", precio: 1130, lista: 1739, cat: "Categorias / Comidas Elaboradas / X Unidad - Porción" },
+    { nombre: "Morcilla La Divisa 400g", precio: 7700, lista: 7700, cat: EMBUT },
+    { nombre: "Morcilla Bombon CIUDAD DEL LAGO X Kg", precio: 8000, lista: 8000, cat: EMBUT, pesable: true },
+    { nombre: "Morcilla Vasca CIUDAD DEL LAGO X Kg", precio: 8300, lista: 8300, cat: EMBUT, pesable: true },
   ];
-  assert.equal(porKgCoto(cand, PARTES_CARNE.vacio).precio, 17499);
+  const el = Object.fromEntries(ACHURAS_CARNE.map((c) => [c.name, elegirCorte(c, cand)]));
+  assert.deepEqual(el["Molleja"], { p: 25000, n: "Molleja" });
+  assert.deepEqual(el["Chinchulín"], { p: 6500, n: "Chinchulin" });
+  assert.deepEqual(el["Riñón"], { p: 4800, n: "Riñón" });                                   // no la riñonada (un corte vacuno)
+  assert.deepEqual(el["Chorizo"], { p: 8999, n: "Chorizo De Cerdo CIUDAD DEL LAGO", pn: 10800 }); // por kilo, fresco y común: ni envasado, ni colorado, ni bombón
+  assert.deepEqual(el["Lengua"], { p: 10000, n: "Lengua" });                                 // ni congelada, ni elaborada, ni lenguado
+  assert.deepEqual(el["Morcilla"], { p: 8300, n: "Morcilla Vasca CIUDAD DEL LAGO" });
+  assert.equal(elegirCorte(achura("Molleja"), [{ nombre: "Molleja X KG", precio: 25000, cat: BOV, pesable: true }]), null); // otra categoría: afuera
 });
 
-test("Combo de temporada: muestra el $/kg de cada corte y suma 1 kg de c/u", () => {
-  const porParte = {
-    falda: { nombre: "Falda X KG", precio: 7699 }, osobuco: { nombre: "Osobuco De Garron X KG", precio: 7899 },
-    marucha: { nombre: "Marucha X KG", precio: 10999 }, aranita: { nombre: "Arañita X KG", precio: 17899 },
-  };
-  const inv = comboCoto(porParte, true);
-  assert.equal(inv.p, 7699 + 7899);
-  assert.equal(inv.n, "falda $7.699/kg + osobuco $7.899/kg · estimo 1 kg de c/u");
-  const ver = comboCoto(porParte, false);
-  assert.equal(ver.p, 10999 + 17899);
-  assert.match(ver.n, /^marucha \$10\.999\/kg \+ arañita \$17\.899\/kg/);
-  assert.equal(comboCoto({ falda: porParte.falda }, true), null); // falta un corte → sin precio
+test("armarCarnes: las achuras viajan en `carnes.achuras`; si hoy no se leyó ninguna, quedan las anteriores", () => {
+  const cortes = [["Falda", { p: 7200, n: "Falda" }, false]];
+  const hoy = armarCarnes(cortes, null, "05/12/2026", 0, [["Molleja", { p: 25000, n: "Molleja" }, false], ["Lengua", null, false]]);
+  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda" } }, achuras: { "Molleja": { p: 25000, n: "Molleja" } } });
+  const previo = { f: "04/12/2026", cortes: {}, achuras: { "Chorizo": { p: 8999, n: "Chorizo" } } };
+  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, [["Chorizo", null, true]]).achuras, { "Chorizo": { p: 8999, n: "Chorizo" } });
+  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, []).achuras, previo.achuras);
+  assert.equal("achuras" in armarCarnes(cortes, null, "05/12/2026"), false); // sin achuras leídas ni previas, no viaja el campo
 });
 
-test("Asado: entre vacío y tapa gana el más barato, más la tira, todo en $/kg", () => {
-  const el = asadoCoto({
-    vacio: { nombre: "Vacío Del Centro Estancias Coto X KG", precio: 17499 },
-    tapa: { nombre: "Tapa De Asado Especial X KG", precio: 13299 },
-    tira: { nombre: "Asado Del Medio Estancias Coto X KG", precio: 12499 },
-  });
-  assert.equal(el.p, 13299 + 12499);
-  assert.equal(el.n, "tapa de asado $13.299/kg + tira $12.499/kg · estimo 1 kg de c/u");
+test("Log y precios.json: el stock se nombra por posición en la lista, y `carnes` dice cuántas sucursales hay", () => {
+  assert.equal(txtSucursales([1]), "sucursal 1");
+  assert.equal(txtSucursales([1, 2]), "sucursales 1 y 2");
+  assert.equal(txtSucursales([1, 2, 3]), "sucursales 1, 2 y 3");
+  assert.equal(stockLog({ p: 1, suc: [2] }), "  · stock en sucursal 2");
+  assert.equal(stockLog({ p: 1, suc: [] }), "  ⚠ SIN STOCK en tus sucursales"); // el aviso: el producto se publica igual
+  assert.equal(stockLog({ p: 1 }), ""); // sin sucursales configuradas, el log queda como siempre
+  const res = [["Falda", { p: 7200, n: "Falda", suc: [2] }, false]];
+  assert.deepEqual(armarCarnes(res, null, "05/12/2026", 2), { f: "05/12/2026", sucursales: 2, cortes: { "Falda": { p: 7200, n: "Falda", suc: [2] } } });
+  assert.equal("sucursales" in armarCarnes(res, null, "05/12/2026", 0), false);
 });
 
 /* ---------- DIA: los dos casos que estaban siempre sin match ---------- */
@@ -908,12 +1074,8 @@ test("Solo online (COTO): sale_type 'Exclusivas' o imagen ExclusivoDigital/Ofert
     { value: "Harina De Trigo CHACABUCO Leudante Paquete 1 Kg", data: { url: "_/R-2-2-200", store_availability: ["090"], sale_type: ["Hasta 30% DTO!!", "Todas las Ofertas"], price: [{ store: "090", listPrice: 1579, saleImage1: "NoAcumulable.png" }], discounts: [{ discountText: "25%Dto", discountPrice: "$1183.78", takingText: null }] } },
   ] } });
   assert.deepEqual(pares.map((c) => [c.nombre, !!c.online]), [["Bocaditos De Pollo Congelados Coto Uni 400 Grm", true], ["Bocaditos De Pollo Congelados Coto Uni 400 Grm · 2x1 llevando 2", true], ["Harina De Trigo CHACABUCO Leudante Paquete 1 Kg", false]]);
-  const corte = notaPorKg({ nombre: "Falda X KG", precio: 6999, online: true });
-  assert.equal(corte.n, "Falda · $6.999/kg · solo online");
-  assert.equal(corte.online, true);
-  const combo = comboCoto({ falda: { nombre: "Falda X KG", precio: 6999, online: true }, osobuco: { nombre: "Osobuco X KG", precio: 9899 } }, true);
-  assert.equal(combo.n, "falda $6.999/kg (solo online) + osobuco $9.899/kg · estimo 1 kg de c/u");
-  assert.equal(combo.online, true);
+  const corte = elegirCorte(corteCarne("Falda"), [{ nombre: "Falda X KG", precio: 6999, lista: 6999, cat: BOV, online: true }]);
+  assert.deepEqual(corte, { p: 6999, n: "Falda", online: true });
   const FV = "Frescos / Frutas y Verduras / Hortalizas";
   const v = mejorVerdura("Cebolla", null, [{ nombre: "Cebolla A Granel X Kg", precio: 2499, lista: 2499, cat: FV, online: true }]);
   assert.deepEqual(v, { p: 2499, n: "Cebolla A Granel · $2.499/kg · solo online · COTO", s: "coto", u: "kg", online: true });

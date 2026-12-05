@@ -8,7 +8,8 @@ código, commits, respuestas) es en español rioplatense, con voseo.**
 ## Arquitectura
 
 ```
-src/app.jsx                     ← FUENTE ÚNICA de la app (React, sin dependencias externas)
+src/app.jsx                     ← FUENTE de la app (React, sin dependencias externas)
+src/carnes.js                   ← criterios de carnicería (tablas por comida + recomendación); sin React, lo importa app.jsx
 app.js                          ← bundle generado (npm run build) · NO editar a mano
 index.html / styles.css         ← shell + utilidades CSS (subset tipo Tailwind escrito a mano)
 sw.js                           ← service worker · CACHE = "changuito-vN" (ver Reglas de oro)
@@ -40,8 +41,10 @@ precios-mayoristas/ultimo.json  ← salida de ese script: último día publicado
   pick) + opcionales
   `type:"pick"` (con `options[]`, `picked[]`),
   `askSpec`, `askPrice` (pide el precio pagado al marcarlo comprado y acumula
-  `priceHist:[{p,t}]`, últimos 12 pagos — hoy solo Huevo), `dyn` ("combo"/"roast":
-  notas estacionales de carnicería). Sección puede tener
+  `priceHist:[{p,t}]`, últimos 12 pagos — hoy solo Huevo), `dyn` ("carne": el ítem
+  "Vaca" de COTO/Carnicería, cuyo corte, precio y nota salen de la recomendación del día y NO
+  se guardan; sí guarda `sel`, lo que el usuario eligió comprar: `"reco"` y/o ids de comidas —
+  vacío = solo lo recomendado; ver "Carnicería: recomendación por comida"). Sección puede tener
   `banner:"carne"`. `have:false` = "por comprar" (aparece en la pestaña Comprar).
 - **Estilos**: solo clases definidas en `styles.css` + estilos inline. Si usás una clase
   utilitaria nueva, agregala a `styles.css` (no hay compilador de Tailwind).
@@ -71,7 +74,7 @@ npm run check      # sintaxis de la app y del robot
 npm run precios    # corre el robot localmente (escribe precios.json)
 npm run mayoristas # último día publicado por el Mercado Central → precios-mayoristas/ultimo.json y .csv
                    #   (`-- --mes 2026-09` o `-- --todos` para un mes entero, día por día)
-npm test           # tests del robot + smoke test de la app (jsdom sobre app.js compilado)
+npm test           # tests del robot + criterios de carnicería + smoke test de la app (jsdom sobre app.js compilado)
 npm run servir     # servidor local para probar la PWA
 ```
 
@@ -116,10 +119,18 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    "Aceite de oliva Laur 500 ml" (antes del aceto) y "Vinagre de manzana / de vino blanco / de
    vino tinto Lucaévivo" (después), en stock; crea la sección después de Tercero si falta · v25
    Verdulería: Limón, Palta y Tomate pasan de "Siempre en stock" a la sección nueva "A veces en
-   stock", la ÚLTIMA de Verdulería (se mudan enteros; la sección solo nace si hay algo que mudar).
+   stock", la ÚLTIMA de Verdulería (se mudan enteros; la sección solo nace si hay algo que mudar) ·
+   v26 COTO/Carnicería: "Combo de temporada" y "Roast beef" se reemplazan por UN ítem, "Carne de
+   temporada" (`dyn:"carne"`, después de Asado): si alguno de los dos estaba por comprar, nace por
+   comprar; los precios viejos no se heredan (eran de cortes fijos) · v27 ese ítem pasa a llamarse
+   "Vaca" (conserva id y estado; queda en orden alfabético, después de Pollo entero) y absorbe al
+   ítem "Asado", que sale SIN dejar nada elegido aunque estuviera por comprar (al usuario no le
+   gustó encontrarse el asado marcado por default). v26 reconoce su ítem por `dyn:"carne"` · v28
+   "Cortes vacunos recomendados" (nombre de un build intermedio del 05/12/2026) → "Vaca", y ahí
+   `sel` se limpia UNA vez (ese build preelegía el asado).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v29**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v34**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -129,7 +140,9 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    estima la fracción (`qty` en kg). Preferencias fijas: papas fritas **solo tubo**.
 5. **Temporada**: calendario del hemisferio sur (zona pampeana), datos en `SEASON`.
    Fuera de temporada NO se muestra etiqueta (silencio, nunca "fuera de temporada").
-   La carnicería de COTO cambia sola: frío (abr–sep) = falda+osobuco / calor = marucha+arañita.
+   La carnicería de COTO cambia sola con la estación (frío = abr–sep, `esInvernal`): en frío van
+   primero braseados, estofados y guisos; en calor, bifes y salteados (ver "Carnicería:
+   recomendación por comida"). Ya no hay cortes fijos por estación.
    La pestaña Temporada arranca en el mes actual y tiene una tira de 12 letras (E F M A
    M J J A S O N D) para consultar cualquier otro mes, con "volver a hoy"; el mes de
    hoy queda marcado con borde aunque se esté mirando otro.
@@ -152,8 +165,9 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    `elegir()`/`parseQty()` importando el robot con listados simulados
    (`scripts/test-precios.mjs`, se corren con `npm test`); el lector del Mercado
    Central tiene los suyos con ZIP y planillas BIFF2 sintéticas
-   (`scripts/test-mercado-central.mjs`). Ante cambios de lógica, escribir uno de
-   esos antes de dar por cerrado.
+   (`scripts/test-mercado-central.mjs`), y los criterios de carnicería se prueban
+   importando `src/carnes.js` directo (`scripts/test-carnes.mjs`). Ante cambios de
+   lógica, escribir uno de esos antes de dar por cerrado.
 
 ## Sistema de precios
 
@@ -242,9 +256,125 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   viajan en `data.discounts[]` (`discountText` "15%Dto"/"2x1", `discountPrice`,
   `takingText` "Llevando N" o null) — `promoCoto()` las lee: la directa REEMPLAZA el
   precio (nota "oferta -X%"), la de "llevando N" suma un candidato aparte con el
-  precio efectivo, igual que las promos VTEX. Ítems compuestos: "Combo de
-  temporada" (estacional, misma regla abr–sep que la app) y "Asado" (vacío o tapa, el
-  más barato, + tira) se arman con `comboCoto()`/`asadoCoto()` sobre `PARTES_CARNE`.
+  precio efectivo, igual que las promos VTEX. El ítem compuesto
+  "Asado" ya no existe (05/12/2026): es una comida más de la recomendación de carnicería.
+- **Sucursales de COTO** (pedido 05/12/2026): variable de entorno `COTO_SUCURSALES` con los
+  códigos de las sucursales donde compra (`leerSucursales()` toma solo los números, así que vale
+  con comas, espacios o escrito como lista con corchetes; completa con ceros a 3 dígitos; el
+  orden define "sucursal 1", "sucursal 2"). **PRIVACIDAD, regla del usuario: los códigos dicen dónde compra y NO
+  pueden quedar en ninguna salida** (ni en el log del robot, ni en precios.json, ni en este repo:
+  no escribirlos en tests, comentarios ni documentación). Todo se nombra por la POSICIÓN en la
+  lista: "sucursal 1" es el primer código, "sucursal 2" el segundo. Por eso en GitHub va como
+  SECRETO (Settings → Secrets and variables → Actions → Secrets; el workflow lo pasa por `env`):
+  como variable, GitHub lo imprimiría en el encabezado del paso.
+  **El stock es solo un AVISO: no cambia qué se elige ni qué se recomienda** (decisión del
+  usuario, 05/12/2026: "que recomiende todo igual esté o no en sucursal, pero que me avise —puede
+  ser solo el número, o un vacío— para poder accionar"; la primera versión prefería lo que estaba
+  en stock y sacaba de la recomendación lo que no). Con la lista cargada, `paresDesdeCoto()` le
+  pone a cada candidato `suc`: las posiciones de la lista donde figura, según `store_availability`
+  del catálogo (`[]` = en ninguna; sin ese dato no se marca). El elegido lo conserva:
+  `elegirCorte()` en cortes y achuras, `conSucursales()` en los ítems de la lista (lo reconoce por
+  su página), y viaja en precios.json (`carnes.sucursales` = cuántas hay configuradas). En la app
+  es `SucChip`/`txtSuc()`: "suc. 2", "suc. 1·2" o "suc. —", junto a cada corte recomendado, en el
+  ranking, en las rebajas, en las achuras, en la nota de "Vaca" ("marucha $… (suc. —)") y, para
+  los ítems comunes de COTO, junto al precio (`priceSuc`). El log agrega a cada línea "· stock en
+  sucursal 1" / "⚠ SIN STOCK en tus sucursales" (`stockLog()`), lista lo que no está en ninguna y,
+  si una posición de la lista no aparece en ningún producto (código mal escrito), lo avisa por su
+  posición. Con la lista vacía no viaja `suc` y NADA cambia. El precio sigue siendo el general
+  (moda entre todas las sucursales) y la verdulería (referencia DIA/COTO) no mira stock. El dato
+  varía de verdad por sucursal: en una prueba con un código cualquiera del catálogo faltaban 8 de
+  32 cortes, casi todos con hueso.
+- **Carnicería: recomendación por comida** (pedido 05/12/2026; reemplaza a "Combo de temporada",
+  "Roast beef" y "Asado"). La app recomienda qué corte comprar para cada comida según el precio
+  del día; todo cuelga de UN ítem de la lista, "Vaca" (`CARNE_ITEM`; el usuario quiso ese
+  nombre corto).
+  - **Qué comprar** (`sel` del ítem, `compra(reco, sel)`): por defecto "Lo recomendado" (`RECO`,
+    `cortesDeEstacion()`): 1 kg de la MEJOR COMPRA de la primera comida de la estación + 1 kg de
+    su corte "PARA SUBIR"; si no hay uno para subir, la mejor compra de otra comida de la estación
+    que sea otro corte, y si coinciden, el mismo corte dos veces. A precio normal: verano marucha
+    + bife ancho con hueso; invierno azotillo + osobuco; con rebajas sigue a la oferta (el 4/12:
+    marucha + bife de chorizo). NO se fuerza un segundo corte distinto: así salía arañita en
+    verano (la segunda de salteados), 32 % más cara que la marucha por casi la misma nota, y el
+    usuario preguntó si tenía sentido. El usuario
+    puede sumar o cambiar por comidas puntuales, VARIAS a la vez ("hago un asado y además quiero
+    empanadas", "se me antojó una hamburguesa"): cada una suma su mejor compra, y si un corte se
+    repite se junta en una línea con más kilos ("falda ×2 … · estimo 1 kg por cada uso"). Es poco
+    frecuente: las comidas están detrás de la píldora "+ una comida en particular"
+    (`CarneSelector`); las elegidas quedan a la vista, van primeras en la lista con 🛒, y nunca
+    queda vacío (al destildar lo último vuelve "Lo recomendado"). Al marcar comprado, `sel` se
+    limpia. El selector está en Comprar (arriba de la recomendación) y también en LISTAS, bajo la
+    fila, apenas se marca "Vaca" por comprar (`children` de `DisplayRow`, con stopPropagation):
+    el usuario no quiere ir de Listas a Comprar para elegir qué. Nada viene preelegido salvo "Lo
+    recomendado".
+  - **Comidas de varios cortes** (`COMBOS`): el asado a la parrilla, como le gusta al usuario, es
+    un corte CON HUESO (tira de asado, o falda como reemplazo) + uno ESTILO VACÍO, que se hace con
+    tiempo y la grasa se mezcla con la carne (vacío, tapa de asado, matambre, picaña). Se elige la
+    mejor compra de cada parte, la porción se reparte mitad y mitad, y el detalle muestra las
+    alternativas de cada parte ("O si no: asado de tira … nota 9,0").
+  - **Criterios** (`src/carnes.js`, comentados al tope del archivo): 16 comidas, cada una con su
+    tabla `[corte, sabor, segundo criterio, descarte, cómo queda]`. nota = 60 % sabor + 40 %
+    segundo criterio · $/porción = precio × gramos ÷ (1 − descarte) · calidad/precio = nota por
+    cada $1.000 de porción · "mejor compra" = la mejor calidad/precio con nota 7 o más
+    (`NOTA_MIN`) · "para subir" = el de más nota que cuesta hasta 35 % más por porción y saca 1
+    punto o más (`SUBIR_HASTA`, `SUBIR_GANA`). Sabor, segundo criterio y descarte son CRITERIO
+    de Claude (estimaciones, no mediciones): el usuario los aceptó como punto de partida.
+  - **Ofertas**: el ranking usa lo que se paga HOY (`p`); si está rebajado, `pn` es el precio
+    normal y la app lo muestra ("rebajada -11% · normal $…"); si la mejor compra gana solo por
+    la rebaja, aclara cuál sería sin ella. Sin rebajas dice "todo a precio normal".
+  - **Estación** (decisiones del usuario): frío (abr–sep) = braseados, estofados, guisos,
+    puchero, pastel de papa, desmechada, bifes a la criolla y HORNO · calor = bifes y salteados
+    · todo el año = milanesas, hamburguesas, empanadas y PARRILLA · **poco frecuentes** = vitel
+    toné y carne cruda, SIEMPRE el último grupo y en ese orden (`ORDEN_COMIDAS.raro`): son solo
+    de consulta, no generan avisos de rebaja ni entran en la estimación. La carne cruda va última
+    y con advertencia (`AVISOS`): el usuario no la come porque la carne de mostrador no tiene
+    controles bromatológicos suficientes. La estación ORDENA, no esconde: a la vista las de la
+    estación; el resto, en grupos plegados.
+  - **Cortes que no quiere para una comida** (`EVITAR`): quedan en el ranking, grisados y con el
+    motivo, pero nunca salen como mejor compra, "para subir" ni rebaja. Hoy: Falda en
+    hamburguesas (la consigue CON HUESO y deshuesarla en crudo para picarla es muy engorroso; en
+    empanadas, pastel de papa o desmechada no molesta porque se cocina con el hueso).
+  - **Freezer**: el usuario congela hasta 6 meses (`FREEZER_MESES`). Un corte rebajado 10 % o
+    más (`REBAJA_AVISO`) que queda entre las 3 mejores compras de alguna comida se avisa: "para"
+    las comidas de la estación y de todo el año, "🧊 para el freezer" las de la otra estación.
+  - **Solo carne vacuna** (sin cerdo ni pollo) y **precios generales de COTO** (moda entre
+    sucursales). El stock por sucursal se AVISA pero no cambia nada de la recomendación: ver
+    "Sucursales de COTO".
+  - **Achuras** (pedido 05/12/2026: "las mismas recomendaciones según las ofertas para las
+    achuras"): `ACHURAS` en `src/carnes.js` (las 6 opciones del pick "Achura": molleja, chorizo,
+    morcilla, chinchulín, lengua, riñón; porción 100 g limpios; puntajes estimados por Claude) se
+    ordenan con la MISMA cuenta que los cortes. No son una comida de `COMIDAS` (no se reemplazan
+    entre sí y no entran en "Qué voy a comprar" ni en la estimación de "Vaca"): `recomendar(cortes,
+    mes, achuras)` devuelve `achuras` (su ranking) y suma las rebajadas 10 % o más a `rebajas`,
+    marcadas `achura`. Robot: `ACHURAS_CARNE` (menudencias y embutidos POR KILO; chorizo y morcilla
+    comunes, sin bombón ni copetín) → `carnes.achuras`, igual forma que los cortes. App:
+    `AchurasLista` (de mejor a peor compra, con rebaja, aviso de stock, $/kg y lo que cuestan 100 g)
+    va bajo el pick "Achura" pendiente en Comprar y en la píldora "Achuras" de la recomendación
+    (antes de "Poco frecuentes", que sigue última); la tarjeta de rebajas las avisa aparte, con su
+    botón "+ achuras a Comprar", cuando el ítem está en stock. El ítem "Achura" sigue SIN precio
+    en el total (decisión del 09/08/2026) y elegir cuáles se compraron sigue siendo el pick.
+  - **Robot**: `CORTES_CARNE` (32 cortes; `name` = nombre exacto en `src/carnes.js`, hay un test
+    que lo cruza) → `elegirCorte()` toma el más barato por kilo de la categoría Bovinos (sin
+    elaborados ni promos "llevando N") → `carnes: { f, cortes: { [corte]: { p, pn?, n, url?,
+    online? } } }` en precios.json (`armarCarnes()`: con error de red el corte conserva lo
+    anterior; sin match, sale). Las rebajas de carnicería de COTO YA vienen en `listPrice`; el
+    precio normal está en `discounts[].regularPriceText` ("Precio Contado: $12999") →
+    `normalCoto()` lo lee y el candidato lleva `normal`.
+  - **App**: `carnes` vive en el estado (no se persiste; sin red vale `CARNES_SNAPSHOT`, precios
+    normales). `conCarne()` le pone al ítem precio y nota de VISTA (`compra()` con su `sel`)
+    — entra en el total y nunca se guarda; `dynNote()` dice para qué es ("Para lo de estación
+    (bifes y salteados) + asado a la parrilla · el corte lo elige el precio de hoy"); la nota empieza con "hoy conviene…" o "al dd/mm convenía…" según
+    la fecha de `carnes` (sin eso parecía un combo fijo que había quedado viejo). `CarneReco`
+    pinta la recomendación COMPACTA (05/12/2026, la pantalla quedaba muy larga): a la vista solo
+    las comidas de la estación, una FILA cada una (comida, mejor compra, costo por porción) que
+    se toca para desplegar el detalle (precio por kilo, cómo queda, "para subir", "ver los N
+    cortes" con el ranking entero); el resto va en píldoras que abren de a un grupo: "Todo el
+    año", "De frío/calor", "Poco frecuentes" y "🧊 Para el freezer". Va en Comprar bajo el ítem
+    pendiente y en Temporada, que tiene un selector arriba (🥬 Quinta | 🥩 Carnicería; arranca
+    en la quinta) para que cada vista entre en una pantalla; ahí "Todo el año" arranca abierto
+    y, si se mira otro mes, no se ofrece el freezer. `CarneRebajasCard`: con la carne EN STOCK y rebajas que convienen, avisa en
+    Comprar (también con "Nada pendiente") y ofrece "+ a Comprar".
+  - **PDF**: las tablas salieron de `guia-cocina/comparativa-carnes.mjs --json` (carpeta fuera de
+    git). Si cambian los puntajes, cambiarlos en los dos lados.
 - Dietética: frutosare.com.ar (WooCommerce) vía Store API pública
   (`/wp-json/wc/store/v1/products?search=...`; los productos variables llevan otra
   llamada `?type=variation&parent=ID` y el PESO se junta desde el padre), con
@@ -342,11 +472,12 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   (ver Sistema de precios). Mapeo de harinas CONFIRMADO por el usuario: "Harina 000 de
   fuerza" (W300, >13 % prot.) = producto "Harina Para Masa Madre Chacabuco" · "Harina
   0000 de fuerza" (Napolitana) = "Harina Trigo 00 Chacabuco". Carnicería, criterio
-  CONFIRMADO: el precio de cada corte es POR KILO; los compuestos (Combo, Asado)
-  muestran el $/kg de cada corte y suman "1 kg de c/u". "Pollo entero" = SOLO
+  CONFIRMADO: el precio de cada corte es POR KILO; el ítem "Cortes vacunos
+  recomendados" muestra el $/kg de cada corte y suma 1 kg por cada uso. "Pollo entero" = SOLO
   refrigerado (no congelado), el más barato por kg con precio publicado — se vende
-  por unidad ("X Uni (4 Kg)", `comparaPor:"kg"`). "Achura" SIN precio por
-  decisión del usuario ("por ahora"): es un pick de 6 opciones de valor muy dispar.
+  por unidad ("X Uni (4 Kg)", `comparaPor:"kg"`). "Achura" SIN precio en el
+  total por decisión del usuario ("por ahora": es un pick de 6 opciones de valor muy dispar), pero
+  desde el 05/12/2026 con recomendación por ofertas (ver "Carnicería: recomendación por comida").
   Sémola = SOLO Pureza o Bonalma (confirmado 04/09/2026), 500 g · Caballa en lata
   (26/09/2026) = MANDA la de Ciudad del Lago (`marca.manda`), hoy la más barata por kilo;
   si no está en el catálogo, la que le sigue en precio, y la nota muestra siempre cuál es

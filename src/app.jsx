@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { COMIDAS, CARNES_SNAPSHOT, FREEZER_MESES, AVISOS, RECO, esInvernal, recomendar, compra, comidasDe, mesFreezer, txtSuc } from "./carnes.js";
 
 /* ============================================================
    EL CHANGUITO — organizador de compras por comercio
@@ -121,13 +122,41 @@ function estacionDe(month) {
   return { name: "primavera", emoji: "🌸" };
 }
 
-const esInvernal = (m) => m >= 4 && m <= 9;
+/* Ítem de carnicería (dyn "carne"): no tiene cortes fijos. `sel` guarda qué quiere comprar el
+   usuario: RECO (lo recomendado para la estación) y/o comidas puntuales; vacío = solo RECO. */
+const CARNE_ITEM = "Vaca";
+const selCarne = (it) => (Array.isArray(it.sel) && it.sel.length ? it.sel : [RECO]);
 
-function dynNote(code, month) {
-  const inv = esInvernal(month);
-  if (code === "combo") return inv ? "1 falda + 2 osobuco · estofados, braseados y empanadas" : "1 marucha + 2 arañita · bifes y salteados";
-  if (code === "roast") return inv ? "Para milanesas" : "Para empanadas y boloñesa";
-  return "";
+/* Notas que cambian con la estación (frío = abril a septiembre, `esInvernal` de src/carnes.js) y,
+   en el ítem de carnicería, con lo que el usuario eligió comprar. */
+function dynNote(code, month, it = {}) {
+  if (code !== "carne") return "";
+  const sel = selCarne(it);
+  const partes = sel.includes(RECO) ? [`lo de estación (${esInvernal(month) ? "braseados, estofados y guisos" : "bifes y salteados"})`] : [];
+  sel.filter((id) => id !== RECO).forEach((id) => { const c = COMIDAS.find((x) => x.id === id); if (c) partes.push(c.t.toLowerCase()); });
+  return `Para ${partes.join(" + ")} · el corte lo elige el precio de hoy`;
+}
+
+/* El ítem de carnicería toma precio, nota y links de la recomendación del día para lo que el
+   usuario eligió comprar (1 kg por cada uso). Es solo VISTA: nada de eso se guarda, mañana puede
+   ser otro corte. La nota aclara de cuándo es ("hoy conviene…" / "al dd/mm convenía…"). */
+function conCarne(stores, carnes, month) {
+  const reco = recomendar((carnes || {}).cortes, month);
+  const f = (carnes || {}).f || "";
+  const cuando = f === hoyStr() ? "hoy conviene" : `al ${f.slice(0, 5)} convenía`;
+  return stores.map((s) => (!s.sections.some((sec) => sec.items.some((it) => it.dyn === "carne")) ? s : {
+    ...s,
+    sections: s.sections.map((sec) => ({
+      ...sec,
+      items: sec.items.map((it) => {
+        if (it.dyn !== "carne") return it;
+        const c = compra(reco, selCarne(it));
+        return c
+          ? { ...it, price: c.p, priceNote: `${cuando} ${c.n}`, priceLinks: c.links.length ? c.links : null, priceOnline: c.online, priceD: 0, priceSuc: null } // el stock va por corte, en la nota
+          : { ...it, price: 0, priceNote: "", priceLinks: null, priceOnline: false, priceD: 0 };
+      }),
+    })),
+  }));
 }
 
 function CarneBanner({ month }) {
@@ -177,10 +206,8 @@ function seedStores() {
         {
           id: nid(), name: "Carnicería", banner: "carne", items: [
             P("Achura", ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla"]),
-            I("Asado", "Vacío o tapa de asado + tira de asado"),
-            I("Combo de temporada", "", { dyn: "combo" }),
             I("Pollo entero", "Refrigerado (no congelado)"),
-            I("Roast beef", "", { dyn: "roast" }),
+            I(CARNE_ITEM, "", { dyn: "carne" }),
           ]
         },
       ],
@@ -490,10 +517,10 @@ function applyPrices(stores, prices, version) {
         // p: 0 = "sin referencia real" (Verdulería: ni DIA ni COTO la venden): se BORRA el precio que
         // hubiera (típico: un SKU fantasma de COTO ya filtrado), conservando la referencia mayorista
         if (snap && snap.p === 0 && it.priceV !== "manual@" + version) {
-          return { ...it, price: 0, priceNote: "", priceD: 0, priceDV: "", priceOp: null, priceSrc: "", priceMC: snap.mc || null, priceLinks: null, priceV: version };
+          return { ...it, price: 0, priceNote: "", priceD: 0, priceDV: "", priceOp: null, priceSrc: "", priceMC: snap.mc || null, priceLinks: null, priceSuc: null, priceV: version };
         }
         if (snap && snap.p > 0 && it.priceV !== "manual@" + version) {
-          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceV: version };
+          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceSuc: Array.isArray(snap.suc) ? snap.suc : null, priceV: version };
         }
         return it;
       }),
@@ -935,6 +962,61 @@ function migrate(stores) {
     return { ...s, sections: [...resto, { ...previa, items }] };
   });
 
+  // v26 · COTO/Carnicería: "Combo de temporada" y "Roast beef" se reemplazan por UN ítem, "Carne de
+  //       temporada" (dyn "carne", pedido 05/12/2026): el corte ya no es fijo, lo recomienda la app por
+  //       comida con el precio del día (src/carnes.js). Si alguno de los dos estaba por comprar, nace por
+  //       comprar. Los precios viejos no se heredan (eran de cortes fijos). Queda después de Asado.
+  out = out.map((s) => s.id !== "coto" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => {
+      if (sec.name !== "Carnicería") return sec;
+      const esViejo = (it) => it.name === "Combo de temporada" || it.name === "Roast beef";
+      const viejos = sec.items.filter(esViejo);
+      const resto = sec.items.filter((it) => !esViejo(it));
+      if (resto.some((it) => it.dyn === "carne")) return viejos.length ? { ...sec, items: resto } : sec; // ya migrado (v27 le cambia el nombre)
+      const nuevo = { id: "mig-carne", name: "Carne de temporada", note: "", spec: "", have: !viejos.some((it) => !it.have), dyn: "carne" };
+      const iAsado = resto.findIndex((it) => it.name === "Asado");
+      const pos = iAsado >= 0 ? iAsado + 1 : Math.max(0, sec.items.findIndex(esViejo));
+      return { ...sec, items: [...resto.slice(0, pos), nuevo, ...resto.slice(pos)] };
+    }),
+  });
+
+  // El ítem de carnicería, con su nombre actual y en orden alfabético dentro de la sección
+  const reubicarVaca = (items, cambios = {}) => {
+    const vaca = items.find((it) => it.dyn === "carne");
+    if (!vaca) return items;
+    const resto = items.filter((it) => it !== vaca);
+    const i = resto.findIndex((it) => String(it.name).localeCompare(CARNE_ITEM, "es") > 0);
+    const nueva = { ...vaca, name: CARNE_ITEM, ...cambios };
+    return i < 0 ? [...resto, nueva] : [...resto.slice(0, i), nueva, ...resto.slice(i)];
+  };
+
+  // v27 · COTO/Carnicería: "Carne de temporada" pasa a llamarse "Vaca" (conserva id y estado) y absorbe al
+  //       ítem "Asado": el asado ahora es una de las comidas que se pueden elegir dentro del ítem (`sel`),
+  //       con su combinación de cortes. El Asado sale SIN dejar nada elegido, aunque estuviera por
+  //       comprar: al usuario no le gustó encontrarse el asado marcado por default.
+  out = out.map((s) => s.id !== "coto" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => {
+      if (sec.name !== "Carnicería") return sec;
+      const asado = sec.items.find((it) => it.name === "Asado");
+      if (!asado && !sec.items.some((it) => it.name === "Carne de temporada")) return sec;
+      return { ...sec, items: reubicarVaca(sec.items.filter((it) => it !== asado)) };
+    }),
+  });
+
+  // v28 · COTO/Carnicería: "Cortes vacunos recomendados" (el nombre de un build intermedio) → "Vaca". Ese
+  //       build marcaba el asado solo si el Asado estaba por comprar, así que acá `sel` se limpia UNA vez
+  //       (después el nombre ya no coincide y lo que elija el usuario no se toca).
+  out = out.map((s) => s.id !== "coto" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => (
+      sec.name === "Carnicería" && sec.items.some((it) => it.name === "Cortes vacunos recomendados")
+        ? { ...sec, items: reubicarVaca(sec.items, { sel: [] }) }
+        : sec
+    )),
+  });
+
   // v5 · asegurar campos de precio y aplicar la foto embebida como base
   out = out.map((s) => ({
     ...s,
@@ -1039,7 +1121,7 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
   // Si hoy rige un dto adicional del comercio, el precio efectivo lo incluye también
   const dtoHoy = descuentos.filter(esHoyDto).reduce((a, d) => Math.max(a, d.pct), 0);
   const efLocal = dtoLoc ? Math.round(it.price * (1 - dtoLoc / 100) * (1 - dtoHoy / 100)) : 0;
-  const note = it.dyn ? dynNote(it.dyn, month) : it.note;
+  const note = it.dyn ? dynNote(it.dyn, month, it) : it.note;
   const hist = it.priceHist || [];
   return (
     <div className="flex items-start gap-3 py-2">
@@ -1083,6 +1165,7 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
           <span className="text-sm font-semibold" style={{ color: "#2B2620" }}>{fmt(it.price)}</span>
           <DeltaBadge it={it} />
           {it.priceOnline ? <OnlineChip /> : null}
+          <SucChip suc={it.priceSuc} />
           {descuentos.map((d, i) => (
             <span key={i} className="text-xs" style={{ whiteSpace: "nowrap", color: esHoyDto(d) ? "#2F5E14" : "#A39B89", fontWeight: esHoyDto(d) ? 600 : 400 }}>
               {abrevDto(d)} {fmt(conDto(it.price, d.pct))}
@@ -1354,8 +1437,329 @@ function OportunidadesCard({ stores, patchItem }) {
   );
 }
 
+/* ---------- Carnicería: qué corte conviene hoy para cada comida (criterios en src/carnes.js) ---------- */
+const redondear10 = (v) => Math.round(v / 10) * 10;
+const notaTxt = (v) => v.toFixed(1).replace(".", ",");
+const porcionDe = (comida) => (comida.id === "empanadas" ? "la docena" : `la porción de ${comida.g} g`);
+
+const Pildora = ({ onClick, abierto, children }) => (
+  <button onClick={onClick} className="text-xs font-semibold rounded-full presionable"
+    style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 12px", minHeight: 32, marginTop: 6,
+      color: abierto ? "#2B2620" : "#8A8170", background: abierto ? "#F1EDE3" : "#FAF7F0", border: `1px ${abierto ? "solid" : "dashed"} #C9C2B2` }}>
+    {children} {abierto ? "▴" : "▾"}
+  </button>
+);
+
+/* Corte rebajado: lo que se paga hoy contra su precio normal */
+const RebajaChip = ({ f }) => (
+  <span className="text-xs font-semibold rounded-full" style={{ background: "#E4F2DC", color: "#2F5E14", padding: "2px 7px", whiteSpace: "nowrap" }}>
+    rebajada -{Math.round(f.rebaja * 100)}% · normal {fmt(f.pn)}
+  </span>
+);
+
+/* Aviso de stock en las sucursales de COTO configuradas en el robot (`suc` = posiciones de la lista
+   donde figura): "suc. 2", "suc. 1·2" o "suc. —" si no está en ninguna. Es solo un aviso para que
+   el usuario accione: la recomendación NO cambia por el stock. Sin sucursales configuradas, nada. */
+const SucChip = ({ suc }) => (!Array.isArray(suc) ? null : (
+  <span className="text-xs font-semibold rounded-full" title={suc.length ? "Sucursales de tu lista donde figura" : "No figura en ninguna de tus sucursales"}
+    style={{ padding: "2px 7px", whiteSpace: "nowrap", background: suc.length ? "#F1EDE3" : "#FBE9DD", color: suc.length ? "#6E6757" : "#9B3A1C" }}>
+    {txtSuc(suc)}
+  </span>
+));
+const conSuc = (f, nombre) => (f.suc ? `${nombre} (${txtSuc(f.suc)})` : nombre);
+const esAchura = (it) => it.type === "pick" && it.name === "Achura";
+
+/* Detalle de UN corte recomendado: precio por kilo, rebaja, link y cómo queda */
+const CarneCorteDetalle = ({ f, extra, titulo = "" }) => (
+  <div className="mt-1">
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className="text-xs" style={{ color: "#2B2620" }}>
+        {titulo ? <b>{titulo}: {f.corte.toLowerCase()} · </b> : null}{fmt(f.p)}/kg · {extra}
+      </span>
+      {f.rebaja > 0 ? <RebajaChip f={f} /> : null}
+      {f.online ? <OnlineChip /> : null}
+      <SucChip suc={f.suc} />
+      {f.url ? <LinkChips links={[{ url: f.url, n: f.corte.toLowerCase() }]} corto /> : null}
+    </div>
+    <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{f.txt}</div>
+  </div>
+);
+
+/* Una comida, en una fila que se toca para desplegar: plegada muestra la mejor compra de hoy y lo
+   que cuesta la porción; desplegada, el precio por kilo, cómo queda, el corte «para subir» y, a
+   pedido, el ranking completo. Las comidas de varios cortes (asado: con hueso + estilo vacío)
+   muestran un corte por parte, con sus alternativas. `elegida` = el usuario la marcó para comprar. */
+function CarneComida({ r, elegida = false }) {
+  const [abierta, setAbierta] = useState(false);
+  const [ver, setVer] = useState(false);
+  const m = r.mejor;
+  const partes = r.partes;
+  const cortes = partes ? partes.map((pt) => pt.mejor) : [m];
+  const rebaja = Math.max(...cortes.map((f) => f.rebaja));
+  const titulo = partes ? cortes.map((f, i) => conSuc(f, i === 0 ? f.corte : f.corte.toLowerCase())).join(" + ") : conSuc(m, m.corte);
+  return (
+    <div style={{ borderTop: "1px dashed #EDE8DC" }}>
+      <button onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} className="w-full flex items-center gap-2 text-left presionable" style={{ minHeight: 44, padding: "6px 0" }}>
+        <span className="flex-1">
+          <span className="text-sm font-semibold" style={{ display: "block", color: "#2B2620" }}>{elegida ? "🛒 " : ""}{r.comida.t}</span>
+          <span className="text-xs" style={{ display: "block", color: "#6E6757" }}>
+            {titulo}{rebaja > 0 ? <span style={{ color: "#2F5E14", fontWeight: 600 }}> · rebajada -{Math.round(rebaja * 100)}%</span> : null}
+          </span>
+        </span>
+        <span className="text-sm font-semibold" style={{ color: "#2B2620", whiteSpace: "nowrap" }}>{fmt(redondear10(r.costo))}</span>
+        <span className="text-xs" style={{ color: "#C9C2B2" }}>{abierta ? "▴" : "▾"}</span>
+      </button>
+      {abierta ? (
+        <div className="pb-2">
+          {AVISOS[r.comida.id] ? <div className="text-xs font-medium" style={{ color: "#9B3A1C" }}>⚠ {AVISOS[r.comida.id]}</div> : null}
+          {partes ? (
+            <>
+              <div className="text-xs" style={{ color: "#8A8170" }}>Un corte de cada tipo, mitad y mitad ({porcionDe(r.comida)}):</div>
+              {partes.map((pt) => (
+                <div key={pt.t}>
+                  <CarneCorteDetalle f={pt.mejor} titulo={pt.t} extra={`${fmt(redondear10(pt.mejor.costo / partes.length))} los ${Math.round(r.comida.g / partes.length)} g`} />
+                  {pt.filas.length > 1 ? (
+                    <div className="text-xs mt-1" style={{ color: "#6E6757" }}>
+                      O si no: {pt.filas.slice(1).map((f) => `${f.corte.toLowerCase()} ${fmt(f.p)}/kg (${fmt(redondear10(f.costo / partes.length))}, nota ${notaTxt(f.nota)})`).join(" · ")}
+                      {" "}— nota de {pt.mejor.corte.toLowerCase()}: {notaTxt(pt.mejor.nota)}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              <CarneCorteDetalle f={m} extra={porcionDe(r.comida)} />
+              {r.sinRebaja ? (
+                <div className="text-xs mt-1 font-medium" style={{ color: "#2F5E14" }}>Gana por la rebaja: a precio normal conviene {r.sinRebaja.corte.toLowerCase()}.</div>
+              ) : null}
+              {r.subir ? (
+                <div className="text-xs mt-1" style={{ color: "#6E6757" }}>
+                  Para subir: <b>{r.subir.corte.toLowerCase()}</b>, {fmt(redondear10(r.subir.costo) - redondear10(m.costo))} más (nota {notaTxt(r.subir.nota)} contra {notaTxt(m.nota)})
+                  {r.subir.rebaja > 0 ? ` · rebajada -${Math.round(r.subir.rebaja * 100)}%` : ""}
+                </div>
+              ) : null}
+            </>
+          )}
+          <Pildora onClick={() => setVer((v) => !v)} abierto={ver}>{ver ? "ver menos" : `ver los ${r.filas.length} cortes`}</Pildora>
+          {ver ? (
+            <div className="mt-1">
+              {r.filas.map((f) => (
+                <div key={f.corte} className="text-xs py-1" style={{ borderTop: "1px solid #F6F2EA", color: !f.evitar && f.nota >= 6.999 ? "#2B2620" : "#A39B89" }}>
+                  <div className="flex items-center gap-2">
+                    <span className="flex-1">
+                      {f.corte}{f.rebaja > 0 ? <span style={{ color: "#2F5E14", fontWeight: 600 }}> · -{Math.round(f.rebaja * 100)}%</span> : null}
+                      {f.suc ? <span style={{ color: f.suc.length ? "#8A8170" : "#9B3A1C" }}> · {txtSuc(f.suc)}</span> : null}
+                    </span>
+                    <span style={{ whiteSpace: "nowrap" }}>nota {notaTxt(f.nota)}</span>
+                    <span style={{ whiteSpace: "nowrap", minWidth: 74, textAlign: "right" }}>{fmt(f.p)}/kg</span>
+                    <span className="font-semibold" style={{ whiteSpace: "nowrap", minWidth: 62, textAlign: "right" }}>{fmt(redondear10(f.costo))}</span>
+                  </div>
+                  {f.evitar ? <div style={{ color: "#9B5A1C" }}>No la recomiendo: {f.evitar.charAt(0).toLowerCase() + f.evitar.slice(1)}.</div> : null}
+                </div>
+              ))}
+              <div className="text-xs mt-1" style={{ color: "#A39B89" }}>De mejor a peor compra (nota por peso gastado). En gris, los de nota menor a 7 y los que no recomiendo. A la derecha, lo que cuesta {porcionDe(r.comida)}.</div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* Fila de una rebaja: el corte, cuánto bajó y para qué conviene (ya, o para el freezer si la comida
+   es de la otra estación). `soloFreezer`: muestra solo lo del freezer (bajo la recomendación). */
+const enLista = (comidas) => comidas.map((c) => c.toLowerCase()).join(", ");
+const CarneRebajaFila = ({ x, soloFreezer = false }) => (
+  <div className="py-1" style={{ borderTop: "1px dashed #EDE8DC" }}>
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className="flex-1 text-sm font-medium" style={{ color: "#2B2620", whiteSpace: "nowrap" }}>{x.corte}</span>
+      {x.online ? <OnlineChip /> : null}
+      <SucChip suc={x.suc} />
+      <span className="text-xs font-semibold" style={{ color: "#2F5E14", whiteSpace: "nowrap" }}>-{Math.round(x.rebaja * 100)}% · normal {fmt(x.pn)}</span>
+      <span className="text-sm font-semibold" style={{ color: "#2B2620", whiteSpace: "nowrap" }}>{fmt(x.p)}/kg</span>
+    </div>
+    {!soloFreezer && x.comidas.length > 0 ? <div className="text-xs" style={{ color: "#8A8170" }}>Para {enLista(x.comidas)}</div> : null}
+    {x.freezer.length > 0 ? <div className="text-xs" style={{ color: "#8A8170" }}>🧊 Para el freezer: {enLista(x.freezer)}</div> : null}
+  </div>
+);
+
+/* Achuras (pedido 05/12/2026: las mismas recomendaciones según las ofertas): las seis opciones del
+   ítem "Achura" ordenadas de mejor a peor compra con el precio de hoy, la rebaja si la hay, el aviso
+   de stock y lo que cuestan 100 g limpios. Va bajo el ítem pendiente en Comprar y en la píldora
+   "Achuras" de la recomendación. No reemplaza a elegir cuáles compraste (eso sigue en el ítem). */
+function AchurasLista({ r }) {
+  return (
+    <div>
+      <div className="text-xs" style={{ color: "#8A8170" }}>De mejor a peor compra hoy (nota por peso gastado). A la derecha, lo que cuestan 100 g limpios.</div>
+      {r.filas.map((f) => (
+        <div key={f.corte} className="py-1" style={{ borderTop: "1px dashed #EDE8DC" }}>
+          <div className="flex items-center gap-2">
+            <span className="flex-1 text-sm font-medium" style={{ color: "#2B2620" }}>{f.corte}</span>
+            <span className="text-xs" style={{ color: "#6E6757", whiteSpace: "nowrap" }}>{fmt(f.p)}/kg</span>
+            <span className="text-sm font-semibold" style={{ color: "#2B2620", whiteSpace: "nowrap", minWidth: 58, textAlign: "right" }}>{fmt(redondear10(f.costo))}</span>
+          </div>
+          {f.rebaja > 0 || f.online || f.suc || f.url ? (
+            <div className="flex items-center gap-2 flex-wrap">
+              {f.rebaja > 0 ? <RebajaChip f={f} /> : null}
+              {f.online ? <OnlineChip /> : null}
+              <SucChip suc={f.suc} />
+              {f.url ? <LinkChips links={[{ url: f.url, n: f.corte.toLowerCase() }]} corto /> : null}
+            </div>
+          ) : null}
+          <div className="text-xs" style={{ color: "#8A8170" }}>Nota {notaTxt(f.nota)} · {f.txt}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Qué voy a comprar (pedido 05/12/2026): «Lo recomendado» para la estación y/o comidas puntuales,
+   varias a la vez («hago un asado y además quiero empanadas»). Es poco frecuente, así que las
+   comidas quedan detrás de la píldora; las ya elegidas siguen a la vista. Nunca queda vacío:
+   si se destilda lo último, vuelve «Lo recomendado». */
+function CarneSelector({ reco, sel, onSel }) {
+  const [abierto, setAbierto] = useState(false);
+  const todas = comidasDe(reco);
+  const alternar = (id) => {
+    const next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+    onSel(next.length ? next : [RECO]);
+  };
+  const chip = (id, texto) => {
+    const on = sel.includes(id);
+    return (
+      <button key={id} aria-pressed={on} onClick={() => alternar(id)} className="rounded-full text-xs font-semibold presionable"
+        style={{ padding: "7px 12px", minHeight: 34, marginTop: 6, background: on ? "#2B2620" : "#FFFFFF", color: on ? "#F4F5F1" : "#6E6757", border: `1px solid ${on ? "#2B2620" : "#E0DACB"}` }}>
+        {on ? "✓ " : ""}{texto}
+      </button>
+    );
+  };
+  return (
+    <div className="mb-2">
+      <div className="text-xs font-semibold" style={{ color: "#6E6757" }}>Qué voy a comprar</div>
+      <div className="flex flex-wrap gap-2">
+        {chip(RECO, "Lo recomendado")}
+        {(abierto ? todas : todas.filter((r) => sel.includes(r.comida.id))).map((r) => chip(r.comida.id, r.comida.t))}
+        <Pildora onClick={() => setAbierto((v) => !v)} abierto={abierto}>{abierto ? "listo" : "+ una comida en particular"}</Pildora>
+      </div>
+    </div>
+  );
+}
+
+/* La recomendación completa, compacta: a la vista solo las comidas de la estación (y las que el
+   usuario eligió comprar, primero), una fila cada una; el resto va en píldoras que abren de a un
+   grupo (todo el año · la otra estación · poco frecuentes · freezer). Poco frecuentes (vitel toné
+   y carne cruda) es SIEMPRE el último grupo.
+   `hoy` = se mira el mes actual (en Temporada se puede mirar otro: ahí no va lo del freezer).
+   `inicial` = grupo que arranca abierto. `sel`/`onSel` = selección de qué comprar (solo en Comprar). */
+function CarneReco({ carnes, mes, hoy = true, inicial = "", sel = null, onSel = null }) {
+  const [grupo, setGrupo] = useState(inicial); // en Temporada arranca con "Todo el año" abierto: hay lugar
+  const reco = recomendar((carnes || {}).cortes, mes, (carnes || {}).achuras);
+  const todas = comidasDe(reco);
+  if (!todas.length) return null;
+  const hayRebajas = todas.some((r) => r.filas.some((f) => f.rebaja > 0));
+  const paraFreezer = hoy ? reco.rebajas.filter((x) => x.freezer.length > 0) : [];
+  const esElegida = (r) => !!sel && sel.includes(r.comida.id);
+  const elegidas = todas.filter(esElegida);
+  const sinElegidas = (lista) => lista.filter((r) => !esElegida(r));
+  const grupos = [
+    ["siempre", "Todo el año", sinElegidas(reco.siempre)],
+    ["fuera", reco.frio ? "De calor" : "De frío", sinElegidas(reco.fuera)],
+    ["raras", "Poco frecuentes", sinElegidas(reco.raras)],
+  ].filter(([, , lista]) => lista.length > 0);
+  const abrir = (id) => setGrupo((g) => (g === id ? "" : id));
+  const abierto = grupos.find(([id]) => id === grupo);
+  const visibles = [...elegidas, ...sinElegidas(reco.temporada)];
+  return (
+    <div>
+      {sel && onSel ? <CarneSelector reco={reco} sel={sel} onSel={onSel} /> : null}
+      <div className="text-xs mb-2" style={{ color: "#8A8170" }}>
+        {reco.frio ? "Primero lo de olla y horno, que lleva tiempo y abriga." : "Primero lo de plancha, que se hace rápido."} Precios de COTO del {carnes.f}
+        {hayRebajas ? "" : " · hoy sin rebajas, todo a precio normal"}. A la derecha, lo que cuesta la porción; tocá una comida para ver el detalle.
+      </div>
+      {visibles.map((r) => <CarneComida key={r.comida.id} r={r} elegida={esElegida(r)} />)}
+      <div className="flex flex-wrap gap-2" style={{ borderTop: visibles.length ? "1px dashed #EDE8DC" : "none" }}>
+        {/* orden fijo: todo el año · la otra estación · achuras · poco frecuentes (siempre el último de las comidas) */}
+        {grupos.filter(([id]) => id !== "raras").map(([id, titulo, lista]) => (
+          <Pildora key={id} onClick={() => abrir(id)} abierto={grupo === id}>{titulo} · {lista.length}</Pildora>
+        ))}
+        {reco.achuras ? <Pildora onClick={() => abrir("achuras")} abierto={grupo === "achuras"}>Achuras · {reco.achuras.filas.length}</Pildora> : null}
+        {grupos.filter(([id]) => id === "raras").map(([id, titulo, lista]) => (
+          <Pildora key={id} onClick={() => abrir(id)} abierto={grupo === id}>{titulo} · {lista.length}</Pildora>
+        ))}
+        {paraFreezer.length > 0 ? <Pildora onClick={() => abrir("freezer")} abierto={grupo === "freezer"}>🧊 Para el freezer · {paraFreezer.length}</Pildora> : null}
+      </div>
+      {abierto ? <div className="mt-2">{abierto[2].map((r) => <CarneComida key={r.comida.id} r={r} />)}</div> : null}
+      {grupo === "achuras" && reco.achuras ? <div className="mt-2"><AchurasLista r={reco.achuras} /></div> : null}
+      {grupo === "freezer" && paraFreezer.length > 0 ? (
+        <div className="mt-2">
+          <div className="text-xs font-semibold" style={{ color: "#2F5E14" }}>
+            Rebajados hoy que sirven para {reco.frio ? "el calor" : "el frío"}: en el freezer aguantan {FREEZER_MESES} meses, hasta {MESES[mesFreezer(mes) - 1]}
+          </div>
+          {paraFreezer.map((x) => <CarneRebajaFila key={x.corte} x={x} soloFreezer />)}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* Comprar: si la carne NO está por comprar pero hoy hay cortes rebajados que convienen (para ahora o
+   para el freezer), avisa y ofrece pasarla a Comprar. Con la carne pendiente no hace falta: la
+   recomendación completa ya se ve en su fila. */
+function CarneRebajasCard({ stores, carnes, month, patchItem }) {
+  let vaca = null, achura = null;
+  stores.forEach((s) => s.sections.forEach((sec) => sec.items.forEach((it) => {
+    if (it.dyn === "carne" && !vaca) vaca = { s, sec, it };
+    if (esAchura(it) && !achura) achura = { s, sec, it };
+  })));
+  const reco = recomendar((carnes || {}).cortes, month, (carnes || {}).achuras);
+  // cada grupo se avisa solo si su ítem está en stock (pendiente, la recomendación ya se ve en su fila)
+  const deVaca = vaca && vaca.it.have ? reco.rebajas.filter((x) => !x.achura) : [];
+  const deAchuras = achura && achura.it.have ? reco.rebajas.filter((x) => x.achura) : [];
+  const total = deVaca.length + deAchuras.length;
+  if (!total) return null;
+  const Boton = ({ r, children }) => (
+    <button onClick={() => patchItem(r.s.id, r.sec.id, r.it.id, { have: false })}
+      className="text-xs font-semibold rounded-full presionable flex-shrink-0"
+      style={{ color: "#2F5E14", border: "1px solid #A9D296", padding: "8px 12px", minHeight: 36 }}>
+      {children}
+    </button>
+  );
+  return (
+    <section className="rounded-xl px-4 py-3" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: "6px solid #4E8C3A" }}>
+      <div className="text-sm font-semibold" style={{ color: "#2F5E14" }}>
+        🥩 Carnicería rebajada hoy
+        <span className="text-xs" style={{ fontWeight: 400, color: "#8A8170" }}> · {total} {total === 1 ? "que conviene" : "que convienen"}</span>
+      </div>
+      {deVaca.length > 0 ? (
+        <div className="mt-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs uppercase font-semibold" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>Vaca</span>
+            <Boton r={vaca}>+ a Comprar</Boton>
+          </div>
+          {deVaca.map((x) => <CarneRebajaFila key={x.corte} x={x} />)}
+          {deVaca.some((x) => x.freezer.length > 0) ? (
+            <div className="text-xs mt-2" style={{ color: "#8A8170" }}>
+              En el freezer la carne aguanta {FREEZER_MESES} meses: lo que compres hoy llega hasta {MESES[mesFreezer(month) - 1]}.
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {deAchuras.length > 0 ? (
+        <div className="mt-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs uppercase font-semibold" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>Achuras</span>
+            <Boton r={achura}>+ achuras a Comprar</Boton>
+          </div>
+          {deAchuras.map((x) => <CarneRebajaFila key={x.corte} x={{ ...x, comidas: [] }} />)}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /* ---------- Vista: COMPRAR ---------- */
-function ShoppingView({ stores, month, patchItem, priceDate, descuentos }) {
+function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes }) {
   const pendings = stores.map((s) => ({
     store: s,
     rows: s.sections
@@ -1370,13 +1774,17 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos }) {
     return ini;
   });
   const [secClosed, setSecClosed] = useState({});
+  const recoAchuras = recomendar((carnes || {}).cortes, month, (carnes || {}).achuras).achuras; // ranking de achuras del día
 
   if (pendings.length === 0) {
     return (
-      <div className="text-center py-3" style={{ color: "#8A8170" }}>
-        <div style={{ fontSize: 40 }}>🧺</div>
-        <p className="mt-2 font-medium" style={{ color: "#2B2620" }}>Nada pendiente</p>
-        <p className="text-sm mt-1">Cuando se te termine algo, destildalo en <b>Listas</b> y aparece acá, agrupado por comercio.</p>
+      <div className="space-y-4">
+        <div className="text-center py-3" style={{ color: "#8A8170" }}>
+          <div style={{ fontSize: 40 }}>🧺</div>
+          <p className="mt-2 font-medium" style={{ color: "#2B2620" }}>Nada pendiente</p>
+          <p className="text-sm mt-1">Cuando se te termine algo, destildalo en <b>Listas</b> y aparece acá, agrupado por comercio.</p>
+        </div>
+        <CarneRebajasCard stores={stores} carnes={carnes} month={month} patchItem={patchItem} />
       </div>
     );
   }
@@ -1432,6 +1840,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos }) {
         </section>
       ) : null}
       <OportunidadesCard stores={stores} patchItem={patchItem} />
+      <CarneRebajasCard stores={stores} carnes={carnes} month={month} patchItem={patchItem} />
       <div className="flex justify-end">
         <button onClick={toggleAll} className="text-xs font-semibold uppercase" style={{ color: "#8A8170", letterSpacing: "0.06em" }}>
           {allCollapsed ? "▾ Expandir todo" : "▴ Compactar todo"}
@@ -1504,16 +1913,30 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos }) {
                           <div style={{ borderTop: "1px dashed #EDE8DC" }}>
                             {items.map((it) =>
                               it.type === "pick" ? (
-                                <PickPending key={it.id} it={it} color={store.color} month={month}
+                                <div key={it.id}>
+                                <PickPending it={it} color={store.color} month={month}
                                   dtoHoyDe={(src) => pctHoyDe(excluidoDeDto((descuentos || {})[src || store.id], sec.name, it) ? null : (descuentos || {})[src || store.id])}
                                   dtoLocal={store.id === "puente"}
                                   onConfirm={(sel) => patchItem(store.id, sec.id, it.id, { have: true, picked: sel })} />
+                                {esAchura(it) && recoAchuras ? (
+                                  <div className="rounded-lg mb-2" style={{ background: "#FAF7F0", border: "1px solid #EDE8DC", padding: "8px 12px" }}>
+                                    <AchurasLista r={recoAchuras} />
+                                  </div>
+                                ) : null}
+                                </div>
                               ) : (
-                                <PendingRow key={it.id} it={it} color={store.color} month={month} priceDate={priceDate}
-                                  descuentos={dtosDeItem(store.id, sec.name, it)}
-                                  dtoLocal={store.id === "puente"}
-                                  onBuy={(patch) => patchItem(store.id, sec.id, it.id, patch || { have: true })}
-                                  onSpec={(v) => patchItem(store.id, sec.id, it.id, { spec: v })} />
+                                <div key={it.id}>
+                                  <PendingRow it={it} color={store.color} month={month} priceDate={priceDate}
+                                    descuentos={dtosDeItem(store.id, sec.name, it)}
+                                    dtoLocal={store.id === "puente"}
+                                    onBuy={(patch) => patchItem(store.id, sec.id, it.id, patch || (it.dyn === "carne" ? { have: true, sel: [] } : { have: true }))}
+                                    onSpec={(v) => patchItem(store.id, sec.id, it.id, { spec: v })} />
+                                  {it.dyn === "carne" ? (
+                                    <div className="rounded-lg mb-2" style={{ background: "#FAF7F0", border: "1px solid #EDE8DC", padding: "8px 12px" }}>
+                                      <CarneReco carnes={carnes} mes={month} sel={selCarne(it)} onSel={(sel) => patchItem(store.id, sec.id, it.id, { sel })} />
+                                    </div>
+                                  ) : null}
+                                </div>
                               )
                             )}
                           </div>
@@ -1637,7 +2060,7 @@ function DtosEditor({ store, cfg, propio, onGuardar, onReset }) {
   );
 }
 
-function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPropios = {}, setDtoStore = () => {} }) {
+function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPropios = {}, setDtoStore = () => {}, carnes = null }) {
   const [open, setOpen] = useState({});
   const [secClosed, setSecClosed] = useState({});
   const [confirmReset, setConfirmReset] = useState(false);
@@ -1667,7 +2090,11 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                   {hits.map(({ sec, it, opcion }) => (
                     <DisplayRow key={it.id} it={it} color={store.color} month={month}
                       contexto={sec.name + (opcion ? ` · opción ${opcion}` : "")}
-                      onToggle={() => patchItem(store.id, sec.id, it.id, (prev) => ({ have: !prev.have }))} />
+                      onToggle={() => patchItem(store.id, sec.id, it.id, (prev) => ({ have: !prev.have }))}>
+                      {it.dyn === "carne" && !it.have ? (
+                        <CarneSelector reco={recomendar((carnes || {}).cortes, month)} sel={selCarne(it)} onSel={(sel) => patchItem(store.id, sec.id, it.id, { sel })} />
+                      ) : null}
+                    </DisplayRow>
                   ))}
                 </div>
               ))}
@@ -1736,7 +2163,11 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                           {sec.banner === "carne" ? <CarneBanner month={month} /> : null}
                           {sec.items.map((it) => (
                             <DisplayRow key={it.id} it={it} color={store.color} month={month}
-                              onToggle={() => patchItem(store.id, sec.id, it.id, (prev) => ({ have: !prev.have }))} />
+                              onToggle={() => patchItem(store.id, sec.id, it.id, (prev) => ({ have: !prev.have }))}>
+                              {it.dyn === "carne" && !it.have ? (
+                                <CarneSelector reco={recomendar((carnes || {}).cortes, month)} sel={selCarne(it)} onSel={(sel) => patchItem(store.id, sec.id, it.id, { sel })} />
+                              ) : null}
+                            </DisplayRow>
                           ))}
                         </div>
                       ) : null}
@@ -1762,7 +2193,7 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
   );
 }
 
-function DisplayRow({ it, color, month, onToggle, contexto = "" }) {
+function DisplayRow({ it, color, month, onToggle, contexto = "", children = null }) {
   // Toda la fila cambia el estado (no solo el check): más fácil de tocar en el celular
   const [verOpc, setVerOpc] = useState(false); // picks: desplegar las opciones sin tocar el estado
   const ordenTemp = { peak: 0, in: 1, none: 2, out: 3 };
@@ -1788,7 +2219,7 @@ function DisplayRow({ it, color, month, onToggle, contexto = "" }) {
           <SeasonBadge name={it.name} month={month} />
         </div>
         {contexto ? <div className="text-xs" style={{ color: "#A39B89" }}>{contexto}</div> : null}
-        {it.dyn ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{dynNote(it.dyn, month)}</div> : it.note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{it.note}</div> : null}
+        {it.dyn ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{dynNote(it.dyn, month, it)}</div> : it.note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{it.note}</div> : null}
         {it.price > 0 && it.priceNote ? <div className="text-xs mt-1" style={{ color: "#A39B89" }}>{it.priceNote}</div> : null}
         {linksDeItem(it) ? <div className="mt-1"><LinkChips links={linksDeItem(it)} /></div> : null}
         <MCLine mc={it.priceMC} />
@@ -1825,12 +2256,15 @@ function DisplayRow({ it, color, month, onToggle, contexto = "" }) {
           </div>
         ) : null}
         {it.askSpec && it.spec ? <div className="text-xs mt-1 italic" style={{ color }}>{it.spec}</div> : null}
+        {/* extras de la fila (ej. qué comprar de carnicería): tocarlos no cambia el estado del ítem */}
+        {children ? <div className="mt-2" onClick={(e) => e.stopPropagation()}>{children}</div> : null}
       </div>
       {it.price > 0 ? (
         <span className="flex-shrink-0" style={{ marginTop: 2, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
           <span className="text-sm font-semibold" style={{ color: it.have ? "#A39B89" : "#2B2620" }}>{fmt(it.price)}</span>
           <DeltaBadge it={it} />
           {it.priceOnline ? <OnlineChip /> : null}
+          <SucChip suc={it.priceSuc} />
         </span>
       ) : null}
     </div>
@@ -1838,8 +2272,11 @@ function DisplayRow({ it, color, month, onToggle, contexto = "" }) {
 }
 
 /* ---------- Vista: TEMPORADA ---------- */
-function SeasonView({ month }) {
+function SeasonView({ month, carnes }) {
   const [mes, setMes] = useState(month); // hoy por default; la tira de meses permite consultar otros
+  // Dos vistas (pedido 05/12/2026: con la carnicería la pantalla quedaba muy larga): la quinta, como
+  // siempre, y la carnicería aparte; la tira de meses vale para las dos
+  const [vista, setVista] = useState("quinta");
   const est = estacionDe(mes);
   const next = (mes % 12) + 1;
   const entries = Object.entries(SEASON);
@@ -1882,7 +2319,7 @@ function SeasonView({ month }) {
           {MESES[mes - 1].charAt(0).toUpperCase() + MESES[mes - 1].slice(1)} · {est.name}
         </h2>
         {mes === month ? (
-          <p className="text-xs mt-1" style={{ color: "#A39B89" }}>La quinta se actualiza sola con la fecha. 🔥 = punto justo de precio y sabor.</p>
+          <p className="text-xs mt-1" style={{ color: "#A39B89" }}>{vista === "quinta" ? "La quinta se actualiza sola con la fecha. 🔥 = punto justo de precio y sabor." : "La carnicería se ordena sola con la estación y con los precios del día."}</p>
         ) : (
           <p className="text-xs mt-1" style={{ color: "#A39B89" }}>
             Mirando otro mes · <button onClick={() => setMes(month)} className="font-semibold presionable" style={{ color: "#2B2620", padding: "6px 6px" }}>volver a hoy</button>
@@ -1903,6 +2340,17 @@ function SeasonView({ month }) {
         </div>
       </div>
 
+      <div className="flex justify-center gap-2" role="tablist" aria-label="Qué mirar">
+        {[["quinta", "🥬 Quinta"], ["carne", "🥩 Carnicería"]].map(([id, etiqueta]) => (
+          <button key={id} role="tab" aria-selected={vista === id} onClick={() => setVista(id)} className="rounded-full text-sm font-semibold presionable"
+            style={{ padding: "8px 18px", minHeight: 40, background: vista === id ? "#2B2620" : "#FFFFFF", color: vista === id ? "#F4F5F1" : "#6E6757", border: `1px solid ${vista === id ? "#2B2620" : "#E0DACB"}` }}>
+            {etiqueta}
+          </button>
+        ))}
+      </div>
+
+      {vista === "quinta" ? (
+        <>
       <Card title="Frutas en temporada">
         <div className="flex flex-wrap gap-2">
           {list("f").map(([name, d]) => <Chip key={name} name={name} peak={d.p.includes(mes)} />)}
@@ -1927,13 +2375,15 @@ function SeasonView({ month }) {
         </Card>
       ) : null}
 
-      <Card title="Carnicería COTO · temporada">
-        <CarneBanner mes={mes} />
-        <div className="space-y-1 text-sm mt-1" style={{ color: "#2B2620" }}>
-          <p><b>Combo:</b> {dynNote("combo", mes)}</p>
-          <p><b>Roast beef:</b> {dynNote("roast", mes).toLowerCase()}</p>
-        </div>
-      </Card>
+        </>
+      ) : (
+        /* Sin el Card de arriba: se redefine en cada render y le reiniciaría el estado a la recomendación */
+        <section className="rounded-xl px-4 py-3" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6" }}>
+          <h3 className="text-xs uppercase font-semibold mb-2" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>Carnicería COTO · qué conviene</h3>
+          <CarneBanner month={mes} />
+          <CarneReco carnes={carnes} mes={mes} hoy={mes === month} inicial="siempre" />
+        </section>
+      )}
     </div>
   );
 }
@@ -1946,6 +2396,7 @@ function App() {
   const [saveErr, setSaveErr] = useState(false);
   const [priceDate, setPriceDate] = useState(PRICE_SNAPSHOT_V);
   const [descuentos, setDescuentos] = useState(DESCUENTOS_SNAPSHOT);
+  const [carnes, setCarnes] = useState(CARNES_SNAPSHOT); // cortes de carnicería con el precio del día (precios.json)
   const [dtosPropios, setDtosPropios] = useState({});
   const first = useRef(true);
 
@@ -2000,6 +2451,7 @@ function App() {
           setStores((prev) => (prev ? applyPrices(prev, data.prices, data.version) : prev));
         }
         if (data && data.descuentos) setDescuentos(data.descuentos);
+        if (data && data.carnes && data.carnes.cortes && Object.keys(data.carnes.cortes).length > 0) setCarnes(data.carnes);
       })
       .catch(() => {});
   }, [loaded]);
@@ -2033,7 +2485,9 @@ function App() {
       </div>
     );
   }
-  const vista = conTemporada(stores, month); // lo de "A veces en stock" en plena temporada, en "Siempre en stock"
+  // Vista: lo de "A veces en stock" en plena temporada pasa a "Siempre en stock", y el ítem de
+  // carnicería ("Cortes vacunos recomendados") toma el precio y la nota de la recomendación de hoy
+  const vista = conCarne(conTemporada(stores, month), carnes, month);
 
   const tabs = [
     { id: "comprar", label: "Comprar", emoji: "🧺", badge: totalPending },
@@ -2058,10 +2512,10 @@ function App() {
       </header>
 
       <main className="max-w-2xl mx-auto px-4 pt-4" style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom))" }}>
-        {tab === "comprar" ? <ShoppingView stores={vista} month={month} patchItem={patchItem} priceDate={priceDate} descuentos={descuentosEf} /> : null}
+        {tab === "comprar" ? <ShoppingView stores={vista} month={month} patchItem={patchItem} priceDate={priceDate} descuentos={descuentosEf} carnes={carnes} /> : null}
         {tab === "listas" ? <ListsView stores={vista} month={month} patchItem={patchItem} resetAll={resetAll}
-          descuentos={descuentosEf} dtosPropios={dtosPropios} setDtoStore={setDtoStore} /> : null}
-        {tab === "temporada" ? <SeasonView month={month} /> : null}
+          descuentos={descuentosEf} dtosPropios={dtosPropios} setDtoStore={setDtoStore} carnes={carnes} /> : null}
+        {tab === "temporada" ? <SeasonView month={month} carnes={carnes} /> : null}
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-20" style={{ background: "#FFFFFF", borderTop: "1px solid #E3E0D6", paddingBottom: "env(safe-area-inset-bottom)" }}>

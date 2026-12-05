@@ -22,6 +22,12 @@ jobs:
           node-version: 20
 
       - name: Actualizar precios
+        # COTO_SUCURSALES: códigos de las sucursales de COTO donde comprás, separados por coma.
+        # Va como SECRETO (GitHub → Settings → Secrets and variables → Actions → Secrets) para que
+        # los códigos no queden a la vista: GitHub los enmascara y el robot solo nombra la posición
+        # en la lista ("sucursal 1", "sucursal 2"). Vacío o sin definir: no se revisa stock.
+        env:
+          COTO_SUCURSALES: ${{ secrets.COTO_SUCURSALES }}
         run: node scripts/actualizar-precios.mjs
 
       - name: Commitear si hubo cambios

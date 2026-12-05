@@ -251,14 +251,18 @@ test("v15: COTO queda con Almacén (Extracto de tomate) separado de Harinas Chac
   assert.ok(!coto.sections.some((sec) => sec.name === "Almacén · harinas Chacabuco"), "la sección mixta ya no existe");
 });
 
-test("v12: Pollo entero entra a COTO/Carnicería antes de Roast beef, una sola vez", () => {
+test("v12 + v26 + v27: Pollo entero entra una sola vez; Roast beef y Asado (en stock) quedan absorbidos por el ítem Vaca, en orden alfabético", () => {
   const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
   const carne = data.stores.find((s) => s.id === "coto").sections.find((sec) => sec.name === "Carnicería");
   const pollos = carne.items.filter((it) => it.name === "Pollo entero");
   assert.equal(pollos.length, 1);
   assert.equal(pollos[0].note, "Refrigerado (no congelado)");
-  const iRoast = carne.items.findIndex((it) => it.name === "Roast beef");
-  assert.equal(carne.items[iRoast - 1].name, "Pollo entero");
+  assert.deepEqual(carne.items.map((it) => it.name), ["Pollo entero", "Vaca"]);
+  const nueva = carne.items.find((it) => it.name === "Vaca");
+  assert.ok(!nueva.sel || nueva.sel.length === 0, "el Asado estaba en stock: no queda nada elegido");
+  assert.equal(nueva.have, true);
+  assert.equal(nueva.dyn, "carne");
+  assert.ok(!("priceNote" in nueva) || nueva.priceNote === "", "el precio de la recomendación es solo vista: no se guarda");
 });
 
 test("v17: comida y piedras sanitarias para gatos entran a Otros lugares/Tercero (creando la sección si falta), en stock", () => {
@@ -969,6 +973,380 @@ test("Temporada (julio): en Listas tampoco aparece la sección 'A veces' vacía;
   assert.match(texto, /Siempre en stock/);
   assert.doesNotMatch(texto, /A veces en stock/);
   assert.match(texto, /4 ítems|3 por comprar/);
+});
+
+/* ---------- Carnicería: recomendación por comida (05/12/2026) ----------
+   App con la fecha fija y solo COTO/Carnicería. Sin red usa los precios normales embebidos
+   (src/carnes.js); con `carnes` en precios.json usa los del día, rebajas incluidas. */
+const appCarne = async (anio, mes, items, carnes, prices = {}) => {
+  const d = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  d.window.eval(`(() => { const R = Date; const FIJO = new R(${anio}, ${mes - 1}, 15, 12).getTime();
+    class F extends R { constructor(...a) { super(...(a.length ? a : [FIJO])); } static now() { return FIJO; } }
+    window.Date = F; })()`);
+  d.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [{ id: "coto", name: "COTO", emoji: "🥩", color: "#E4572E", note: "",
+    sections: [{ id: "ca", name: "Carnicería", banner: "carne", items }] }] }));
+  d.window.fetch = carnes
+    ? () => Promise.resolve({ ok: true, json: () => Promise.resolve({ version: "05/12/2026", prices, carnes }) })
+    : () => Promise.reject(new Error("sin red en el test"));
+  d.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d.window);
+  await new Promise((r) => setTimeout(r, 150)); // el fetch de precios.json y su repintado
+  return d;
+};
+const botonDe = (d, re) => [...d.window.document.querySelectorAll("button")].find((b) => re.test(b.textContent));
+
+// Julio (frío), sin red, con el esquema viejo guardado: el Combo por comprar y el Roast beef en stock
+const dom7 = await appCarne(2027, 7, [
+  { id: "c1", name: "Asado", note: "", spec: "", have: true },
+  { id: "c2", name: "Combo de temporada", note: "", spec: "", have: false, dyn: "combo", price: 16898, priceNote: "falda $6.999/kg + osobuco $9.899/kg · estimo 1 kg de c/u", priceV: "30/11/2026" },
+  { id: "c3", name: "Roast beef", note: "", spec: "", have: true, dyn: "roast", price: 14999, priceNote: "Roast Beef Estancias Coto · $14.999/kg", priceV: "30/11/2026" },
+]);
+
+test("v26 + v27: el Combo por comprar y el Roast beef pasan a ser el ítem 'Vaca', por comprar y sin los cortes fijos", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /VacaPara lo de estación/);
+  assert.doesNotMatch(texto, /Combo de temporada|Carne de temporada|Cortes vacunos|Roast beef Estancias|falda \$6\.999|Vacío o tapa de asado/);
+  assert.match(texto, /Temporada de frío/);
+  assert.match(texto, /Para lo de estación \(braseados, estofados y guisos\) · el corte lo elige el precio de hoy/);
+  assert.ok(botonDe(dom7, /^✓ Lo recomendado$/) && botonDe(dom7, /^\+ una comida en particular ▾$/));
+});
+
+const tocar = async (d, re) => { botonDe(d, re).click(); await new Promise((r) => setTimeout(r, 100)); };
+
+test("Carne (julio, sin rebajas): a la vista solo las 8 comidas de frío, una fila cada una, con su mejor compra y el costo por porción", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /Primero lo de olla y horno[\s\S]*hoy sin rebajas, todo a precio normal/);
+  assert.match(texto, /BraseadosAzotillo\$ 2\.440▾EstofadosAzotillo\$ 2\.440▾GuisosAzotillo\$ 1\.830▾/);
+  assert.match(texto, /Carne al hornoMarucha\$ 2\.950▾/);
+  assert.doesNotMatch(texto, /Salteados|Milanesas|Vitel toné|Carne cruda/); // el resto, detrás de las píldoras
+  assert.ok(botonDe(dom7, /^Todo el año · 4 ▾$/) && botonDe(dom7, /^De calor · 2 ▾$/) && botonDe(dom7, /^Poco frecuentes · 2 ▾$/));
+  assert.doesNotMatch(texto, /freezer|Para subir/);
+});
+
+test("Vaca: el precio es 1 kg de la mejor compra y 1 kg del corte para subir, entra en el total y la nota dice de cuándo es", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /→ al 04\/12 convenía azotillo \$10\.999\/kg \+ osobuco \$9\.899\/kg · estimo 1 kg de c\/u/); // sin red: los precios embebidos
+  assert.match(texto, /Total estimado\$ 20\.898/);
+});
+
+await tocar(dom7, /^BraseadosAzotillo/);
+await tocar(dom7, /^ver los \d+ cortes ▾$/);
+
+test("Carne: tocar una comida despliega el detalle (precio por kilo, para subir) y 'ver los N cortes' el ranking", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /\$ 10\.999\/kg · la porción de 200 g/);
+  assert.match(texto, /Para subir: osobuco, \$ 390 más \(nota 10,0 contra 8,7\)/);
+  assert.match(texto, /Azotillonota 8,7\$ 10\.999\/kg\$ 2\.440Falda/); // ordenado de mejor a peor compra
+  assert.match(texto, /De mejor a peor compra/);
+});
+
+await tocar(dom7, /^Todo el año · 4 ▾$/);
+await tocar(dom7, /^HamburguesasAzotillo/);
+await tocar(dom7, /^ver los \d+ cortes ▾$/);
+
+test("Hamburguesas: la falda (con hueso) no se recomienda aunque rinda más; queda en el ranking con el motivo", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /MilanesasMarucha\$ 2\.220▾HamburguesasAzotillo\$ 1\.830▴/);
+  assert.match(texto, /Faldanota [\d,]+\$ 6\.999\/kg\$ 1\.750No la recomiendo: viene con hueso: deshuesarla en crudo para picarla es muy engorroso\./);
+  assert.match(texto, /EmpanadasFalda\$ 6\.360▾/); // en empanadas se cocina con el hueso: sigue primera
+});
+
+await tocar(dom7, /^Poco frecuentes · 2 ▾$/);
+await tocar(dom7, /^Carne cruda/);
+
+test("Poco frecuentes: vitel toné y carne cruda van en su grupo, la cruda última y con la advertencia; abrir un grupo cierra el otro", () => {
+  const texto = dom7.window.document.body.textContent;
+  assert.match(texto, /Vitel tonéPalomita\$ 1\.650▾Carne crudaCuadril\$ 2\.180▴/);
+  assert.match(texto, /⚠ Solo de consulta: la carne de mostrador no tiene controles bromatológicos suficientes para comerse cruda\./);
+  assert.doesNotMatch(texto, /Milanesas|Hamburguesas/);
+  assert.ok(botonDe(dom7, /^Poco frecuentes · 2 ▴$/) && botonDe(dom7, /^Todo el año · 4 ▾$/));
+});
+
+// Diciembre (calor) con rebajas publicadas por el robot HOY; la carne está en stock y no hay nada pendiente
+const carnes8 = { f: "15/12/2026", cortes: {
+  "Marucha": { p: 11599, pn: 12999, n: "Marucha", url: "https://www.coto.com.ar/productos/marucha-x-kg-/_/R-00043060-00043060-200" },
+  "Arañita": { p: 17899, n: "Arañita" }, "Bife ancho con hueso": { p: 14999, n: "Bife Ancho" }, "Ojo de bife": { p: 22999, n: "Ojo De Bife Coto" },
+  "Bife de chorizo": { p: 15990, pn: 21999, n: "Bife De Chorizo Coto" }, "Cuadril": { p: 18499, n: "Cuadril Selección" }, "Palomita": { p: 15699, n: "Palomita" },
+  "Falda": { p: 6999, n: "Falda" }, "Azotillo": { p: 10999, n: "Azotillo" }, "Osobuco": { p: 7900, pn: 9899, n: "Osobuco De Garron" },
+  "Roast beef": { p: 14999, n: "Roast Beef Estancias Coto" }, "Peceto": { p: 20999, n: "Peceto Estancias Coto" },
+} };
+const dom8 = await appCarne(2026, 12, [
+  { id: "c1", name: "Asado", note: "", spec: "", have: true },
+  { id: "c2", name: "Carne de temporada", note: "", spec: "", have: true, dyn: "carne" }, // nombre anterior: v27 lo renombra
+], carnes8);
+
+test("Carne en stock y rebajas hoy: Comprar avisa qué cortes convienen, para qué, y cuáles van al freezer (sin nombrar la carne cruda)", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /Nada pendiente/);
+  assert.match(texto, /🥩 Carnicería rebajada hoy · 3 que convienen/);
+  assert.ok(botonDe(dom8, /^\+ a Comprar$/));
+  assert.match(texto, /Bife de chorizo-27% · normal \$ 21\.999\$ 15\.990\/kgPara bifes/);
+  assert.match(texto, /Marucha-11% · normal \$ 12\.999\$ 11\.599\/kgPara bifes, salteados/);
+  assert.match(texto, /Osobuco-20% · normal \$ 9\.899\$ 7\.900\/kg[\s\S]*🧊 Para el freezer: braseados, estofados/);
+  assert.match(texto, /En el freezer la carne aguanta 6 meses: lo que compres hoy llega hasta junio/);
+  assert.doesNotMatch(texto, /cruda|vitel/i);
+});
+
+botonDe(dom8, /^\+ a Comprar$/).click();
+await new Promise((r) => setTimeout(r, 450)); // la app guarda con 300 ms de demora
+
+test("Carne (diciembre, con rebajas): '+ a Comprar' la pasa a pendiente; a la vista bifes y salteados con la marucha rebajada", () => {
+  const data = JSON.parse(dom8.window.localStorage.getItem("el-changuito-v1"));
+  const item = data.stores.find((s) => s.id === "coto").sections.find((sec) => sec.name === "Carnicería").items.find((i) => i.name === "Vaca");
+  assert.equal(item.have, false);
+  assert.equal(item.price || 0, 0, "el precio de la recomendación no se guarda");
+  const texto = dom8.window.document.body.textContent;
+  assert.doesNotMatch(texto, /Carnicería rebajada hoy/); // con la carne pendiente, la recomendación va en su fila
+  assert.match(texto, /Temporada de calor/);
+  assert.match(texto, /Primero lo de plancha, que se hace rápido\. Precios de COTO del 15\/12\/2026\./);
+  assert.match(texto, /BifesMarucha · rebajada -11%\$ 3\.300▾SalteadosMarucha · rebajada -11%\$ 1\.980▾/);
+  assert.ok(botonDe(dom8, /^Todo el año · 4 ▾$/) && botonDe(dom8, /^De frío · \d ▾$/) && botonDe(dom8, /^Poco frecuentes · 2 ▾$/) && botonDe(dom8, /^🧊 Para el freezer · \d ▾$/));
+  // la estimación sigue a la rebaja: para salteados, el segundo corte ya no es la arañita sino el bife de chorizo rebajado
+  assert.match(texto, /→ hoy conviene marucha \$11\.599\/kg \(rebajada -11%, normal \$12\.999\) \+ bife de chorizo \$15\.990\/kg \(rebajada -27%, normal \$21\.999\) · estimo 1 kg de c\/u/);
+  assert.match(texto, /Total estimado\$ 27\.589/);
+});
+
+await tocar(dom8, /^BifesMarucha/);
+await tocar(dom8, /^🧊 Para el freezer · \d ▾$/);
+
+test("Carne (diciembre, con rebajas): el detalle de bifes muestra la rebaja y el bife de chorizo para subir; el freezer, lo rebajado que sirve para el frío", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /\$ 11\.599\/kg · la porción de 250 grebajada -11% · normal \$ 12\.999/);
+  assert.match(texto, /Para subir: bife de chorizo, \$ 1\.050 más \(nota 8,8 contra 7,5\) · rebajada -27%/);
+  assert.match(texto, /Rebajados hoy que sirven para el frío: en el freezer aguantan 6 meses, hasta junio[\s\S]*Osobuco-20%/);
+  const link = [...dom8.window.document.querySelectorAll("a")].find((a) => /marucha-x-kg/.test(a.href));
+  assert.ok(link, "falta el link a la página del corte en COTO");
+});
+
+await tocar(dom8, /Temporada$/);
+
+test("Temporada: arranca en la quinta, como siempre; la carnicería está a un toque en el selector de arriba", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /Frutas en temporada/);
+  assert.doesNotMatch(texto, /Carnicería COTO · qué conviene|BifesMarucha/);
+  assert.ok(botonDe(dom8, /^🥬 Quinta$/) && botonDe(dom8, /^🥩 Carnicería$/));
+});
+
+await tocar(dom8, /^🥩 Carnicería$/);
+
+test("Temporada · Carnicería: entra en una pantalla: las comidas de la estación y las de todo el año en filas, el resto en píldoras", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /Carnicería COTO · qué conviene/);
+  assert.match(texto, /Temporada de calor/);
+  assert.match(texto, /BifesMarucha · rebajada -11%\$ 3\.300▾SalteadosMarucha · rebajada -11%\$ 1\.980▾/);
+  assert.match(texto, /Milanesas[\s\S]*Hamburguesas[\s\S]*Empanadas[\s\S]*Asado a la parrilla/); // "Todo el año" arranca abierto
+  assert.doesNotMatch(texto, /Frutas en temporada|Braseados|Carne cruda|Combo:|Roast beef:/);
+  assert.ok(botonDe(dom8, /^Todo el año · 4 ▴$/) && botonDe(dom8, /^De frío · \d ▾$/) && botonDe(dom8, /^Poco frecuentes · 2 ▾$/));
+});
+
+await tocar(dom8, /^J$/); // la tira de meses: junio y julio empiezan con J; el primero es junio (frío)
+
+test("Temporada, mirando un mes de frío: cambia el orden (olla primero) y no ofrece freezer (las rebajas son de hoy)", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /Temporada de frío/);
+  assert.match(texto, /Primero lo de olla y horno/);
+  assert.match(texto, /Braseados/);
+  assert.ok(botonDe(dom8, /^De calor · 2 ▾$/));
+  assert.equal(botonDe(dom8, /Para el freezer/), undefined);
+});
+
+/* ---------- Qué voy a comprar: lo recomendado y/o comidas puntuales (05/12/2026) ----------
+   Datos viejos con el Asado POR COMPRAR y la carne en stock. Diciembre, sin red (precios normales
+   embebidos). El Asado sale sin dejar el asado elegido: se elige a mano, también desde Listas. */
+const dom9 = await appCarne(2026, 12, [
+  { id: "c1", name: "Asado", note: "Vacío o tapa de asado + tira de asado", spec: "", have: false, price: 26498, priceNote: "tapa de asado $13.499/kg + tira $12.999/kg · estimo 1 kg de c/u", priceV: "30/11/2026" },
+  { id: "c2", name: "Carne de temporada", note: "", spec: "", have: true, dyn: "carne" },
+]);
+const itemCarne9 = () => JSON.parse(dom9.window.localStorage.getItem("el-changuito-v1")).stores.find((s) => s.id === "coto")
+  .sections.find((sec) => sec.name === "Carnicería").items.find((i) => i.dyn === "carne");
+
+test("v27: el Asado que estaba por comprar sale sin dejar el asado elegido por default; 'Vaca' sigue en stock", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /Nada pendiente/);
+  assert.doesNotMatch(texto, /Asado a la parrilla|Vacío o tapa de asado/);
+});
+
+// Desde LISTAS: marcar "Vaca" por comprar y elegir ahí mismo qué (sin pasar por Comprar)
+await tocar(dom9, /^📋Listas$/);
+await tocar(dom9, /COTO/);
+await tocar(dom9, /^Carnicería/);
+
+test("Listas: 'Vaca' en stock no muestra el selector; la sección quedó en orden alfabético", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /Pollo entero[\s\S]*Vaca/);
+  assert.doesNotMatch(texto, /Qué voy a comprar|Asado a la parrilla/);
+});
+
+[...dom9.window.document.querySelectorAll(".fila-toque")].find((d) => /Vaca/.test(d.textContent)).click();
+await new Promise((r) => setTimeout(r, 120));
+
+test("Listas: al marcarla por comprar aparece ahí mismo 'Qué voy a comprar', con lo recomendado ya marcado", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /Vaca· por comprar/);
+  assert.match(texto, /Qué voy a comprar/);
+  assert.ok(botonDe(dom9, /^✓ Lo recomendado$/) && botonDe(dom9, /^\+ una comida en particular ▾$/));
+  assert.equal(botonDe(dom9, /Asado a la parrilla/), undefined, "el asado no viene elegido");
+});
+
+await tocar(dom9, /^\+ una comida en particular ▾$/);
+await tocar(dom9, /^Asado a la parrilla$/);
+await new Promise((r) => setTimeout(r, 400)); // la app guarda con 300 ms de demora
+
+test("Listas: elegir una comida no cambia el estado del ítem (sigue por comprar) y la selección queda guardada", () => {
+  const it = itemCarne9();
+  assert.equal(it.have, false);
+  assert.equal(it.name, "Vaca");
+  assert.deepEqual(it.sel, ["reco", "parrilla"]);
+  const texto = dom9.window.document.body.textContent;
+  assert.ok(botonDe(dom9, /^✓ Asado a la parrilla$/));
+  assert.match(texto, /Para lo de estación \(bifes y salteados\) \+ asado a la parrilla · el corte lo elige el precio de hoy/);
+  assert.match(texto, /al 04\/12 convenía marucha \$12\.999\/kg \+ bife ancho con hueso \$14\.999\/kg \+ falda \$6\.999\/kg \+ tapa de asado \$13\.499\/kg · estimo 1 kg de c\/u/);
+});
+
+await tocar(dom9, /Comprar$/);
+
+test("Comprar: lo elegido en Listas ya está: lo recomendado + el asado (con hueso + estilo vacío), primero y marcado", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /VacaPara lo de estación \(bifes y salteados\) \+ asado a la parrilla/);
+  assert.match(texto, /Total estimado\$ 48\.496/);
+  assert.ok(botonDe(dom9, /^✓ Lo recomendado$/) && botonDe(dom9, /^✓ Asado a la parrilla$/));
+  assert.match(texto, /🛒 Asado a la parrillaFalda \+ tapa de asado\$ 3\.580▾BifesMarucha\$ 3\.690▾/);
+});
+
+await tocar(dom9, /^🛒 Asado a la parrilla/);
+
+test("Asado: el detalle muestra un corte de cada tipo, mitad y mitad, con las alternativas (la tira, el vacío…)", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /Un corte de cada tipo, mitad y mitad/);
+  assert.match(texto, /Con hueso: falda · \$ 6\.999\/kg · \$ 1\.590 los 125 g/);
+  assert.match(texto, /O si no: asado de tira \$ 12\.999\/kg \(\$ 2\.320, nota 9,0\) — nota de falda: 7,5/);
+  assert.match(texto, /Estilo vacío: tapa de asado · \$ 13\.499\/kg · \$ 1\.990 los 125 g/);
+  assert.match(texto, /O si no: matambre[\s\S]*vacío \$ 18\.499\/kg[\s\S]*tapa de cuadril \(picaña\)/);
+});
+
+await tocar(dom9, /^\+ una comida en particular ▾$/);
+await tocar(dom9, /^Empanadas$/);
+await new Promise((r) => setTimeout(r, 400));
+
+test("Selección múltiple: lo recomendado + asado + empanadas; cada una suma su corte y el que se repite junta kilos", () => {
+  const texto = dom9.window.document.body.textContent;
+  assert.deepEqual(itemCarne9().sel, ["reco", "parrilla", "empanadas"]);
+  assert.match(texto, /Para lo de estación \(bifes y salteados\) \+ asado a la parrilla \+ empanadas · el corte lo elige el precio de hoy/);
+  assert.match(texto, /→ al 04\/12 convenía marucha \$12\.999\/kg \+ bife ancho con hueso \$14\.999\/kg \+ falda ×2 \$6\.999\/kg \+ tapa de asado \$13\.499\/kg · estimo 1 kg por cada uso/);
+  assert.match(texto, /Total estimado\$ 55\.495/);
+  assert.ok(botonDe(dom9, /^✓ Lo recomendado$/) && botonDe(dom9, /^✓ Empanadas$/) && botonDe(dom9, /^✓ Asado a la parrilla$/));
+  assert.ok(botonDe(dom9, /^Hamburguesas$/) && botonDe(dom9, /^Carne cruda$/), "con el selector abierto se ven todas las comidas");
+  assert.match(texto, /🛒 EmpanadasFalda\$ 6\.360▾🛒 Asado a la parrilla[\s\S]*BifesMarucha\$ 3\.690▾SalteadosMarucha\$ 2\.220▾Todo el año · 2 ▾/); // elegidas primero, después la estación
+});
+
+await tocar(dom9, /^✓ Empanadas$/);
+await tocar(dom9, /^✓ Asado a la parrilla$/);
+await tocar(dom9, /^✓ Lo recomendado$/);
+await new Promise((r) => setTimeout(r, 400));
+
+test("Selección: nunca queda vacía; al destildar lo último vuelve 'Lo recomendado' (ya sin arañita: mejor compra + para subir)", () => {
+  assert.deepEqual(itemCarne9().sel, ["reco"]);
+  assert.ok(botonDe(dom9, /^✓ Lo recomendado$/));
+  const texto = dom9.window.document.body.textContent;
+  assert.match(texto, /→ al 04\/12 convenía marucha \$12\.999\/kg \+ bife ancho con hueso \$14\.999\/kg · estimo 1 kg de c\/u/);
+  assert.match(texto, /Total estimado\$ 27\.998/);
+});
+
+await tocar(dom9, /^Hamburguesas$/);
+[...dom9.window.document.querySelectorAll('button[aria-label="Marcar como comprado"]')][0].click();
+await new Promise((r) => setTimeout(r, 450));
+
+test("Al comprarla, la selección se limpia: la próxima vez arranca de nuevo en lo recomendado", () => {
+  const it = itemCarne9();
+  assert.equal(it.have, true);
+  assert.deepEqual(it.sel, []);
+  assert.equal(it.name, "Vaca");
+});
+
+// v28: datos de un build intermedio, con el nombre anterior y el asado marcado por default
+const dom10 = await appCarne(2026, 12, [
+  { id: "c2", name: "Cortes vacunos recomendados", note: "", spec: "", have: false, dyn: "carne", sel: ["parrilla"] },
+  { id: "c3", name: "Pollo entero", note: "Refrigerado (no congelado)", spec: "", have: true },
+]);
+
+test("v28: 'Cortes vacunos recomendados' pasa a 'Vaca', después de Pollo entero, y el asado preelegido se limpia (queda lo recomendado)", () => {
+  const texto = dom10.window.document.body.textContent;
+  assert.match(texto, /VacaPara lo de estación \(bifes y salteados\) · el corte lo elige el precio de hoy/);
+  assert.doesNotMatch(texto, /Cortes vacunos recomendados|🛒|✓ Asado a la parrilla/);
+  assert.ok(botonDe(dom10, /^✓ Lo recomendado$/));
+});
+
+/* ---------- Stock por sucursal (aviso corto) y achuras (05/12/2026) ----------
+   El robot publica `suc` (posiciones de la lista de sucursales con stock; [] = ninguna) y
+   `carnes.achuras`. El stock NO cambia la recomendación: solo se avisa. */
+const carnes11 = { f: "15/12/2026", sucursales: 2, cortes: {
+  "Marucha": { p: 11599, pn: 12999, n: "Marucha", suc: [] },
+  "Arañita": { p: 17899, n: "Arañita", suc: [1, 2] }, "Bife ancho con hueso": { p: 14999, n: "Bife Ancho", suc: [2] },
+  "Bife de chorizo": { p: 21999, n: "Bife De Chorizo Coto", suc: [1] }, "Falda": { p: 6999, n: "Falda", suc: [] }, "Azotillo": { p: 10999, n: "Azotillo", suc: [1] },
+}, achuras: {
+  "Molleja": { p: 25000, n: "Molleja", suc: [1] }, "Chinchulín": { p: 6500, n: "Chinchulin", suc: [] }, "Riñón": { p: 4800, n: "Riñón", suc: [1, 2] },
+  "Chorizo": { p: 8999, pn: 10800, n: "Chorizo De Cerdo CIUDAD DEL LAGO", suc: [2], url: "https://www.coto.com.ar/productos/chorizo-de-cerdo/_/R-1" },
+  "Lengua": { p: 10000, n: "Lengua", suc: [1] }, "Morcilla": { p: 8300, n: "Morcilla Vasca CIUDAD DEL LAGO", suc: [1] },
+} };
+const dom11 = await appCarne(2026, 12, [
+  { id: "a1", name: "Achura", type: "pick", options: ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla"], picked: ["Molleja"], note: "", spec: "", have: true },
+  { id: "p1", name: "Pollo entero", note: "Refrigerado (no congelado)", spec: "", have: false },
+  { id: "c2", name: "Vaca", note: "", spec: "", have: false, dyn: "carne" },
+], carnes11, { "Pollo entero": { p: 13197, n: "Pollo Entero Fresco X Uni (4 Kg) Refrigerado · $3.299/kg", suc: [] } });
+
+test("Stock: la marucha no está en ninguna sucursal y se recomienda igual, con el aviso vacío; el resto, con su número", () => {
+  const texto = dom11.window.document.body.textContent;
+  assert.match(texto, /BifesMarucha \(suc\. —\) · rebajada -11%\$ 3\.300▾/);
+  // con la marucha rebajada no queda ningún corte «para subir» a tiro: la misma para bifes y salteados
+  assert.match(texto, /→ hoy conviene marucha ×2 \$11\.599\/kg \(rebajada -11%, normal \$12\.999\) \(suc\. —\) · estimo 1 kg por cada uso/);
+  assert.doesNotMatch(texto, /SIN STOCK|Sin stock|Solo en tu sucursal/);
+});
+
+test("Stock: los ítems comunes de COTO llevan el mismo aviso junto al precio (acá, el pollo: en ninguna)", () => {
+  const texto = dom11.window.document.body.textContent;
+  assert.match(texto, /Pollo entero[\s\S]*\$ 13\.197suc\. —/);
+});
+
+await tocar(dom11, /^BifesMarucha/);
+await tocar(dom11, /^ver los \d+ cortes ▾$/);
+
+test("Stock: el detalle y el ranking muestran el aviso de cada corte", () => {
+  const texto = dom11.window.document.body.textContent;
+  assert.match(texto, /\$ 11\.599\/kg · la porción de 250 grebajada -11% · normal \$ 12\.999suc\. —/);
+  assert.match(texto, /Marucha · -11% · suc\. —nota 7,5/);
+  assert.match(texto, /Bife ancho con hueso · suc\. 2nota 9,2/);
+});
+
+test("Achuras en stock y el chorizo rebajado: la tarjeta de rebajas lo avisa aparte, con su botón", () => {
+  const texto = dom11.window.document.body.textContent;
+  assert.match(texto, /🥩 Carnicería rebajada hoy · 1 que conviene/); // la vaca está pendiente: su rebaja ya se ve en su fila
+  assert.match(texto, /Achuras\+ achuras a ComprarChorizosuc\. 2-17% · normal \$ 10\.800\$ 8\.999\/kg/);
+  assert.equal(botonDe(dom11, /^\+ a Comprar$/), undefined);
+});
+
+await tocar(dom11, /^Achuras · 6 ▾$/);
+
+test("Achuras: la píldora de la recomendación las ordena de mejor a peor compra, con rebaja, stock y los 100 g", () => {
+  const texto = dom11.window.document.body.textContent;
+  assert.match(texto, /De mejor a peor compra hoy \(nota por peso gastado\)\. A la derecha, lo que cuestan 100 g limpios\./);
+  assert.match(texto, /Riñón\$ 4\.800\/kg\$ 600suc\. 1·2Nota 7,2[\s\S]*Chinchulín\$ 6\.500\/kg\$ 720suc\. —Nota 8,1[\s\S]*Chorizo\$ 8\.999\/kg\$ 900rebajada -17% · normal \$ 10\.800suc\. 2↗Nota 8,5[\s\S]*Molleja\$ 25\.000\/kg\$ 3\.330suc\. 1Nota 9,8/);
+  assert.ok(botonDe(dom11, /^Poco frecuentes · \d ▾$/));
+  const pildoras = [...dom11.window.document.querySelectorAll("button")].map((b) => b.textContent).filter((t) => /^(Todo el año|De frío|Achuras|Poco frecuentes) · \d/.test(t)).map((t) => t.split(" · ")[0]);
+  assert.deepEqual(pildoras, ["Todo el año", "De frío", "Achuras", "Poco frecuentes"]); // poco frecuentes sigue última
+});
+
+await tocar(dom11, /^\+ achuras a Comprar$/);
+await new Promise((r) => setTimeout(r, 400));
+
+test("Achuras: '+ achuras a Comprar' deja el ítem por comprar y debajo aparece el mismo ranking para decidir", () => {
+  const data = JSON.parse(dom11.window.localStorage.getItem("el-changuito-v1"));
+  const achura = data.stores.find((s) => s.id === "coto").sections.find((sec) => sec.name === "Carnicería").items.find((i) => i.name === "Achura");
+  assert.equal(achura.have, false);
+  assert.deepEqual(achura.picked, ["Molleja"], "la última compra se conserva");
+  assert.equal(achura.price || 0, 0, "las achuras siguen sin precio en el total");
+  const texto = dom11.window.document.body.textContent;
+  assert.doesNotMatch(texto, /Carnicería rebajada hoy/);
+  assert.match(texto, /Achuraelegí al menos 1[\s\S]*Última vez: Molleja[\s\S]*De mejor a peor compra hoy[\s\S]*Riñón[\s\S]*Chinchulín[\s\S]*Chorizo\$ 8\.999\/kg\$ 900rebajada -17%/);
 });
 
 console.log(`\n${pasan} tests de app OK`);
