@@ -21,7 +21,9 @@ const ESPERA_MS = 800; // pausa entre consultas para no castigar al sitio
    comercios). La clave es el id del comercio EN LA APP (dia, coto, farma, puente,
    diet, otros). Cada promo lleva `dia: "martes"` (un día) o `dias: [...]` (varios),
    `pct`, y opcionalmente `tope` = máximo de descuento en $ (la app avisa cuando lo
-   pendiente supera lo que el tope devuelve). Viaja en precios.json (campo
+   pendiente supera lo que el tope devuelve) y `min` = gasto mínimo en $ para que el
+   descuento aplique (la app no lo cuenta si lo pendiente no llega, y avisa cuánto
+   falta). Sin `tope` o sin `min` = no hay. Viaja en precios.json (campo
    `descuentos`); la app muestra el precio con y sin dto para decidir qué día comprar.
    Vigente hoy (11/08/2026): DIA martes -20% y jueves -15% · El Puente lun a vie -20%
    con tope de $6.000 de descuento · COTO martes -20%, miércoles -15%, jueves -30%

@@ -23,7 +23,7 @@ precios-mayoristas/ultimo.json  ← salida de ese script: último día publicado
 
 - **Persistencia**: `localStorage`, clave `el-changuito-v1`, forma `{ stores: [...] }`. Los
   descuentos por día que el usuario configura en la app van aparte, en
-  `el-changuito-dtos-v1`, con forma `{ [storeId]: [{ dia, pct, tope? }] }`.
+  `el-changuito-dtos-v1`, con forma `{ [storeId]: [{ dia, pct, min?, tope? }] }`.
 - **Modelo**: `stores[] → sections[] → items[]`. Ítem: `{ id, name, note, have, spec, price,
   priceNote, priceD, priceV }` (`priceD` = variación en $ contra la foto anterior; la
   pinta `DeltaBadge` como ▲/▼ con porcentaje, y se limpia al editar a mano), `priceMC`
@@ -130,7 +130,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    `sel` se limpia UNA vez (ese build preelegía el asado).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v34**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v36**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -205,7 +205,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   jue -30% y vie -25% SIN carnicería ni harinas comunes): se EDITAN en `DESCUENTOS`
   al tope del robot (pueden cambiar días, porcentajes, topes o comercios; clave = id
   del comercio en la app; `dia:"martes"` para un día o `dias:[...]` para un rango,
-  `tope` opcional en $; si la promo excluye partes del comercio, la config es
+  `tope` y `min` opcionales en $; si la promo excluye partes del comercio, la config es
   `{ sin: { secciones: [...], items: [...] }, promos: [...] }` con nombres exactos
   de la app) y viajan en `precios.json` (campo `descuentos`). La app aclara en la
   tarjeta cuánto de lo pendiente queda afuera ("no aplica a $…"). La app
@@ -214,12 +214,23 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   descuento es HOY, y AVISA con ⚠ cuando lo pendiente supera lo que el tope devuelve
   (compra óptima = tope ÷ pct). El "Total estimado" muestra además el total CON los
   dtos de hoy (la mejor promo vigente hoy por comercio, tope incluido) y el ahorro.
+  **Mínimo de gasto** (`min`, pedido 12/2026; como el `tope`, es de CADA promo/día): esa promo
+  aplica solo si lo pendiente del comercio llega a ese monto. El gasto que se compara (`gastoDe()`) es TODO lo pendiente con precio del
+  comercio, también lo excluido de la promo (es lo que se paga en la caja); no cuentan los ítems
+  de referencia de otro comercio (`priceSrc`). Si no llega: `ahorroDe()` da 0, no se muestran los
+  precios por día en los ítems, la tarjeta dice "· no llega al mínimo" y avisa "⚠ Lo pendiente
+  ($…) no llega al mínimo de $… del dto del martes: faltan $…". Con mínimo y tope juntos, el aviso de
+  tope no aconseja comprar menos que el mínimo. Sin `min` o sin `tope` = no hay.
   `DESCUENTOS_SNAPSHOT` en `src/app.jsx` es solo el respaldo sin red: mantener a
   mano con el robot cuando cambie la promo.
 - **Configurables desde la app** (pedido 26/09/2026): en Listas, la tarjeta de cada comercio
   abre `DtosEditor` con el resumen ("Dto. adicional: mar -20% · mié -10%") y la píldora
-  "editar dtos ▾": un % por cada día de la semana más un tope opcional en $, con el día de
-  hoy marcado. Se guarda en `el-changuito-dtos-v1` (un array de promos por comercio) y
+  "editar dtos ▾": un % por cada día de la semana, con el día de hoy marcado. CADA día con
+  descuento tiene además SU "mínimo $" y SU "tope $" (vacíos = no hay; solo aparecen en los días
+  que tienen un %): el usuario aclaró que el mínimo y el tope son de cada dto de cada día por
+  separado, NO del comercio (una primera versión cargaba uno solo para todos los días). El
+  resumen muestra las condiciones junto a cada dto: "mar -20% (mínimo $ 15.000 · tope $ 1.000) ·
+  jue -10%". Se guarda en `el-changuito-dtos-v1` (un array de promos por comercio) y
   `mezclarDtos()` lo superpone a lo que trae `precios.json`, COMERCIO POR COMERCIO, sin
   tocar las exclusiones (`sin`), que siguen saliendo del JSON y se muestran como aviso.
   El resumen marca "· tuyo" cuando hay config propia y "Volver al de la app" la borra.

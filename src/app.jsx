@@ -339,7 +339,17 @@ const excluidoDeDto = (cfg, secName, it) => {
   if (!sin) return false;
   return ((sin.secciones || []).includes(secName)) || ((sin.items || []).includes(it.name));
 };
-const ahorroDe = (base, d) => Math.min((base * d.pct) / 100, d.tope > 0 ? d.tope : Infinity);
+/* Mínimo de gasto de una promo (`min`, pedido 12/2026): el descuento aplica solo si lo que se gasta
+   en el comercio llega a ese monto. Sin `min` (vacío en el editor) no hay mínimo. */
+const llegaAlMinimo = (d, gasto) => !(d.min > 0) || gasto >= d.min;
+/* Lo que devuelve una promo: % sobre la base que entra en la promo, recortado al tope si lo hay;
+   nada si el gasto en el comercio no llega al mínimo. `gasto` = todo lo pendiente del comercio
+   (también lo excluido de la promo: es lo que se paga en la caja). */
+const ahorroDe = (base, d, gasto = base) => (llegaAlMinimo(d, gasto) ? Math.min((base * d.pct) / 100, d.tope > 0 ? d.tope : Infinity) : 0);
+const condicionesDto = (d) => {
+  const c = [d.min > 0 ? `mínimo ${fmt(d.min)}` : "", d.tope > 0 ? `tope ${fmt(d.tope)}` : ""].filter(Boolean);
+  return c.length ? ` (${c.join(" · ")})` : "";
+};
 /* Opciones de un pick con precio: número (quesos) o { p, s: comercio de origen, u: kg|un } (verdulería) */
 const opPrecio = (v) => (v && typeof v === "object" ? v.p : v);
 const opSrc = (v) => (v && typeof v === "object" ? v.s || "" : "");
@@ -386,12 +396,13 @@ function mezclarDtos(base, propios) {
 const resumenDtos = (cfg) => {
   const promos = promosDe(cfg);
   if (!promos.length) return "Sin descuentos por día";
-  const tope = promos.reduce((a, d) => Math.max(a, d.tope || 0), 0);
-  return "Dto. adicional: " + promos.map((d) => `${abrevDto(d)} -${d.pct}%`).join(" · ") + (tope > 0 ? ` · tope ${fmt(tope)}` : "");
+  // cada dto con SUS condiciones (el mínimo y el tope son de cada día, no del comercio)
+  return "Dto. adicional: " + promos.map((d) => `${abrevDto(d)} -${d.pct}%${condicionesDto(d)}`).join(" · ");
 };
 
-/* Mejor % vigente HOY de una config de descuentos (sin tope: es para un ítem suelto) */
-const pctHoyDe = (cfg) => promosDe(cfg).filter(esHoyDto).reduce((a, d) => Math.max(a, d.pct), 0);
+/* Mejor % vigente HOY de una config de descuentos (sin tope: es para un ítem suelto). Con `gasto`,
+   las promos con mínimo solo cuentan si ese gasto llega. */
+const pctHoyDe = (cfg, gasto = Infinity) => promosDe(cfg).filter(esHoyDto).filter((d) => llegaAlMinimo(d, gasto)).reduce((a, d) => Math.max(a, d.pct), 0);
 const PRICES = {
   "Aceite de girasol": { p: 5200, n: "Cañuelas 1,5 L · oferta -20%" },
   "Agua mineral bidón": { p: 3600, n: "DIA 6,25 L" },
@@ -1802,10 +1813,16 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
   // Subtotal que SÍ entra en la promo del comercio (deja afuera secciones/ítems excluidos y los
   // ítems de referencia que traen su propio comercio de origen, ej. verdulería vía DIA/COTO)
   const baseDtoDe = (cfg, rows) => rows.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.price > 0 && !i.priceSrc && !excluidoDeDto(cfg, g.sec.name, i) ? i.price : 0), 0), 0);
-  // Promos que le tocan a UN ítem: las de su comercio de origen si lo trae, si no las de la tarjeta
-  const dtosDeItem = (storeId, secName, it) => {
+  // Lo que se gasta en el comercio con lo pendiente (para el mínimo de gasto de sus promos): todo lo
+  // que tiene precio, también lo excluido de la promo; no los ítems de referencia de otro comercio
+  const gastoDe = (rows) => rows.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.price > 0 && !i.priceSrc ? i.price : 0), 0), 0);
+  // Promos que le tocan a UN ítem: las de su comercio de origen si lo trae, si no las de la tarjeta.
+  // Con mínimo de gasto, el precio por día solo se muestra si lo pendiente del comercio llega (un
+  // ítem de referencia de otro comercio cuenta solo: no se sabe qué más se compraría ahí)
+  const dtosDeItem = (storeId, secName, it, gasto) => {
     const cfg = (descuentos || {})[it.priceSrc || storeId];
-    return excluidoDeDto(cfg, secName, it) ? [] : promosDe(cfg);
+    if (excluidoDeDto(cfg, secName, it)) return [];
+    return promosDe(cfg).filter((d) => llegaAlMinimo(d, it.priceSrc ? it.price : gasto));
   };
   // Ahorro si se compra HOY: por comercio la mejor promo vigente (tope y exclusiones), más los
   // ítems con comercio de origen propio, cada uno con el dto de hoy de SU comercio
@@ -1813,9 +1830,9 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
     const cfg = (descuentos || {})[store.id];
     const deHoy = promosDe(cfg).filter(esHoyDto);
     const base = baseDtoDe(cfg, rows);
-    let ahorro = deHoy.length && base > 0 ? Math.max(...deHoy.map((d) => ahorroDe(base, d))) : 0;
+    let ahorro = deHoy.length && base > 0 ? Math.max(...deHoy.map((d) => ahorroDe(base, d, gastoDe(rows)))) : 0;
     rows.forEach((g) => g.items.forEach((i) => {
-      if (i.price > 0 && i.priceSrc) ahorro += (i.price * pctHoyDe(excluidoDeDto((descuentos || {})[i.priceSrc], g.sec.name, i) ? null : (descuentos || {})[i.priceSrc])) / 100;
+      if (i.price > 0 && i.priceSrc) ahorro += (i.price * pctHoyDe(excluidoDeDto((descuentos || {})[i.priceSrc], g.sec.name, i) ? null : (descuentos || {})[i.priceSrc], i.price)) / 100;
     }));
     return a + ahorro;
   }, 0);
@@ -1852,6 +1869,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
         const cfgDto = (descuentos || {})[store.id];
         const dtos = promosDe(cfgDto);
         const baseDto = baseDtoDe(cfgDto, rows);
+        const gasto = gastoDe(rows); // para el mínimo de gasto de las promos
         const isCollapsed = !!collapsed[store.id];
         return (
           <section key={store.id} className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: `6px solid ${store.color}` }}>
@@ -1875,15 +1893,22 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                 Dto. adicional:
                 {dtos.map((d, i) => (
                   <span key={i} style={{ fontWeight: esHoyDto(d) ? 700 : 400, color: esHoyDto(d) ? "#2F5E14" : "#6E6757" }}>
-                    {i > 0 ? " · " : " "}{nombreDto(d)} -{d.pct}%{d.tope > 0 ? ` (tope ${fmt(d.tope)})` : ""}{esHoyDto(d) ? " (hoy)" : ""}{subtotal > 0 ? ` ≈ ${fmt(Math.round(subtotal - ahorroDe(baseDto, d)))}` : ""}
+                    {i > 0 ? " · " : " "}{nombreDto(d)} -{d.pct}%{condicionesDto(d)}{esHoyDto(d) ? " (hoy)" : ""}{subtotal > 0 ? (llegaAlMinimo(d, gasto) ? ` ≈ ${fmt(Math.round(subtotal - ahorroDe(baseDto, d, gasto)))}` : " · no llega al mínimo") : ""}
                   </span>
                 ))}
                 {baseDto < subtotal ? (
                   <span style={{ color: "#A39B89" }}> · no aplica a {fmt(subtotal - baseDto)} de lo pendiente</span>
                 ) : null}
-                {dtos.filter((d) => d.tope > 0 && (baseDto * d.pct) / 100 > d.tope).map((d, i) => (
+                {[...new Set(dtos.filter((d) => !llegaAlMinimo(d, gasto)).map((d) => d.min))].map((m) => (
+                  <div key={"min" + m} className="mt-1 font-semibold" style={{ color: "#9B3A1C" }}>
+                    ⚠ Lo pendiente ({fmt(gasto)}) no llega al mínimo de {fmt(m)} del dto del {dtos.filter((d) => d.min === m).map(nombreDto).join(", ")}: faltan {fmt(m - gasto)}
+                  </div>
+                ))}
+                {dtos.filter((d) => llegaAlMinimo(d, gasto) && d.tope > 0 && (baseDto * d.pct) / 100 > d.tope).map((d, i) => (
                   <div key={"tope" + i} className="mt-1 font-semibold" style={{ color: "#9B3A1C" }}>
-                    ⚠ Lo pendiente ({fmt(baseDto)}) supera el tope del dto: devuelve {fmt(d.tope)} como máximo — conviene comprar hasta {fmt(topeCompra(d))} por vez
+                    ⚠ Lo pendiente ({fmt(baseDto)}) supera el tope del dto: devuelve {fmt(d.tope)} como máximo — {d.min > topeCompra(d)
+                      ? `con el mínimo de ${fmt(d.min)} ya se llega al tope`
+                      : `conviene comprar hasta ${fmt(topeCompra(d))} por vez`}
                   </div>
                 ))}
               </div>
@@ -1915,7 +1940,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                               it.type === "pick" ? (
                                 <div key={it.id}>
                                 <PickPending it={it} color={store.color} month={month}
-                                  dtoHoyDe={(src) => pctHoyDe(excluidoDeDto((descuentos || {})[src || store.id], sec.name, it) ? null : (descuentos || {})[src || store.id])}
+                                  dtoHoyDe={(src) => pctHoyDe(excluidoDeDto((descuentos || {})[src || store.id], sec.name, it) ? null : (descuentos || {})[src || store.id], src ? 0 : gasto)}
                                   dtoLocal={store.id === "puente"}
                                   onConfirm={(sel) => patchItem(store.id, sec.id, it.id, { have: true, picked: sel })} />
                                 {esAchura(it) && recoAchuras ? (
@@ -1927,7 +1952,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                               ) : (
                                 <div key={it.id}>
                                   <PendingRow it={it} color={store.color} month={month} priceDate={priceDate}
-                                    descuentos={dtosDeItem(store.id, sec.name, it)}
+                                    descuentos={dtosDeItem(store.id, sec.name, it, gasto)}
                                     dtoLocal={store.id === "puente"}
                                     onBuy={(patch) => patchItem(store.id, sec.id, it.id, patch || (it.dyn === "carne" ? { have: true, sel: [] } : { have: true }))}
                                     onSpec={(v) => patchItem(store.id, sec.id, it.id, { spec: v })} />
@@ -1989,27 +2014,33 @@ function Buscador({ q, setQ }) {
   );
 }
 
-/* Descuentos por día de UN comercio: resumen + editor a pedido (un % por día y un tope opcional).
+/* Descuentos por día de UN comercio: resumen + editor a pedido. CADA día tiene su % y, opcionales,
+   SU mínimo de gasto para que el dto aplique y SU tope de descuento (vacíos = no hay): son
+   condiciones del dto de ese día, no del comercio (corrección del usuario, 12/2026). Para no
+   alargar el editor, mínimo y tope aparecen solo en los días que tienen un %.
    Lo que se guarda pisa a precios.json hasta que se toca "volver al de la app". */
 function DtosEditor({ store, cfg, propio, onGuardar, onReset }) {
   const [abierto, setAbierto] = useState(false);
   const [pcts, setPcts] = useState({});
-  const [tope, setTope] = useState("");
+  const [mins, setMins] = useState({});
+  const [topes, setTopes] = useState({});
   const sin = cfg && !Array.isArray(cfg) ? cfg.sin : null;
   const abrir = () => {
-    const promos = promosDe(cfg);
-    const m = {};
-    // si dos promos pisan el mismo día (lunes -30% y lun-vie -20%), vale la mejor, como en el resto de la app
-    for (const d of promos) for (const dia of diasDe(d)) { const k = String(dia).toLowerCase(); m[k] = Math.max(m[k] || 0, d.pct); }
-    setPcts(m);
-    setTope(String(promos.reduce((a, d) => Math.max(a, d.tope || 0), 0) || ""));
+    // si dos promos pisan el mismo día (lunes -30% y lun-vie -20%), vale la mejor, como en el resto de
+    // la app, y de ESA salen el mínimo y el tope del día
+    const mejor = {};
+    for (const d of promosDe(cfg)) for (const dia of diasDe(d)) { const k = String(dia).toLowerCase(); if (!mejor[k] || d.pct > mejor[k].pct) mejor[k] = d; }
+    const de = (campo) => Object.fromEntries(Object.entries(mejor).map(([k, d]) => [k, d[campo] > 0 ? String(d[campo]) : ""]));
+    setPcts(Object.fromEntries(Object.entries(mejor).map(([k, d]) => [k, d.pct])));
+    setMins(de("min"));
+    setTopes(de("tope"));
     setAbierto(true);
   };
+  const pesos = (v) => Math.max(0, Math.round(Number(v) || 0));
   const guardar = () => {
-    const t = Math.max(0, Math.round(Number(tope) || 0));
     const promos = DIAS_SEMANA
       .filter((d) => Number(pcts[d]) > 0)
-      .map((d) => ({ dia: d, pct: Math.min(100, Math.round(Number(pcts[d]))), ...(t > 0 ? { tope: t } : {}) }));
+      .map((d) => ({ dia: d, pct: Math.min(100, Math.round(Number(pcts[d]))), ...(pesos(mins[d]) > 0 ? { min: pesos(mins[d]) } : {}), ...(pesos(topes[d]) > 0 ? { tope: pesos(topes[d]) } : {}) }));
     onGuardar(promos);
     setAbierto(false);
   };
@@ -2025,23 +2056,29 @@ function DtosEditor({ store, cfg, propio, onGuardar, onReset }) {
       </div>
       {abierto ? (
         <div className="mt-2">
-          <div className="text-xs" style={{ color: "#A39B89" }}>Poné el % de cada día. Vacío o 0 = sin descuento.</div>
+          <div className="text-xs" style={{ color: "#A39B89" }}>Poné el % de cada día (vacío o 0 = sin descuento). Cada día con descuento tiene su mínimo de gasto y su tope; vacíos = no hay.</div>
           {DIAS_SEMANA.map((dia) => (
-            <div key={dia} className="flex items-center gap-2 py-1">
-              <span className="text-sm flex-1" style={{ color: "#2B2620", fontWeight: esHoyDia(dia) ? 600 : 400 }}>
-                {dia.charAt(0).toUpperCase() + dia.slice(1)}{esHoyDia(dia) ? <span className="text-xs" style={{ color: "#2F5E14" }}> · hoy</span> : null}
-              </span>
-              <input type="number" inputMode="numeric" min="0" max="100" value={pcts[dia] ?? ""} aria-label={`% de descuento los ${dia}`}
-                onChange={(e) => setPcts((p) => ({ ...p, [dia]: e.target.value }))} style={campo} />
-              <span className="text-sm" style={{ color: "#8A8170", width: 14 }}>%</span>
+            <div key={dia} className="py-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm flex-1" style={{ color: "#2B2620", fontWeight: esHoyDia(dia) ? 600 : 400 }}>
+                  {dia.charAt(0).toUpperCase() + dia.slice(1)}{esHoyDia(dia) ? <span className="text-xs" style={{ color: "#2F5E14" }}> · hoy</span> : null}
+                </span>
+                <input type="number" inputMode="numeric" min="0" max="100" value={pcts[dia] ?? ""} aria-label={`% de descuento los ${dia}`}
+                  onChange={(e) => setPcts((p) => ({ ...p, [dia]: e.target.value }))} style={campo} />
+                <span className="text-sm" style={{ color: "#8A8170", width: 14 }}>%</span>
+              </div>
+              {Number(pcts[dia]) > 0 ? (
+                <div className="flex items-center flex-wrap" style={{ gap: 6, marginTop: 4, justifyContent: "flex-end" }}>
+                  <span className="text-xs" style={{ color: "#8A8170" }}>mínimo $</span>
+                  <input type="number" inputMode="numeric" min="0" value={mins[dia] ?? ""} placeholder="no hay" aria-label={`Mínimo de gasto los ${dia}, en pesos`}
+                    onChange={(e) => setMins((p) => ({ ...p, [dia]: e.target.value }))} style={{ ...campo, width: 88 }} />
+                  <span className="text-xs" style={{ color: "#8A8170" }}>tope $</span>
+                  <input type="number" inputMode="numeric" min="0" value={topes[dia] ?? ""} placeholder="no hay" aria-label={`Tope de descuento los ${dia}, en pesos`}
+                    onChange={(e) => setTopes((p) => ({ ...p, [dia]: e.target.value }))} style={{ ...campo, width: 88 }} />
+                </div>
+              ) : null}
             </div>
           ))}
-          <div className="flex items-center gap-2 py-1" style={{ borderTop: "1px dashed #EDE8DC" }}>
-            <span className="text-sm flex-1" style={{ color: "#2B2620" }}>Tope de descuento</span>
-            <input type="number" inputMode="numeric" min="0" value={tope} aria-label="Tope de descuento en pesos"
-              onChange={(e) => setTope(e.target.value)} style={campo} />
-            <span className="text-sm" style={{ color: "#8A8170", width: 14 }}>$</span>
-          </div>
           {sin ? (
             <div className="text-xs mt-1" style={{ color: "#A39B89" }}>
               No aplica a {[...(sin.secciones || []), ...(sin.items || [])].join(", ")}. Eso no se toca acá.

@@ -779,13 +779,14 @@ await click2(/Dietética/);
 
 test("Descuentos: cada comercio muestra en Listas el resumen de sus dtos por día y ofrece editarlos", () => {
   const texto = tarjeta2("Dietética").textContent;
-  assert.match(texto, /Dto\. adicional: lun -30% · lun-vie -20% · tope \$ 1\.000/); // el de precios.json
+  assert.match(texto, /Dto\. adicional: lun -30% · lun-vie -20% \(tope \$ 1\.000\)/); // el de precios.json: el tope es de ESE dto
   assert.ok(editor2(), "falta la píldora para editar");
 });
 
 editor2().click();
 await new Promise((r) => setTimeout(r, 100));
 const campoDia = (dia) => dom2.window.document.querySelector(`input[aria-label="% de descuento los ${dia}"]`);
+const campoTope2 = (dia) => dom2.window.document.querySelector(`input[aria-label="Tope de descuento los ${dia}, en pesos"]`);
 const escribirCampo = async (input, valor) => {
   Object.getOwnPropertyDescriptor(dom2.window.HTMLInputElement.prototype, "value").set.call(input, valor);
   input.dispatchEvent(new dom2.window.Event("input", { bubbles: true }));
@@ -796,23 +797,27 @@ test("Descuentos: el editor abre con los días de la semana cargados con lo vige
   assert.equal(campoDia("lunes").value, "30");      // gana el % más alto del lunes
   assert.equal(campoDia("martes").value, "20");
   assert.equal(campoDia("domingo").value, "");
-  assert.equal(dom2.window.document.querySelector('input[aria-label="Tope de descuento en pesos"]').value, "1000");
+  // el tope es de cada día: el lunes gana el -30% (sin tope); de martes a viernes vale el lun-vie, con su tope
+  assert.equal(campoTope2("lunes").value, "");
+  assert.equal(campoTope2("martes").value, "1000");
+  assert.equal(campoTope2("viernes").value, "1000");
+  assert.equal(campoTope2("domingo"), null, "sin descuento ese día no hay mínimo ni tope para cargar");
   assert.match(tarjeta2("Dietética").textContent, /Lunes · hoy/);  // la fecha del test es lunes
 });
 
 await escribirCampo(campoDia("lunes"), "35");
 await escribirCampo(campoDia("martes"), "0");
-await escribirCampo(dom2.window.document.querySelector('input[aria-label="Tope de descuento en pesos"]'), "0");
+await escribirCampo(campoTope2("miércoles"), "0"); // se le saca el tope solo al miércoles
 [...dom2.window.document.querySelectorAll("button")].find((b) => b.textContent === "Guardar").click();
 await new Promise((r) => setTimeout(r, 120));
 
 test("Descuentos: lo editado pisa a precios.json, se marca como tuyo y queda guardado aparte de las listas", () => {
   const texto = tarjeta2("Dietética").textContent;
-  assert.match(texto, /Dto\. adicional: lun -35% · mié -20% · jue -20% · vie -20%/); // el lun-vie del JSON quedó día por día
-  assert.doesNotMatch(texto, /mar -20%|tope/);                       // el martes quedó en 0 y se sacó el tope
+  assert.match(texto, /Dto\. adicional: lun -35% · mié -20% · jue -20% \(tope \$ 1\.000\) · vie -20% \(tope \$ 1\.000\)/); // el lun-vie del JSON quedó día por día, cada uno con su tope
+  assert.doesNotMatch(texto, /mar -20%/);                            // el martes quedó en 0
   assert.match(texto, /· tuyo/);
   assert.deepEqual(JSON.parse(dom2.window.localStorage.getItem("el-changuito-dtos-v1")),
-    { diet: [{ dia: "lunes", pct: 35 }, { dia: "miércoles", pct: 20 }, { dia: "jueves", pct: 20 }, { dia: "viernes", pct: 20 }] });
+    { diet: [{ dia: "lunes", pct: 35 }, { dia: "miércoles", pct: 20 }, { dia: "jueves", pct: 20, tope: 1000 }, { dia: "viernes", pct: 20, tope: 1000 }] });
 });
 
 await click2(/^🧺Comprar$|^🧺.*Comprar$/);
@@ -834,7 +839,7 @@ await new Promise((r) => setTimeout(r, 120));
 
 test("Descuentos: 'Volver al de la app' borra lo propio y vuelve el de precios.json", () => {
   const texto = tarjeta2("Dietética").textContent;
-  assert.match(texto, /Dto\. adicional: lun -30% · lun-vie -20% · tope \$ 1\.000/);
+  assert.match(texto, /Dto\. adicional: lun -30% · lun-vie -20% \(tope \$ 1\.000\)/);
   assert.doesNotMatch(texto, /· tuyo/);
   assert.deepEqual(JSON.parse(dom2.window.localStorage.getItem("el-changuito-dtos-v1")), {});
 });
@@ -1347,6 +1352,109 @@ test("Achuras: '+ achuras a Comprar' deja el ítem por comprar y debajo aparece 
   const texto = dom11.window.document.body.textContent;
   assert.doesNotMatch(texto, /Carnicería rebajada hoy/);
   assert.match(texto, /Achuraelegí al menos 1[\s\S]*Última vez: Molleja[\s\S]*De mejor a peor compra hoy[\s\S]*Riñón[\s\S]*Chinchulín[\s\S]*Chorizo\$ 8\.999\/kg\$ 900rebajada -17%/);
+});
+
+/* ---------- Descuentos: mínimo de gasto y tope, de CADA día (12/2026) ----------
+   Martes 15/12/2026. Dietética con $12.000 pendientes y dos promos en precios.json: martes -20% con
+   mínimo de gasto $15.000 y tope $1.000, y jueves -10% sin condiciones. Después se edita desde Listas. */
+const dom12 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+dom12.window.eval(`(() => { const R = Date; const FIJO = new R(2026, 11, 15, 12).getTime();
+  class F extends R { constructor(...a) { super(...(a.length ? a : [FIJO])); } static now() { return FIJO; } }
+  window.Date = F; })()`);
+dom12.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [{ id: "diet", name: "Dietética", emoji: "🌿", color: "#9A6A1F", note: "",
+  sections: [{ id: "s", name: "Perecederos", items: [
+    { id: "n", name: "Nueces 500 g", note: "", spec: "", have: false },
+    { id: "c", name: "Chía 500 g", note: "", spec: "", have: false },
+  ] }] }] }));
+dom12.window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ version: "15/12/2026",
+  prices: { "Nueces 500 g": { p: 9000, n: "ref" }, "Chía 500 g": { p: 3000, n: "ref" } },
+  descuentos: { diet: [{ dia: "martes", pct: 20, min: 15000, tope: 1000 }, { dia: "jueves", pct: 10 }] } }) });
+dom12.window.eval(fs.readFileSync("app.js", "utf8"));
+await esperarPintado(dom12.window);
+await new Promise((r) => setTimeout(r, 150));
+const campo12 = (etiqueta) => dom12.window.document.querySelector(`input[aria-label="${etiqueta}"]`);
+const minimo12 = (dia) => campo12(`Mínimo de gasto los ${dia}, en pesos`);
+const tope12 = (dia) => campo12(`Tope de descuento los ${dia}, en pesos`);
+const escribir12 = async (input, valor) => {
+  Object.getOwnPropertyDescriptor(dom12.window.HTMLInputElement.prototype, "value").set.call(input, valor);
+  input.dispatchEvent(new dom12.window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 60));
+};
+const abrirEditor12 = async () => {
+  await tocar(dom12, /^📋Listas$/);
+  if (!botonDe(dom12, /editar dtos ▾/)) await tocar(dom12, /Dietética/);
+  await tocar(dom12, /editar dtos ▾/);
+};
+const guardarDtos12 = async () => { await tocar(dom12, /^Guardar$/); await new Promise((r) => setTimeout(r, 80)); await tocar(dom12, /Comprar$/); };
+const dtos12 = () => JSON.parse(dom12.window.localStorage.getItem("el-changuito-dtos-v1"));
+
+test("Mínimo de gasto: el del martes no se alcanza (no cuenta, sin precio por día, avisa cuánto falta); el jueves, sin mínimo, sí aplica", () => {
+  const texto = dom12.window.document.body.textContent;
+  assert.match(texto, /Total estimado\$ 12\.000Precios al/);          // hoy es martes y su dto no aplica: sin "con los dtos de hoy"
+  assert.match(texto, /Dto\. adicional: martes -20% \(mínimo \$ 15\.000 · tope \$ 1\.000\) \(hoy\) · no llega al mínimo · jueves -10% ≈ \$ 10\.800/);
+  assert.match(texto, /⚠ Lo pendiente \(\$ 12\.000\) no llega al mínimo de \$ 15\.000 del dto del martes: faltan \$ 3\.000/);
+  assert.match(texto, /jue \$ 8\.100/);                                 // Nueces con el -10% del jueves
+  assert.doesNotMatch(texto, /mar \$ 7\.200|ahorrás|supera el tope/);
+});
+
+await abrirEditor12();
+
+test("Editor de dtos: cada día con descuento tiene SU mínimo y SU tope; los días sin descuento no los muestran", () => {
+  assert.equal(minimo12("martes").value, "15000");
+  assert.equal(tope12("martes").value, "1000");
+  assert.equal(minimo12("jueves").value, "");          // el jueves no tiene condiciones
+  assert.equal(tope12("jueves").value, "");
+  assert.equal(minimo12("jueves").placeholder, "no hay");
+  assert.equal(minimo12("lunes"), null);
+  assert.equal(tope12("lunes"), null);
+  const texto = dom12.window.document.body.textContent;
+  assert.match(texto, /Dto\. adicional: mar -20% \(mínimo \$ 15\.000 · tope \$ 1\.000\) · jue -10%/);
+  assert.match(texto, /Cada día con descuento tiene su mínimo de gasto y su tope; vacíos = no hay\./);
+});
+
+await escribir12(minimo12("martes"), "10000");
+await escribir12(tope12("martes"), "");
+await escribir12(minimo12("jueves"), "20000");
+await guardarDtos12();
+
+test("Cada día guarda lo suyo: el martes llega a su mínimo y vuelve a contar; el jueves ahora tiene uno que no se alcanza", () => {
+  assert.deepEqual(dtos12(), { diet: [{ dia: "martes", pct: 20, min: 10000 }, { dia: "jueves", pct: 10, min: 20000 }] });
+  const texto = dom12.window.document.body.textContent;
+  assert.match(texto, /Dto\. adicional: martes -20% \(mínimo \$ 10\.000\) \(hoy\) ≈ \$ 9\.600 · jueves -10% \(mínimo \$ 20\.000\) · no llega al mínimo/);
+  assert.match(texto, /Con los dtos de hoy · ahorrás \$ 2\.400≈ \$ 9\.600/);
+  assert.match(texto, /mar \$ 7\.200/);
+  assert.doesNotMatch(texto, /jue \$ 8\.100/);
+  assert.match(texto, /no llega al mínimo de \$ 20\.000 del dto del jueves: faltan \$ 8\.000/);
+});
+
+await abrirEditor12();
+await escribir12(tope12("martes"), "1000");
+await escribir12(campo12("% de descuento los sábado"), "15"); // al ponerle un % a un día aparecen sus campos
+await escribir12(tope12("sábado"), "500");
+await guardarDtos12();
+
+test("Mínimo y tope del mismo día: el dto se recorta a SU tope y el consejo no contradice a SU mínimo", () => {
+  assert.deepEqual(dtos12(), { diet: [{ dia: "martes", pct: 20, min: 10000, tope: 1000 }, { dia: "jueves", pct: 10, min: 20000 }, { dia: "sábado", pct: 15, tope: 500 }] });
+  const texto = dom12.window.document.body.textContent;
+  assert.match(texto, /martes -20% \(mínimo \$ 10\.000 · tope \$ 1\.000\) \(hoy\) ≈ \$ 11\.000/);
+  assert.match(texto, /sábado -15% \(tope \$ 500\) ≈ \$ 11\.500/);
+  assert.match(texto, /ahorrás \$ 1\.000/);
+  assert.match(texto, /devuelve \$ 1\.000 como máximo — con el mínimo de \$ 10\.000 ya se llega al tope/);
+  assert.match(texto, /devuelve \$ 500 como máximo — conviene comprar hasta \$ 3\.333 por vez/);
+});
+
+await abrirEditor12();
+await escribir12(minimo12("martes"), "");
+await escribir12(tope12("martes"), "");
+await escribir12(campo12("% de descuento los jueves"), "");
+await escribir12(campo12("% de descuento los sábado"), "0");
+await guardarDtos12();
+
+test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto aplica a cualquier compra", () => {
+  assert.deepEqual(dtos12(), { diet: [{ dia: "martes", pct: 20 }] });
+  const texto = dom12.window.document.body.textContent;
+  assert.match(texto, /Dto\. adicional: martes -20% \(hoy\) ≈ \$ 9\.600/);
+  assert.doesNotMatch(texto, /mínimo|tope/);
 });
 
 console.log(`\n${pasan} tests de app OK`);
