@@ -406,7 +406,11 @@
       "n": "Aceite de Girasol Dia 1,5 Lt. · $3.830/L",
       "url": "https://diaonline.supermercadosdia.com.ar/aceite-de-girasol-dia-1-5-lt-24114/p",
       "d": 2545,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Agua mineral bidón": {
       "p": 2780,
@@ -422,103 +426,154 @@
         }
       ],
       "d": -120,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Arroz integral 1 kg": {
       "p": 1365,
       "n": "Arroz Integral 00000 Cuquets 1 Kg. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/arroz-integral-00000-cuquets-1-kg-293529/p",
       "d": -85,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Atún": {
       "p": 6150,
       "n": "Lomitos de Atún Al Natural Dia x 3 Ud. · $2.050/un",
       "url": "https://diaonline.supermercadosdia.com.ar/lomitos-de-atun-al-natural-dia-x-3-ud-77013/p",
       "d": 2460,
-      "dv": "24/11/2026"
+      "dv": "24/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Azúcar 500 g": {
       "p": 691,
       "n": "Azucar Cuquets 500 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/azucar-cuquets-500-gr-294399/p",
       "d": 422,
-      "dv": "28/09/2026"
+      "dv": "28/09/2026",
+      "suc": []
     },
     "Grasa bovina 1 kg": {
       "p": 7500,
       "n": "Grasa Vacuna Dia 1 Kg.",
       "url": "https://diaonline.supermercadosdia.com.ar/grasa-vacuna-dia-1-kg-296480/p",
       "d": 200,
-      "dv": "18/09/2026"
+      "dv": "18/09/2026",
+      "suc": []
     },
     "Harina de maíz 1 kg": {
       "p": 3650,
       "n": "Harina Morixe para Arepas 1 Kg.",
       "url": "https://diaonline.supermercadosdia.com.ar/harina-morixe-para-arepas-1-kg-265538/p",
       "d": 1050,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Leche larga vida": {
       "p": 1790,
       "n": "Leche Entera DIA Larga Vida 1 Lt. · oferta -25%",
       "url": "https://diaonline.supermercadosdia.com.ar/leche-entera-dia-larga-vida-1-lt-608/p",
       "d": -600,
-      "dv": "27/11/2026"
+      "dv": "27/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Maicena 500 g": {
       "p": 2800,
       "n": "Almidón de Maíz DIA 500 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/almidon-de-maiz-dia-500-gr-264672/p",
       "d": 200,
-      "dv": "05/11/2026"
+      "dv": "05/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Papas fritas": {
       "p": 4800,
       "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
       "d": 1850,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Polenta 1 kg": {
       "p": 1049,
       "n": "Polenta Morixe 1 Kg. · oferta -40%",
       "url": "https://diaonline.supermercadosdia.com.ar/polenta-morixe-1-kg-274328/p",
       "d": -251,
-      "dv": "28/10/2026"
+      "dv": "28/10/2026",
+      "suc": []
     },
     "Sal entrefina 500 g": {
       "p": 1000,
       "n": "Sal Entrefina DIA Parrillera 500 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/sal-entrefina-dia-parrillera-500-gr-55546/p",
       "d": 100,
-      "dv": "12/10/2026"
+      "dv": "12/10/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Sal fina 500 g": {
       "p": 1190,
       "n": "Sal Fina DIA 500 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/sal-fina-dia-500-gr-55538/p",
       "d": 500,
-      "dv": "17/11/2026"
+      "dv": "17/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Sal gruesa 500 g": {
       "p": 1689,
       "n": "Sal Gruesa Paquete Celusal 500 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/sal-gruesa-paquete-celusal-500-gr-8165/p",
       "d": 239,
-      "dv": "13/10/2026"
+      "dv": "13/10/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Vinagre de alcohol 1 L": {
       "p": 1520,
       "n": "Vinagre de Alcohol Dia 1 Lt. · oferta -10%",
       "url": "https://diaonline.supermercadosdia.com.ar/vinagre-de-alcohol-dia-1-lt-53468/p",
       "d": -45,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Vinagre de manzana 500 ml": {
       "p": 2030,
       "n": "Vinagre de Manzana Dia 500 Ml.",
-      "url": "https://diaonline.supermercadosdia.com.ar/vinagre-de-manzana-dia-500-ml-53469/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/vinagre-de-manzana-dia-500-ml-53469/p",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Yerba 1 kg": {
       "p": 2425,
@@ -534,7 +589,10 @@
         }
       ],
       "d": -1305,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        2
+      ]
     },
     "Aerosol de ambiente": {
       "p": 3031,
@@ -542,7 +600,10 @@
       "url": "https://diaonline.supermercadosdia.com.ar/aromatizante-de-ambientes-glade-campos-de-lavanda-en-aerosol-380-ml-283325/p",
       "online": true,
       "d": 216,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        2
+      ]
     },
     "Bolsa de basura baño": {
       "p": 1950,
@@ -556,82 +617,130 @@
       "n": "Limpiador en crema CIF Multiuso Original 250 Ml.",
       "url": "https://diaonline.supermercadosdia.com.ar/limpiador-en-crema-cif-multiuso-original-250-ml-294024/p",
       "d": 630,
-      "dv": "24/11/2026"
+      "dv": "24/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Desinfectante de piso": {
       "p": 2790,
       "n": "Limpiador Líquido Pisos Procenex Lavanda 900 Ml.",
       "url": "https://diaonline.supermercadosdia.com.ar/limpiador-liquido-pisos-procenex-lavanda-900-ml-170054/p",
       "d": 1327,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Desinfectante de superficies": {
       "p": 2550,
       "n": "Limpiador Líquido Desinfectante Lysoform Multisuperficies Repuesto 450",
       "url": "https://diaonline.supermercadosdia.com.ar/limpiador-liquido-desinfectante-lysoform-multisuperficies-repuesto-450-ml-291111/p",
       "d": 570,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Detergente líquido": {
       "p": 1490,
       "n": "Detergente Lavavajilla DIA Limón 750 Ml. · oferta -31%",
       "url": "https://diaonline.supermercadosdia.com.ar/detergente-lavavajilla-dia-limon-750-ml-32828/p",
       "d": -235,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Esponja salvauñas": {
       "p": 1209,
       "n": "Esponja Salvauñas Dia 1 Ud.",
       "url": "https://diaonline.supermercadosdia.com.ar/esponja-salvaunas-dia-1-ud-40507/p",
       "d": 554,
-      "dv": "06/12/2026"
+      "dv": "06/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Jabón Dove": {
       "p": 2330,
       "n": "Jabon en Barra DOVE Original Individual 90 Gr. · oferta -15%",
       "url": "https://diaonline.supermercadosdia.com.ar/jabon-en-barra-dove-original-individual-90-gr-129349/p",
       "d": 550,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Jabón líquido manos": {
       "p": 1399,
       "n": "Jabon Liquido Para manos SUAVE Pepino y Aloe 220 Ml.",
       "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-para-manos-suave-pepino-y-aloe-220-ml-298452/p",
       "d": 1237,
-      "dv": "20/10/2026"
+      "dv": "20/10/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Jabón líquido ropa": {
       "p": 7770,
       "n": "4× Jabón Líquido Ecovita Baja espuma 800 Ml. · oferta -25%",
       "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-ecovita-baja-espuma-800-ml-198661/p",
       "d": -420,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Lavandina para cocina": {
       "p": 1160,
       "n": "Lavandina Clasica Heroe 1 Lt.",
-      "url": "https://diaonline.supermercadosdia.com.ar/lavandina-clasica-heroe-1-lt-295864/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/lavandina-clasica-heroe-1-lt-295864/p",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Lavandina para limpieza": {
       "p": 1160,
       "n": "Lavandina Clasica Heroe 1 Lt.",
       "url": "https://diaonline.supermercadosdia.com.ar/lavandina-clasica-heroe-1-lt-295864/p",
       "d": 60,
-      "dv": "02/11/2026"
+      "dv": "02/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Limpia vidrios": {
       "p": 1850,
       "n": "Limpiador Vidrios Y Mulitiuso Cif Expert Doypack 450 Ml. · oferta -26%",
       "url": "https://diaonline.supermercadosdia.com.ar/limpiador-vidrios-y-mulitiuso-cif-expert-doypack-450-ml-300119/p",
       "d": 282,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Papel higiénico": {
       "p": 1721,
       "n": "Papel Higiénico Higienol Fresh hoja simple 30 m 4 Ud. · 2da unidad -70 · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/papel-higienico-higienol-fresh-hoja-simple-30-m-4-ud-298664/p",
       "d": 431,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Pastilla inodoro": {
       "p": 1358,
@@ -639,127 +748,194 @@
       "url": "https://diaonline.supermercadosdia.com.ar/limpiador-inodoro-pastillas-pato-lavanda-25-gr-10964/p",
       "online": true,
       "d": -142,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Rollo de cocina": {
       "p": 1580,
       "n": "Rollo de Cocina 60 Paños 2 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/rollo-de-cocina-60-panos-2-ud-74971/p",
       "d": -6,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Suavizante": {
       "p": 7450,
       "n": "Suavizante Flores Frutales Doypack 3 Lt. · $2.483/L",
       "url": "https://diaonline.supermercadosdia.com.ar/suavizante-flores-frutales-doypack-3-lt-310383/p",
       "d": 5462,
-      "dv": "03/12/2026"
+      "dv": "03/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Trapo de piso": {
       "p": 2700,
       "n": "Trapo Piso Amarillo Doble Dia 1 Ud. · oferta -25%",
       "url": "https://diaonline.supermercadosdia.com.ar/trapo-piso-amarillo-doble-dia-1-ud-303163/p",
       "d": 400,
-      "dv": "04/12/2026"
+      "dv": "04/12/2026",
+      "suc": []
     },
     "Trapo rejilla": {
       "p": 1620,
       "n": "Trapo Rejilla Dia Multiuso Ecoamigable 1 Ud. · oferta -10%",
       "url": "https://diaonline.supermercadosdia.com.ar/trapo-rejilla-dia-multiuso-ecoamigable-1-ud-269121/p",
       "d": -15,
-      "dv": "11/11/2026"
+      "dv": "11/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Trapo amarillo": {
       "p": 4620,
       "n": "Paño Microfibra Multiuso Microclean 1 Ud. · oferta -20%",
       "url": "https://diaonline.supermercadosdia.com.ar/pano-microfibra-multiuso-microclean-1-ud-291722/p",
       "d": -445,
-      "dv": "11/11/2026"
+      "dv": "11/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Virulana": {
       "p": 690,
       "n": "Esponja De Acero Inoxidable Virulana 1 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/esponja-de-acero-inoxidable-virulana-1-ud-56331/p",
       "d": -174,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": []
     },
     "Arvejas en lata": {
       "p": 650,
       "n": "Arvejas Secas Remojadas Dia 340 Gr. · oferta -22%",
       "url": "https://diaonline.supermercadosdia.com.ar/arvejas-secas-remojadas-dia-340-gr-214029/p",
       "d": -79,
-      "dv": "25/11/2026"
+      "dv": "25/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Caldo en cubos": {
       "p": 1790,
       "n": "Caldo de Carne En Cubos x 12 Ud Dia 144 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/caldo-de-carne-en-cubos-x-12-ud-dia-144-gr-35920/p",
       "d": 230,
-      "dv": "10/11/2026"
+      "dv": "10/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Choclo en lata": {
       "p": 1490,
       "n": "Granos de Choclo Amarillo DIA 300 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/granos-de-choclo-amarillo-dia-300-gr-33512/p",
       "d": 371,
-      "dv": "24/11/2026"
+      "dv": "24/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Jardinera en lata": {
       "p": 1440,
       "n": "Jardinera Sin Sal Dia 300 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/jardinera-sin-sal-dia-300-gr-280243/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/jardinera-sin-sal-dia-300-gr-280243/p",
+      "suc": []
     },
     "Jugo de tomate en sachet": {
       "p": 790,
       "n": "Puré de Tomate Dia 520 Gr. · oferta -20%",
       "url": "https://diaonline.supermercadosdia.com.ar/pure-de-tomate-dia-520-gr-34593/p",
       "d": -200,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Levadura": {
       "p": 500,
       "n": "Levadura Fresca Amasa Facil Calsa 50 Gr. · oferta -28%",
       "url": "https://diaonline.supermercadosdia.com.ar/levadura-fresca-amasa-facil-calsa-50-gr-26073/p",
       "d": -45,
-      "dv": "25/11/2026"
+      "dv": "25/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Pan rallado": {
       "p": 940,
       "n": "Pan Rallado Exclusivo 400 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/pan-rallado-exclusivo-400-gr-174474/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/pan-rallado-exclusivo-400-gr-174474/p",
+      "suc": [
+        1,
+        2
+      ]
     },
     "4 pilas AAA": {
       "p": 2665,
       "n": "Pilas Aaa Dia 4 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/pilas-aaa-dia-4-ud-296048/p",
       "d": 3,
-      "dv": "04/12/2026"
+      "dv": "04/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Escarbadientes": {
       "p": 2251,
       "n": "Escarbadientes Dia 2 x 50 Ud.",
-      "url": "https://diaonline.supermercadosdia.com.ar/escarbadientes-dia-2-x-50-ud-299602/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/escarbadientes-dia-2-x-50-ud-299602/p",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Film transparente": {
       "p": 4300,
       "n": "Film Transparente Dia 30 Mt.",
       "url": "https://diaonline.supermercadosdia.com.ar/film-transparente-dia-30-mt-297593/p",
       "d": 1505,
-      "dv": "17/11/2026"
+      "dv": "17/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Papel aluminio": {
       "p": 3200,
       "n": "Papel Aluminio Dia 5 Mt.",
       "url": "https://diaonline.supermercadosdia.com.ar/papel-aluminio-dia-5-mt-19459/p",
       "d": 1120,
-      "dv": "17/11/2026"
+      "dv": "17/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Papel manteca": {
       "p": 4250,
       "n": "Rollo Papel Manteca 5 Mts Dia 1 Ud.",
       "url": "https://diaonline.supermercadosdia.com.ar/rollo-papel-manteca-5-mts-dia-1-ud-293143/p",
       "d": 1487,
-      "dv": "17/11/2026"
+      "dv": "17/11/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Fundente": {
       "p": 10919,
@@ -2088,7 +2264,11 @@
       "n": "Guante Mapa Grande 1 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/guante-mapa-grande-1-ud-33821/p",
       "d": -545,
-      "dv": "02/12/2026"
+      "dv": "02/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Champiñones en lata": {
       "p": 2700,
