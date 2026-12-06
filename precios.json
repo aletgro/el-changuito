@@ -60,169 +60,298 @@
   },
   "carnes": {
     "f": "06/12/2026",
+    "sucursales": 2,
     "cortes": {
       "Arañita": {
         "p": 17899,
         "n": "Arañita",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/aranita-x-kg-/_/R-00042660-00042660-200"
       },
       "Asado de tira": {
         "p": 12999,
         "n": "Asado Del Medio Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/asado-del-medio-estancias-coto-x-kg-/_/R-00047979-00047979-200"
       },
       "Azotillo": {
         "p": 10999,
         "n": "Azotillo",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/azotillo-x-kg-/_/R-00041457-00041457-200"
       },
       "Bife ancho con hueso": {
         "p": 14999,
         "n": "Bife Ancho",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/bife-ancho-x-kg-/_/R-00041385-00041385-200"
       },
       "Bife angosto con hueso": {
         "p": 16499,
         "n": "Bife Angosto Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/bife-angosto-estancias-coto-x-kg-/_/R-00047987-00047987-200"
       },
       "Bife con lomo (T-bone)": {
         "p": 17499,
         "n": "Bife Con Lomo Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/bife-con-lomo-estancias-coto-x-kg-/_/R-00047988-00047988-200"
       },
       "Bife de chorizo": {
         "p": 15990,
         "n": "Bife De Chorizo Coto",
         "pn": 21999,
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/bife-de-chorizo-coto-xkg-/_/R-00029804-00029804-200"
       },
       "Bola de lomo": {
         "p": 17499,
         "n": "Bola De Lomo Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/bola-de-lomo-estancias-coto-x-kg-/_/R-00047993-00047993-200"
       },
       "Carnaza": {
         "p": 10990,
         "n": "Carnaza",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/carnaza-x-kg-/_/R-00041383-00041383-200"
       },
       "Colita de cuadril": {
         "p": 20499,
         "n": "Colita De Cuadril Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/colita-de-cuadril-estancias-coto-x-kg-/_/R-00047990-00047990-200"
       },
       "Cuadrada": {
         "p": 17499,
         "n": "Cuadrada Novillito Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/cuadrada-novillito-estancias-coto-x-kg-/_/R-00029905-00029905-200"
       },
       "Cuadril": {
         "p": 18499,
         "n": "Cuadril Selección",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/cuadril-seleccion-x-kg-/_/R-00042317-00042317-200"
       },
       "Entraña": {
         "p": 22499,
         "n": "Entraña Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/entrana-estancias-coto-x-kg-/_/R-00047982-00047982-200"
       },
       "Falda": {
         "p": 6999,
         "n": "Falda",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/falda-x-kg-/_/R-00041392-00041392-200"
       },
       "Lomo": {
         "p": 25499,
         "n": "Lomo Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/lomo-estancias-coto-x-kg-/_/R-00047989-00047989-200"
       },
       "Marucha": {
         "p": 11599,
         "n": "Marucha",
         "pn": 12999,
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/marucha-x-kg-/_/R-00043060-00043060-200"
       },
       "Matambre": {
         "p": 15499,
         "n": "Matambre Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/matambre-estancias-coto-x-kg-/_/R-00047996-00047996-200"
       },
       "Nalga": {
         "p": 19499,
         "n": "Nalga Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/nalga-estancias-coto-x-kg-/_/R-00047991-00047991-200"
       },
       "Ojo de bife": {
         "p": 22999,
         "n": "Ojo De Bife Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/ojo-de-bife-coto-xkg-/_/R-00029810-00029810-200"
       },
       "Osobuco": {
         "p": 9899,
         "n": "Osobuco De Garron",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/osobuco-de-garron-x-kg-/_/R-00041463-00041463-200"
       },
       "Paleta": {
         "p": 15799,
         "n": "Paleta Del Centro Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/paleta-del-centro-estancias-coto-x-kg-/_/R-00047984-00047984-200"
       },
       "Palomita": {
         "p": 15699,
         "n": "Palomita",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/palomita-x-kg-/_/R-00041448-00041448-200"
       },
       "Peceto": {
         "p": 20999,
         "n": "Peceto Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/peceto-estancias-coto-x-kg-/_/R-00047994-00047994-200"
       },
       "Picada desgrasada": {
         "p": 15699,
         "n": "Picada Desgrasada Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/picada-desgrasada-estancias-coto-x-kg-/_/R-00048124-00048124-200"
       },
       "Picada especial": {
         "p": 11299,
         "n": "Picada Especial",
         "pn": 12999,
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/picada-especial-x-kg-/_/R-00069607-00069607-200"
       },
       "Roast beef": {
         "p": 14999,
         "n": "Roast Beef Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/roast-beef-estancias-coto-x-kg-/_/R-00047985-00047985-200"
       },
       "Tapa de asado": {
         "p": 10999,
         "n": "Tapa De Asado Especial",
         "pn": 13499,
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/tapa-de-asado-especial-x-kg-/_/R-00047861-00047861-200"
       },
       "Tapa de cuadril (picaña)": {
         "p": 19999,
         "n": "Picanha Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/picanha-estancias-coto-x-kg-/_/R-00043059-00043059-200"
       },
       "Tapa de nalga": {
         "p": 15499,
         "n": "Tapa De Nalga Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/tapa-de-nalga-estancias-coto-x-kg-/_/R-00048128-00048128-200"
       },
       "Tomahawk": {
         "p": 24099,
         "n": "Tomahawk Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/tomahawk-coto-x-kg-/_/R-00041340-00041340-200"
       },
       "Tortuguita": {
         "p": 15499,
         "n": "Tortuguita",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/tortuguita-x-kg-/_/R-00042294-00042294-200"
       },
       "Vacío": {
         "p": 18499,
         "n": "Vacío Del Centro Estancias Coto",
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/vacio-del-centro-estancias-coto-x-kg-/_/R-00047980-00047980-200"
       }
     },
@@ -230,32 +359,43 @@
       "Molleja": {
         "p": 25000,
         "n": "Molleja",
+        "suc": [],
         "url": "https://www.coto.com.ar/productos/molleja-x-kg-/_/R-00000078-00000078-200"
       },
       "Chinchulín": {
         "p": 6500,
         "n": "Chinchulin",
+        "suc": [],
         "url": "https://www.coto.com.ar/productos/chinchulin-x-kg-/_/R-00000028-00000028-200"
       },
       "Riñón": {
         "p": 4800,
         "n": "Riñón",
+        "suc": [],
         "url": "https://www.coto.com.ar/productos/rinon-x-kg-/_/R-00000079-00000079-200"
       },
       "Chorizo": {
         "p": 8999,
         "n": "Chorizo De Cerdo CIUDAD DEL LAGO",
         "pn": 10800,
+        "suc": [
+          1,
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/chorizo-de-cerdo-ciudad-del-lago-x-kg-/_/R-00036502-00036502-200"
       },
       "Lengua": {
         "p": 10000,
         "n": "Lengua",
+        "suc": [
+          2
+        ],
         "url": "https://www.coto.com.ar/productos/lengua-x-kg-/_/R-00000082-00000082-200"
       },
       "Morcilla": {
         "p": 8300,
         "n": "Morcilla Vasca CIUDAD DEL LAGO",
+        "suc": [],
         "url": "https://www.coto.com.ar/productos/morcilla-vasca-ciudad-del-lago-x-kg-/_/R-00036509-00036509-200"
       }
     }
@@ -335,8 +475,8 @@
     },
     "Papas fritas": {
       "p": 4800,
-      "n": "Papas Fritas Tubo Dia Sabor Barbacoa 150 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-barbacoa-150-gr-243251/p",
+      "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
       "d": 1850,
       "dv": "02/12/2026"
     },
@@ -676,17 +816,23 @@
     "Harina 000": {
       "p": 1039,
       "n": "Harina De Trigo CHACABUCO 000 Paquete 1 Kg",
-      "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-000-paquete-1-kg-/_/R-00299171-00299171-200"
+      "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-000-paquete-1-kg-/_/R-00299171-00299171-200",
+      "suc": []
     },
     "Harina 0000": {
       "p": 1369,
       "n": "Harina De Trigo CHACABUCO 0000 Paquete 1 Kg",
-      "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-0000-paquete-1-kg-/_/R-00299170-00299170-200"
+      "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-0000-paquete-1-kg-/_/R-00299170-00299170-200",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Harina 000 de fuerza": {
       "p": 1999,
       "n": "Harina Para Masa Madre Chacabuco Paq 1 Kgm",
       "url": "https://www.coto.com.ar/productos/harina-para-masa-madre-chacabuco-paq-1-kgm-/_/R-00529019-00529019-200",
+      "suc": [],
       "d": 500,
       "dv": "21/09/2026"
     },
@@ -694,6 +840,9 @@
       "p": 2649,
       "n": "Harina Trigo 00 Chacabuco 1kg",
       "url": "https://www.coto.com.ar/productos/harina-trigo-00-chacabuco-1kg-/_/R-00583950-00583950-200",
+      "suc": [
+        2
+      ],
       "d": 663,
       "dv": "21/09/2026"
     },
@@ -705,12 +854,16 @@
     "Semolín": {
       "p": 1850,
       "n": "Semolin De Trigo Pan Chacabuco Paq 1 Kgm",
-      "url": "https://www.coto.com.ar/productos/semolin-de-trigo-pan-chacabuco-paq-1-kgm-/_/R-00512146-00512146-200"
+      "url": "https://www.coto.com.ar/productos/semolin-de-trigo-pan-chacabuco-paq-1-kgm-/_/R-00512146-00512146-200",
+      "suc": []
     },
     "Sémola": {
       "p": 2130,
       "n": "Sémola De Trigo Pureza 500g",
       "url": "https://www.coto.com.ar/productos/semola-de-trigo-pureza-500g-/_/R-00591027-00591027-200",
+      "suc": [
+        2
+      ],
       "d": 100,
       "dv": "18/11/2026"
     },
@@ -718,6 +871,10 @@
       "p": 1072,
       "n": "Extracto De Tomate Doble Vigente Lat 150 Grm · oferta -25%",
       "url": "https://www.coto.com.ar/productos/extracto-de-tomate-doble-vigente-lat-150-grm-/_/R-00534650-00534650-200",
+      "suc": [
+        1,
+        2
+      ],
       "d": -357,
       "dv": "03/12/2026"
     },
@@ -725,6 +882,10 @@
       "p": 13197,
       "n": "Pollo Entero Fresco X Uni (4 Kg) Refrigerado · oferta -25% · $3.299/kg",
       "url": "https://www.coto.com.ar/productos/pollo-entero-fresco-x-uni-4-kg-refrigerado-/_/R-00012791-00012791-200",
+      "suc": [
+        1,
+        2
+      ],
       "d": -4399,
       "dv": "27/11/2026"
     },
@@ -1942,6 +2103,7 @@
           "url": "https://www.coto.com.ar/productos/champignon-enteros-ciudad-del-lago-lata-400-gr-/_/R-00039645-00039645-200"
         }
       ],
+      "suc": [],
       "d": 675,
       "dv": "25/11/2026"
     },
