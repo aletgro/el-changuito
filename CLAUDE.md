@@ -18,6 +18,7 @@ precios.json                    ← foto de precios que la app descarga al abrir
 scripts/actualizar-precios.mjs  ← robot de precios (Node 20, sin deps)
 scripts/mercado-central.mjs     ← precios MAYORISTAS del Mercado Central (Node 20, sin deps); el robot lo importa
 precios-mayoristas/ultimo.json  ← salida de ese script: último día publicado, todas las especies (+ .csv)
+scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cerca de un código postal, o todas); no guarda nada
 .github/workflows/precios.yml   ← corre el robot todos los días 6:00 AR + botón Run workflow
 ```
 
@@ -74,6 +75,8 @@ npm run check      # sintaxis de la app y del robot
 npm run precios    # corre el robot localmente (escribe precios.json)
 npm run mayoristas # último día publicado por el Mercado Central → precios-mayoristas/ultimo.json y .csv
                    #   (`-- --mes 2026-09` o `-- --todos` para un mes entero, día por día)
+npm run sucursales-dia -- 1425   # tiendas de DIA cerca de ese código postal, con el número para DIA_SUCURSALES
+                                 #   (`-- --todas` para todas, `-- --todas quilmes` para filtrar por ciudad, barrio o calle)
 npm test           # tests del robot + criterios de carnicería + smoke test de la app (jsdom sobre app.js compilado)
 npm run servir     # servidor local para probar la PWA
 ```
@@ -295,6 +298,27 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   (moda entre todas las sucursales) y la verdulería (referencia DIA/COTO) no mira stock. El dato
   varía de verdad por sucursal: en una prueba con un código cualquiera del catálogo faltaban 8 de
   32 cortes, casi todos con hueso.
+- **Sucursales de DIA** (pedido 12/2026, "lo mismo en DIA"): variable de entorno/secreto
+  `DIA_SUCURSALES` con los NÚMEROS de tienda (`leerTiendasDia()`: solo los números, sin completar
+  con ceros). Mismas reglas que en COTO: el stock es solo un AVISO (no cambia qué se elige), viaja
+  como `suc` (posiciones de la lista; `[]` = en ninguna), la app lo muestra con `SucChip` junto al
+  precio (`priceSuc`), y los números de tienda NO salen en el log, ni en precios.json, ni se
+  escriben en el repo. La mecánica es otra: en DIA cada tienda que vende online es un vendedor de
+  VTEX, "ardiaprod<número>", y el dato no viene con el precio: el robot guarda el SKU del
+  producto elegido (`sku` en los candidatos de `paresDesdeVtex`) y, después de los ítems de DIA,
+  le pregunta al carrito del sitio por tienda (`stockDia()` → POST a
+  `/api/checkout/pub/orderForms/simulation`, de a 40 productos; "available" = hay). Una tienda
+  que no responde o no existe (el carrito devuelve ORD027 y ningún ítem) no cuenta y se avisa por
+  su posición (`sucDeTiendas()`: no se da por "sin stock" lo que no se pudo consultar); si no
+  responde ninguna, no se publica `suc`. Un ítem sin match hoy pierde el `suc` viejo. El log
+  resume: sin stock en ninguna, "solo en algunas" y cuántos están en todas. Solo existen las
+  tiendas con venta online o retiro: `npm run sucursales-dia -- <código postal>` lista las
+  cercanas en la terminal del usuario, sin guardar nada, y `-- --todas [texto]` lista todas (834
+  el 06/12/2026), opcionalmente filtradas por texto. DIA solo responde "las tiendas cerca de un
+  código postal" (hasta 300 por consulta, de a 100), así que `--todas` barre el país desde los
+  códigos postales de `REFERENCIAS` (densos en el AMBA) y junta sin repetir; avisa cuando DIA
+  cortó en 300 en alguna zona. No se aplica a Farmacity ni a las
+  referencias de verdulería. Es stock real de venta online, mejor dato que el de COTO.
 - **Carnicería: recomendación por comida** (pedido 05/12/2026; reemplaza a "Combo de temporada",
   "Roast beef" y "Asado"). La app recomienda qué corte comprar para cada comida según el precio
   del día; todo cuelga de UN ítem de la lista, "Vaca" (`CARNE_ITEM`; el usuario quiso ese

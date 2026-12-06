@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import {
   parseQty, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
-  ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog,
+  ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog, leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
   ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, catCoto, esDeVerduleria, VERDU_SIMPLES, VERDU_PICKS, MC_VERDU, mcParaVerdu, aplicarMC,
@@ -1526,6 +1526,72 @@ test("aplicarMC: si el Mercado falló (mapa null) se conservan los mc anteriores
   assert.equal(aplicarMC(precios, null, previo), 2);
   assert.deepEqual(precios["Papa"].mc, { p: 1100, f: "02/09/2026" });
   assert.deepEqual(precios["Fruta"].op["Banana"].mc, { p: 1458, f: "02/09/2026" });
+});
+
+/* ---------- DIA: stock por tienda (DIA_SUCURSALES, 12/2026) ----------
+   Los números de tienda de estos tests son inventados. */
+import { numeroDeTienda, tiendasDesdePuntos, juntarTiendas, coincide, REFERENCIAS } from "./sucursales-dia.mjs";
+
+test("leerTiendasDia: toma los números tal cual (sin completar con ceros), en orden y sin repetir", () => {
+  assert.deepEqual(leerTiendasDia("[9001, 77]"), ["9001", "77"]);
+  assert.deepEqual(leerTiendasDia("9001,077 ; 9001"), ["9001", "77"]);
+  assert.deepEqual(leerTiendasDia(""), []);
+  assert.deepEqual(leerTiendasDia(undefined), []);
+});
+
+test("paresDesdeVtex: cada candidato lleva el SKU del producto (para preguntar el stock por tienda); sin itemId no viaja", () => {
+  const prod = (itemId) => [{ productName: "Yerba X 1 Kg.", link: "https://dia/yerba/p", categories: ["/Almacén/"],
+    items: [{ ...(itemId ? { itemId } : {}), sellers: [{ commertialOffer: { Price: 5208, ListPrice: 5208, AvailableQuantity: 9 } }] }] }];
+  assert.equal(paresDesdeVtex(prod("269577"))[0].sku, "269577");
+  assert.equal("sku" in paresDesdeVtex(prod(null))[0], false);
+});
+
+test("disponiblesDeSimulacion: del carrito de DIA a { sku: hay o no hay }; una tienda que no existe da null", () => {
+  assert.deepEqual(disponiblesDeSimulacion({ items: [{ id: "1", availability: "available" }, { id: "2", availability: "withoutStock" }, { id: "3", availability: "cannotBeDelivered" }] }),
+    { "1": true, "2": false, "3": false });
+  assert.equal(disponiblesDeSimulacion({ items: [], messages: [{ code: "ORD027" }] }), null);
+  assert.equal(disponiblesDeSimulacion(null), null);
+});
+
+test("sucDeTiendas: posiciones de la lista con stock; la tienda que no respondió no cuenta ni se da por 'sin stock'", () => {
+  const A = { "1": true, "2": false, "3": true };
+  const B = { "1": true, "2": false, "3": false };
+  assert.deepEqual(sucDeTiendas(["1", "2", "3"], [A, B]), { suc: { "1": [1, 2], "2": [], "3": [1] }, fallidas: [] });
+  // la segunda de la lista no respondió: se informa lo de las otras y se avisa cuál falló, por posición
+  assert.deepEqual(sucDeTiendas(["1", "2"], [A, null, B]), { suc: { "1": [1, 3], "2": [] }, fallidas: [2] });
+  // si no respondió ninguna no se publica nada (no se puede decir "sin stock")
+  assert.deepEqual(sucDeTiendas(["1"], [null, null]), { suc: null, fallidas: [1, 2] });
+  assert.doesNotMatch(JSON.stringify(sucDeTiendas(["1"], [A, B])), /9001|ardiaprod/);
+});
+
+test("sucursales-dia: de los puntos de retiro de DIA sale el número de cada tienda, sin repetir", () => {
+  assert.equal(numeroDeTienda("ardiaprod9001_pup9001P"), "9001");
+  assert.equal(numeroDeTienda("otra-cosa"), "");
+  const tiendas = tiendasDesdePuntos({ items: [
+    { distance: 0.12, pickupPoint: { id: "ardiaprod9001_pup9001P", friendlyName: "Retiro en Tienda Centro P", address: { street: "Av. Siempreviva", number: "742", neighborhood: "Centro", city: "Springfield", state: "Provincia de Buenos Aires" } } },
+    { distance: 0.5, pickupPoint: { id: "ardiaprod9001_pup9001B", friendlyName: "Retiro en Tienda", address: { street: "Av. Siempreviva", number: "742", city: "Springfield" } } },
+    { distance: 1.4, pickupPoint: { id: "ardiaprod77_pup77P", friendlyName: "Retiro en Tienda", address: { street: "Calle Falsa", number: "123", city: "Springfield" } } },
+    { pickupPoint: { id: "sin-numero", address: {} } },
+  ] });
+  assert.deepEqual(tiendas, [
+    { numero: "9001", nombre: "Centro P", direccion: "Av. Siempreviva 742", ciudad: "Centro, Springfield", provincia: "Buenos Aires", km: 0.12 },
+    { numero: "77", nombre: "", direccion: "Calle Falsa 123", ciudad: "Springfield", provincia: "", km: 1.4 },
+  ]);
+  assert.deepEqual(tiendasDesdePuntos(null), []);
+});
+
+test("sucursales-dia --todas: junta lo de todos los puntos consultados sin repetir, ordena por provincia y ciudad, y filtra por texto", () => {
+  const t = (numero, provincia, ciudad, direccion, nombre = "") => ({ numero, nombre, direccion, ciudad, provincia, km: 1 });
+  const todas = juntarTiendas([
+    [t("3", "Santa Fé", "Rosario", "San Martín 100"), t("1", "Buenos Aires", "Centro, Quilmes", "Mitre 50", "Quilmes P")],
+    [t("1", "Buenos Aires", "Centro, Quilmes", "Mitre 50", "Quilmes P"), t("2", "Buenos Aires", "Bernal, Quilmes", "Belgrano 9"), t("4", "Buenos Aires", "Avellaneda", "Alsina 1")],
+  ]);
+  assert.deepEqual(todas.map((x) => x.numero), ["4", "2", "1", "3"]); // Buenos Aires (Avellaneda, Quilmes ×2) y después Santa Fé
+  assert.deepEqual(todas.filter((x) => coincide(x, "QUILMES")).map((x) => x.numero), ["2", "1"]);
+  assert.deepEqual(todas.filter((x) => coincide(x, "santa fe")).map((x) => x.numero), ["3"]);  // sin tildes
+  assert.deepEqual(todas.filter((x) => coincide(x, "mitre")).map((x) => x.numero), ["1"]);     // por calle
+  assert.equal(todas.filter((x) => coincide(x, "")).length, 4);
+  assert.ok(REFERENCIAS.length > 50 && REFERENCIAS.every((cp) => /^\d{4}$/.test(cp)) && new Set(REFERENCIAS).size === REFERENCIAS.length);
 });
 
 console.log(`\n${pasan} tests OK`);

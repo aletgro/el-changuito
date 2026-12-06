@@ -218,15 +218,73 @@ function paresDesdeVtex(data) {
           // el descuento ya aplicado al precio se anuncia en DiscountHighLight/clusterHighlights; la promo "llevando N" en los Teasers
           const onlineBase = of.ListPrice > of.Price && ONLINE_RE.test(textos(of.DiscountHighLight) + " " + Object.values(p.clusterHighlights || {}).join(" "));
           const onlinePromo = ONLINE_RE.test(textos(of.Teasers) + " " + textos(of.PromotionTeasers));
-          out.push(conOnline(conCat(conUrl({ nombre, precio: of.Price, lista: of.ListPrice || of.Price }, p.link), cat), onlineBase));
+          const conSku = (o) => (it.itemId ? { ...o, sku: String(it.itemId) } : o);
+          out.push(conSku(conOnline(conCat(conUrl({ nombre, precio: of.Price, lista: of.ListPrice || of.Price }, p.link), cat), onlineBase)));
           // La promo compite como candidato aparte, con el precio efectivo por unidad y la condición a la vista
           const promo = promoVtex(of);
-          if (promo) out.push(conOnline(conCat(conUrl({ nombre: `${nombre} · ${promo.txt}`, precio: of.Price * promo.factor, lista: of.ListPrice || of.Price }, p.link), cat), onlineBase || onlinePromo));
+          if (promo) out.push(conSku(conOnline(conCat(conUrl({ nombre: `${nombre} · ${promo.txt}`, precio: of.Price * promo.factor, lista: of.ListPrice || of.Price }, p.link), cat), onlineBase || onlinePromo)));
         }
       }
     }
   }
   return out;
+}
+
+/* ---------- DIA: stock por tienda (pedido 12/2026, mismo criterio que en COTO) ----------
+   Variable de entorno DIA_SUCURSALES con los NÚMEROS de las tiendas de DIA donde compra el usuario
+   (`npm run sucursales-dia -- <código postal>` lista las cercanas). Cada tienda que vende online es
+   un vendedor de VTEX, "ardiaprod<número>", y el carrito del sitio responde por vendedor si un
+   producto está disponible (`/api/checkout/pub/orderForms/simulation`: "available" / "withoutStock").
+   Como en COTO: el stock NO cambia qué se elige, solo se informa en `suc` (posiciones de la lista
+   con stock; [] = en ninguna), y los números de tienda no salen en el log ni en precios.json.
+   Con la lista vacía no se consulta nada. */
+const leerTiendasDia = (txt) => [...new Set((String(txt || "").match(/\d+/g) || []).map((c) => String(Number(c))))];
+const SUCURSALES_DIA = leerTiendasDia(process.env.DIA_SUCURSALES);
+const SIMULACION_TANDA = 40; // productos por consulta al carrito
+
+/* De la respuesta del carrito a { sku: true|false }. Devuelve null si la tienda no existe (el
+   carrito no devuelve ítems y avisa ORD027) o la respuesta no sirve. */
+function disponiblesDeSimulacion(data) {
+  const items = data && Array.isArray(data.items) ? data.items : [];
+  if (!items.length) return null;
+  return Object.fromEntries(items.map((i) => [String(i.id), i.availability === "available"]));
+}
+
+/* Una tienda: { sku: true|false } para todos los SKU pedidos, o null si no se la pudo consultar */
+async function stockEnTiendaDia(tienda, skus) {
+  const out = {};
+  for (let i = 0; i < skus.length; i += SIMULACION_TANDA) {
+    const r = await fetch(`${DIA}/api/checkout/pub/orderForms/simulation`, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json", "user-agent": "Mozilla/5.0 (compatible; ElChanguito/1.0)" },
+      body: JSON.stringify({ items: skus.slice(i, i + SIMULACION_TANDA).map((id) => ({ id, quantity: 1, seller: `ardiaprod${tienda}` })), country: "ARG" }),
+    });
+    if (!r.ok) return null;
+    const tanda = disponiblesDeSimulacion(await r.json());
+    if (!tanda) return null;
+    Object.assign(out, tanda);
+    await dormir(300);
+  }
+  return out;
+}
+
+/* Junta lo de todas las tiendas: `porTienda[i]` = { sku: true|false } de la tienda de la posición
+   i + 1, o null si no se la pudo consultar. Devuelve { suc: { sku: [posiciones con stock] },
+   fallidas: [posiciones sin respuesta] }. Las fallidas no cuentan (no se puede decir "sin stock" de
+   una tienda que no contestó); si no contestó ninguna, `suc` es null y no se publica nada. */
+function sucDeTiendas(skus, porTienda) {
+  const fallidas = porTienda.map((t, i) => (t ? 0 : i + 1)).filter(Boolean);
+  if (fallidas.length === porTienda.length) return { suc: null, fallidas };
+  const suc = Object.fromEntries(skus.map((sku) => [sku, porTienda.map((t, i) => (t && t[sku] ? i + 1 : 0)).filter(Boolean)]));
+  return { suc, fallidas };
+}
+
+async function stockDia(skus, tiendas = SUCURSALES_DIA) {
+  const porTienda = [];
+  for (const t of tiendas) {
+    try { porTienda.push(await stockEnTiendaDia(t, skus)); } catch (e) { porTienda.push(null); }
+  }
+  return sucDeTiendas(skus, porTienda);
 }
 
 /* VTEX devuelve de a 50 como máximo (`_from`/`_to`) y avisa el total en el header
@@ -1385,6 +1443,7 @@ async function main() {
   const hoy = fechaHoyAR();
   let ok = 0, fallos = [];
 
+  const skusDia = {}; // ítem → SKU del producto elegido hoy (para preguntar el stock por tienda)
   for (const item of ITEMS) {
     let elegido = null;
     try {
@@ -1392,6 +1451,8 @@ async function main() {
       const candidatos = [];
       for (const q of [].concat(item.q)) candidatos.push(...await buscarVtex(DIA, q));
       elegido = elegir(item, candidatos);
+      const cand = elegido && elegido.url ? candidatos.find((c) => c.url === elegido.url && c.sku) : null;
+      if (cand) skusDia[item.name] = cand.sku;
     } catch (e) {
       // API caída o bloqueada: probamos la página de categoría si la tenemos
       if (item.cat) {
@@ -1409,8 +1470,34 @@ async function main() {
     } else {
       fallos.push(item.name);
       console.log(`✘ ${item.name} → sin match (queda el precio anterior si había)`);
+      // el aviso de stock era del producto de otra corrida: no se arrastra
+      if (precios[item.name] && "suc" in precios[item.name]) { const { suc, ...resto } = precios[item.name]; precios[item.name] = resto; }
     }
     await dormir(ESPERA_MS);
+  }
+
+  // --- DIA: stock por tienda (solo aviso; nunca se nombran los números de tienda) ---
+  const diaCrudo = String(process.env.DIA_SUCURSALES || "").trim();
+  if (!SUCURSALES_DIA.length) {
+    console.log(diaCrudo ? "(DIA_SUCURSALES llegó pero no trae ningún número: no reviso stock por tienda)" : "(DIA_SUCURSALES vacío o sin definir: no reviso stock por tienda)");
+  } else {
+    console.log(`(reviso stock en ${SUCURSALES_DIA.length} ${SUCURSALES_DIA.length === 1 ? "tienda" : "tiendas"} de DIA_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`);
+    let res = { suc: null, fallidas: SUCURSALES_DIA.map((_, i) => i + 1) };
+    try { res = await stockDia([...new Set(Object.values(skusDia))]); } catch (e) { console.log("DIA, stock por tienda: error → " + e.message); }
+    if (res.fallidas.length) console.log(`⚠ DIA_SUCURSALES: la ${txtSucursales(res.fallidas)} de tu lista no respondió; puede que el número esté mal o que esa tienda no venda online.`);
+    if (res.suc) {
+      const validas = SUCURSALES_DIA.length - res.fallidas.length;
+      const sin = [], algunas = [];
+      for (const [name, sku] of Object.entries(skusDia)) {
+        const suc = res.suc[sku];
+        if (!suc || !precios[name]) continue;
+        precios[name] = { ...precios[name], suc };
+        if (!suc.length) sin.push(name); else if (suc.length < validas) algunas.push(`${name} (${txtSucursales(suc)})`);
+      }
+      if (sin.length) console.log(`⚠ Sin stock en ninguna de tus tiendas: ${sin.join(", ")}`);
+      if (algunas.length) console.log(`· Solo en algunas: ${algunas.join(" · ")}`);
+      console.log(`(${Object.keys(skusDia).length - sin.length - algunas.length} de ${Object.keys(skusDia).length} ítems de DIA están en todas tus tiendas)`);
+    }
   }
 
   // --- El Puente ---
@@ -1442,7 +1529,14 @@ async function main() {
   console.log("\n— COTO —");
   let resCoto = [];
   const buscarEnCoto = buscadorCoto(); // lo comparten los ítems de la lista y los cortes de carnicería
-  if (SUCURSALES_COTO.length) console.log(`(reviso stock en ${SUCURSALES_COTO.length} ${SUCURSALES_COTO.length === 1 ? "sucursal" : "sucursales"} de COTO_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`);
+  // Siempre dice si la lista llegó (solo cuántas son, nunca los códigos): un secreto de GitHub no se
+  // puede volver a mirar, así que el log es la única forma de saber si está llegando
+  const sucCrudo = String(process.env.COTO_SUCURSALES || "").trim();
+  console.log(SUCURSALES_COTO.length
+    ? `(reviso stock en ${SUCURSALES_COTO.length} ${SUCURSALES_COTO.length === 1 ? "sucursal" : "sucursales"} de COTO_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`
+    : sucCrudo
+      ? "(COTO_SUCURSALES llegó pero no trae ningún número: no reviso stock por sucursal)"
+      : "(COTO_SUCURSALES vacío o sin definir: no reviso stock por sucursal)");
   try { resCoto = await preciosCoto(buscarEnCoto); } catch (e) { console.log("COTO: error → " + e.message); }
   if (resCoto.length === 0) resCoto = NOMBRES_COTO.map((n) => [n, null]);
   // "Combo de temporada" y "Roast beef" ya no son ítems (los reemplaza la recomendación por comida)
@@ -1602,6 +1696,7 @@ export {
   parseQty, elegir, buscarVtex, paresDesdeVtex, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   ITEMS, ITEMS_ELPUENTE, parsearListadoElPuente, candidatosElPuente,
   ITEMS_COTO, NOMBRES_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, buscarCoto, preciosCoto, leerSucursales, conSucursales, txtSucursales, stockLog, ACHURAS_CARNE,
+  leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas, stockDia,
   CORTES_CARNE, elegirCorte, preciosCarnes, armarCarnes,
   ITEMS_DIETETICA, NOMBRES_DIETETICA, RECHAZO_DIET, normalizarPeso, paresProductoFa, paresVariacionesFa, buscarFrutosAre,
   paresDesdeNewGarden, buscarNewGarden, preciosDietetica,
