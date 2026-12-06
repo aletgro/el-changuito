@@ -1,5 +1,5 @@
 {
-  "version": "05/12/2026",
+  "version": "06/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -59,7 +59,7 @@
     }
   },
   "carnes": {
-    "f": "05/12/2026",
+    "f": "06/12/2026",
     "cortes": {
       "Arañita": {
         "p": 17899,
@@ -335,8 +335,8 @@
     },
     "Papas fritas": {
       "p": 4800,
-      "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
+      "n": "Papas Fritas Tubo Dia Sabor Barbacoa 150 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-barbacoa-150-gr-243251/p",
       "d": 1850,
       "dv": "02/12/2026"
     },
@@ -1384,10 +1384,11 @@
           }
         },
         "Durazno": {
-          "p": 4990,
-          "s": "dia",
+          "p": 5099,
+          "s": "coto",
           "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/durazno-x-kg-90135/p",
+          "url": "https://www.coto.com.ar/productos/durazno-comercial-xkg-/_/R-00000494-00000494-200",
+          "online": true,
           "mc": {
             "p": 4694,
             "f": "04/12/2026"
@@ -1455,7 +1456,7 @@
           "p": 3399,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/melon-amarillo-x-kg-/_/R-00000538-00000538-200",
+          "url": "https://www.coto.com.ar/productos/melon-blanco-xkg-/_/R-00000536-00000536-200",
           "online": true,
           "mc": {
             "p": 3197,
