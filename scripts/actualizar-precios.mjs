@@ -581,7 +581,8 @@ function promoCoto(dto, precioBase) {
 
 /* Achuras (pedido 05/12/2026: "las mismas recomendaciones según las ofertas para las achuras").
    `name` = opción del ítem "Achura" de la app y nombre en ACHURAS de src/carnes.js. Mollejas,
-   chinchulines, riñón y lengua están en Menudencias; chorizo y morcilla, en Embutidos, y solo valen
+   chinchulines, riñón, lengua, hígado y mondongo están en Menudencias (06/12/2026: son las seis que
+   COTO tiene ahí; hígado y mondongo se sumaron ese día); chorizo y morcilla, en Embutidos, y solo valen
    los que se venden por kilo (los envasados por unidad no son comparables). Viajan en
    `carnes.achuras` de precios.json, con la misma forma que los cortes. */
 const CAT_MENUDENCIAS = /menudencias/i;
@@ -593,6 +594,8 @@ const ACHURAS_CARNE = [
   { name: "Chorizo", q: "chorizo", cat: CAT_EMBUTIDOS, must: [/chorizo/i], reject: [/colorado|seco|espa[ñn]ol|cantimpalo|candelario|salame|copet[ií]n|bomb[oó]n/i] },
   { name: "Lengua", q: "lengua", cat: CAT_MENUDENCIAS, must: [/^lengua\b/i], reject: [/\bcong\b/i] },
   { name: "Morcilla", q: "morcilla", cat: CAT_EMBUTIDOS, must: [/morcilla/i], reject: [/copet[ií]n|bomb[oó]n/i] },
+  { name: "Hígado", q: "higado", cat: CAT_MENUDENCIAS, must: [/^h[ií]gado\b/i], reject: [/\bcong\b/i] },
+  { name: "Mondongo", q: "mondongo", cat: CAT_MENUDENCIAS, must: [/^mondongo\b/i], reject: [/\bcong\b/i] },
 ];
 
 /* Rebajas de COTO que YA están en listPrice (carnicería, 05/12/2026): el descuento llega sin

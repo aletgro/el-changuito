@@ -205,7 +205,7 @@ function seedStores() {
         { id: nid(), name: "Harinas Chacabuco", items: [I("Harina 000"), I("Harina 000 de fuerza", "Chacabuco W300 · 13 g proteína"), I("Harina 0000"), I("Harina 0000 de fuerza", "Chacabuco Napolitana W330"), I("Harina integral"), I("Sémola"), I("Semolín")] },
         {
           id: nid(), name: "Carnicería", banner: "carne", items: [
-            P("Achura", ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla"]),
+            P("Achura", ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla", "Hígado", "Mondongo"]),
             I("Pollo entero", "Refrigerado (no congelado)"),
             I(CARNE_ITEM, "", { dyn: "carne" }),
           ]
@@ -1028,6 +1028,20 @@ function migrate(stores) {
     )),
   });
 
+  // v29 · COTO/Carnicería: el pick "Achura" suma las opciones Hígado y Mondongo, al final (son las dos
+  //       menudencias que COTO vende y faltaban). Conserva picked y estado; solo agrega lo que falte.
+  out = out.map((s) => s.id !== "coto" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => sec.name !== "Carnicería" ? sec : {
+      ...sec,
+      items: sec.items.map((it) => {
+        if (!esAchura(it)) return it;
+        const faltan = ["Hígado", "Mondongo"].filter((o) => !(it.options || []).includes(o));
+        return faltan.length ? { ...it, options: [...(it.options || []), ...faltan] } : it;
+      }),
+    }),
+  });
+
   // v5 · asegurar campos de precio y aplicar la foto embebida como base
   out = out.map((s) => ({
     ...s,
@@ -1595,7 +1609,7 @@ const CarneRebajaFila = ({ x, soloFreezer = false }) => (
   </div>
 );
 
-/* Achuras (pedido 05/12/2026: las mismas recomendaciones según las ofertas): las seis opciones del
+/* Achuras (pedido 05/12/2026: las mismas recomendaciones según las ofertas): las opciones del
    ítem "Achura" ordenadas de mejor a peor compra con el precio de hoy, la rebaja si la hay, el aviso
    de stock y lo que cuestan 100 g limpios. Va bajo el ítem pendiente en Comprar y en la píldora
    "Achuras" de la recomendación. No reemplaza a elegir cuáles compraste (eso sigue en el ítem). */

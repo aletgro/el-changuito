@@ -1348,6 +1348,8 @@ test("Achuras: '+ achuras a Comprar' deja el ítem por comprar y debajo aparece 
   const achura = data.stores.find((s) => s.id === "coto").sections.find((sec) => sec.name === "Carnicería").items.find((i) => i.name === "Achura");
   assert.equal(achura.have, false);
   assert.deepEqual(achura.picked, ["Molleja"], "la última compra se conserva");
+  // v29: el celular tenía las 6 opciones de antes; hígado y mondongo se suman al final, una sola vez
+  assert.deepEqual(achura.options, ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla", "Hígado", "Mondongo"]);
   assert.equal(achura.price || 0, 0, "las achuras siguen sin precio en el total");
   const texto = dom11.window.document.body.textContent;
   assert.doesNotMatch(texto, /Carnicería rebajada hoy/);

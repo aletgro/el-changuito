@@ -71,8 +71,10 @@ export const COMBOS = {
 /* Achuras (pedido 05/12/2026: «las mismas recomendaciones según las ofertas para las achuras»).
    No se reemplazan entre sí como los cortes de una comida (cada una es un plato), pero se ordenan
    con la misma cuenta para ver cuál rinde más hoy y cuál está rebajada. Porción: 100 g limpios, a
-   la parrilla (la lengua va hervida). Los nombres son las opciones del ítem «Achura» de la lista y
-   los de ACHURAS_CARNE del robot. Como todo acá, sabor, textura y descarte son estimaciones. */
+   la parrilla (la lengua va hervida; el mondongo, en guiso; el hígado, a la plancha). Los nombres son
+   las opciones del ítem «Achura» de la lista y los de ACHURAS_CARNE del robot. Como todo acá, sabor,
+   textura y descarte son estimaciones. Hígado y Mondongo entraron el 06/12/2026: con ellos están
+   todas las menudencias vacunas que COTO vende por kilo (no tiene corazón, tripa gorda ni sesos). */
 export const ACHURAS = { id: "achuras", t: "Achuras", g: 100, seg: "Textura", est: "achura", filas: [
   ["Molleja", 10, 9.5, 0.25, "La reina: crocante afuera y cremosa adentro; hay que limpiarla"],
   ["Chorizo", 8.5, 8.5, 0, "El clásico: a fuego medio y sin pincharlo de más"],
@@ -80,6 +82,8 @@ export const ACHURAS = { id: "achuras", t: "Achuras", g: 100, seg: "Textura", es
   ["Chinchulín", 8.5, 7.5, 0.1, "Bien crocante es un lujo; a medio hacer queda gomoso"],
   ["Lengua", 8, 8.5, 0.25, "Hervida y a la vinagreta: tierna; se pela después de cocinarla"],
   ["Riñón", 7, 7.5, 0.2, "Sabor fuerte, para el que le gusta; conviene remojarlo antes"],
+  ["Hígado", 7, 7, 0.1, "Vuelta y vuelta, a la plancha o encebollado: pasado de punto queda seco y harinoso"],
+  ["Mondongo", 7, 7.5, 0.1, "No va a la parrilla: hervido largo y después a la cazuela (a la española, busecca)"],
 ] };
 
 /* En la selección de qué comprar, «lo recomendado para la estación» (no es una comida) */
@@ -404,7 +408,7 @@ export const COMIDAS = [
 /* Respaldo sin red: precios NORMALES de COTO del 04/12/2026 (sin rebajas). Lo pisa `carnes` de precios.json. */
 export const CARNES_SNAPSHOT = {
   f: "04/12/2026",
-  achuras: { "Molleja": { p: 25000 }, "Chinchulín": { p: 6500 }, "Riñón": { p: 4800 }, "Chorizo": { p: 10800 }, "Lengua": { p: 10000 }, "Morcilla": { p: 8300 } }, // normales del 05/12/2026
+  achuras: { "Molleja": { p: 25000 }, "Chinchulín": { p: 6500 }, "Riñón": { p: 4800 }, "Chorizo": { p: 10800 }, "Lengua": { p: 10000 }, "Morcilla": { p: 8300 }, "Hígado": { p: 4000 }, "Mondongo": { p: 8500 } }, // normales del 05/12/2026 (hígado y mondongo, del 06/12)
   cortes: {
     "Arañita": { p: 17899 },
     "Asado de tira": { p: 12999 },

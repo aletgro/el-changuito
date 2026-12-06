@@ -130,10 +130,11 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    ítem "Asado", que sale SIN dejar nada elegido aunque estuviera por comprar (al usuario no le
    gustó encontrarse el asado marcado por default). v26 reconoce su ítem por `dyn:"carne"` · v28
    "Cortes vacunos recomendados" (nombre de un build intermedio del 05/12/2026) → "Vaca", y ahí
-   `sel` se limpia UNA vez (ese build preelegía el asado).
+   `sel` se limpia UNA vez (ese build preelegía el asado) · v29 el pick "Achura" de COTO/Carnicería
+   suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v36**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v37**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -375,8 +376,11 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
     sucursales). El stock por sucursal se AVISA pero no cambia nada de la recomendación: ver
     "Sucursales de COTO".
   - **Achuras** (pedido 05/12/2026: "las mismas recomendaciones según las ofertas para las
-    achuras"): `ACHURAS` en `src/carnes.js` (las 6 opciones del pick "Achura": molleja, chorizo,
-    morcilla, chinchulín, lengua, riñón; porción 100 g limpios; puntajes estimados por Claude) se
+    achuras"): `ACHURAS` en `src/carnes.js` (las 8 opciones del pick "Achura": molleja, chorizo,
+    morcilla, chinchulín, lengua, riñón y, desde el 06/12/2026, hígado y mondongo — con esas dos están
+    TODAS las menudencias vacunas que COTO vende por kilo: no tiene corazón, tripa gorda ni sesos; la
+    salchicha parrillera, que es un embutido, quedó afuera a propósito; porción 100 g limpios; puntajes
+    estimados por Claude; hay un test que cruza `ACHURAS` con `ACHURAS_CARNE`) se
     ordenan con la MISMA cuenta que los cortes. No son una comida de `COMIDAS` (no se reemplazan
     entre sí y no entran en "Qué voy a comprar" ni en la estimación de "Vaca"): `recomendar(cortes,
     mes, achuras)` devuelve `achuras` (su ranking) y suma las rebajadas 10 % o más a `rebajas`,
@@ -511,7 +515,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   recomendados" muestra el $/kg de cada corte y suma 1 kg por cada uso. "Pollo entero" = SOLO
   refrigerado (no congelado), el más barato por kg con precio publicado — se vende
   por unidad ("X Uni (4 Kg)", `comparaPor:"kg"`). "Achura" SIN precio en el
-  total por decisión del usuario ("por ahora": es un pick de 6 opciones de valor muy dispar), pero
+  total por decisión del usuario ("por ahora": es un pick de 8 opciones de valor muy dispar), pero
   desde el 05/12/2026 con recomendación por ofertas (ver "Carnicería: recomendación por comida").
   Sémola = SOLO Pureza o Bonalma (confirmado 04/09/2026), 500 g · Caballa en lata
   (26/09/2026) = MANDA la de Ciudad del Lago (`marca.manda`), hoy la más barata por kilo;

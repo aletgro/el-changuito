@@ -503,8 +503,10 @@ const MENUD = "Categorias / Frescos / Carniceria / Carnes / Menudencias";
 const EMBUT = "Categorias / Frescos / Carniceria / Embutidos";
 const achura = (name) => ACHURAS_CARNE.find((c) => c.name === name);
 
-test("Achuras: una por cada opción del ítem de la app; por kilo, de su categoría, con precio normal si está rebajada", () => {
-  assert.deepEqual(ACHURAS_CARNE.map((c) => c.name), ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla"]);
+test("Achuras: una por cada opción del ítem de la app; por kilo, de su categoría, con precio normal si está rebajada", async () => {
+  const { ACHURAS } = await import("../src/carnes.js");
+  assert.deepEqual(ACHURAS_CARNE.map((c) => c.name), ["Molleja", "Chinchulín", "Riñón", "Chorizo", "Lengua", "Morcilla", "Hígado", "Mondongo"]);
+  assert.deepEqual(ACHURAS_CARNE.map((c) => c.name).sort(), ACHURAS.filas.map((f) => f[0]).sort()); // las mismas que puntúa src/carnes.js
   const cand = [
     { nombre: "Molleja X KG", precio: 25000, lista: 25000, cat: MENUD, pesable: true },
     { nombre: "Chinchulin X Kg", precio: 6500, lista: 6500, cat: MENUD, pesable: true },
@@ -523,6 +525,12 @@ test("Achuras: una por cada opción del ítem de la app; por kilo, de su categor
     { nombre: "Morcilla La Divisa 400g", precio: 7700, lista: 7700, cat: EMBUT },
     { nombre: "Morcilla Bombon CIUDAD DEL LAGO X Kg", precio: 8000, lista: 8000, cat: EMBUT, pesable: true },
     { nombre: "Morcilla Vasca CIUDAD DEL LAGO X Kg", precio: 8300, lista: 8300, cat: EMBUT, pesable: true },
+    { nombre: "Higado X KG", precio: 2099, normal: 4000, lista: 2099, cat: MENUD, pesable: true },
+    { nombre: "Higado De Pollo X Kg", precio: 1500, lista: 1500, cat: "Categorias / Frescos / Carniceria / Pollo", pesable: true },
+    { nombre: "Pate De Higado X Kg", precio: 1900, lista: 1900, cat: MENUD, pesable: true },
+    { nombre: "Mondongo X Kg", precio: 8500, lista: 8500, cat: MENUD, pesable: true },
+    { nombre: "Mondongo Cong. Xkg", precio: 7000, lista: 7000, cat: MENUD, pesable: true },
+    { nombre: "Guiso De Mondongo Xkg", precio: 6000, lista: 9000, cat: "Categorias / Comidas Elaboradas / X Kg", pesable: true },
   ];
   const el = Object.fromEntries(ACHURAS_CARNE.map((c) => [c.name, elegirCorte(c, cand)]));
   assert.deepEqual(el["Molleja"], { p: 25000, n: "Molleja" });
@@ -531,6 +539,8 @@ test("Achuras: una por cada opción del ítem de la app; por kilo, de su categor
   assert.deepEqual(el["Chorizo"], { p: 8999, n: "Chorizo De Cerdo CIUDAD DEL LAGO", pn: 10800 }); // por kilo, fresco y común: ni envasado, ni colorado, ni bombón
   assert.deepEqual(el["Lengua"], { p: 10000, n: "Lengua" });                                 // ni congelada, ni elaborada, ni lenguado
   assert.deepEqual(el["Morcilla"], { p: 8300, n: "Morcilla Vasca CIUDAD DEL LAGO" });
+  assert.deepEqual(el["Hígado"], { p: 2099, n: "Higado", pn: 4000 });                        // el vacuno de Menudencias, con su rebaja: ni de pollo ni paté
+  assert.deepEqual(el["Mondongo"], { p: 8500, n: "Mondongo" });                              // ni congelado ni el guiso ya hecho
   assert.equal(elegirCorte(achura("Molleja"), [{ nombre: "Molleja X KG", precio: 25000, cat: BOV, pesable: true }]), null); // otra categoría: afuera
 });
 

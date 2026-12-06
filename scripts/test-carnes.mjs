@@ -264,18 +264,26 @@ test("Stock por sucursal: NO cambia la recomendación (se recomienda todo igual)
 });
 
 test("Achuras: la misma cuenta que los cortes (nota por peso gastado en 100 g limpios), con rebajas y stock", () => {
-  assert.deepEqual(ACHURAS.filas.map((f) => f[0]).sort(), ["Chinchulín", "Chorizo", "Lengua", "Molleja", "Morcilla", "Riñón"]);
+  assert.deepEqual(ACHURAS.filas.map((f) => f[0]).sort(), ["Chinchulín", "Chorizo", "Hígado", "Lengua", "Molleja", "Mondongo", "Morcilla", "Riñón"]);
   assert.deepEqual(Object.keys(CARNES_SNAPSHOT.achuras).sort(), ACHURAS.filas.map((f) => f[0]).sort());
   assert.equal(recomendar(NORMAL, 12).achuras, null); // sin precios de achuras no hay recomendación
   const normal = recomendar(NORMAL, 12, CARNES_SNAPSHOT.achuras);
-  assert.deepEqual(normal.achuras.filas.map((f) => f.corte), ["Riñón", "Chinchulín", "Morcilla", "Chorizo", "Lengua", "Molleja"]);
+  // hígado y mondongo (06/12/2026): el hígado, lo más barato de la carnicería, queda primero a precio normal
+  assert.deepEqual(normal.achuras.filas.map((f) => f.corte), ["Hígado", "Riñón", "Chinchulín", "Morcilla", "Chorizo", "Mondongo", "Lengua", "Molleja"]);
+  const higado = normal.achuras.filas.find((f) => f.corte === "Hígado");
+  assert.equal(r10(higado.costo), 440);                   // 4.000 × 0,1 ÷ 0,9
+  assert.equal(higado.nota.toFixed(1), "7.0");            // justo en el mínimo para ser «buena compra»
+  assert.equal(normal.achuras.mejor.corte, "Hígado");
   const molleja = normal.achuras.filas.find((f) => f.corte === "Molleja");
   assert.equal(r10(molleja.costo), 3330);                 // 25.000 × 0,1 ÷ 0,75
   assert.equal(molleja.nota.toFixed(1), "9.8");           // la más rica y, por precio, la que menos rinde
   assert.deepEqual(normal.rebajas.filter((x) => x.achura), []);
   // el chorizo rebajado 17 %: sube en el ranking y se avisa como rebaja de achuras, con su stock
   const hoy = recomendar(NORMAL, 12, { ...CARNES_SNAPSHOT.achuras, "Chorizo": { p: 8999, pn: 10800, suc: [2] } });
-  assert.deepEqual(hoy.achuras.filas.map((f) => f.corte).slice(0, 3), ["Riñón", "Chinchulín", "Chorizo"]);
+  assert.deepEqual(hoy.achuras.filas.map((f) => f.corte).slice(0, 4), ["Hígado", "Riñón", "Chinchulín", "Chorizo"]);
+  // el hígado a $2.099 (normal $4.000), como el 06/12/2026: se avisa igual que cualquier rebaja
+  const conHigado = recomendar(NORMAL, 12, { ...CARNES_SNAPSHOT.achuras, "Hígado": { p: 2099, pn: 4000 } });
+  assert.deepEqual(conHigado.rebajas.filter((x) => x.achura).map((x) => [x.corte, Math.round(x.rebaja * 100)]), [["Hígado", 48]]);
   const aviso = hoy.rebajas.filter((x) => x.achura);
   assert.deepEqual(aviso.map((x) => [x.corte, Math.round(x.rebaja * 100), x.comidas, x.suc]), [["Chorizo", 17, ["Achuras"], [2]]]);
   // las achuras no se mezclan con lo de vaca: ni en la estimación ni como comida elegible
