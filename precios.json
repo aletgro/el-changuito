@@ -397,6 +397,25 @@
         "n": "Morcilla Vasca CIUDAD DEL LAGO",
         "suc": [],
         "url": "https://www.coto.com.ar/productos/morcilla-vasca-ciudad-del-lago-x-kg-/_/R-00036509-00036509-200"
+      },
+      "Hígado": {
+        "p": 2099,
+        "n": "Higado",
+        "pn": 4000,
+        "suc": [
+          1,
+          2
+        ],
+        "url": "https://www.coto.com.ar/productos/higado-x-kg-/_/R-00000029-00000029-200"
+      },
+      "Mondongo": {
+        "p": 8500,
+        "n": "Mondongo",
+        "suc": [
+          1,
+          2
+        ],
+        "url": "https://www.coto.com.ar/productos/mondongo-x-kg-/_/R-00000080-00000080-200"
       }
     }
   },
@@ -428,8 +447,7 @@
       "d": -120,
       "dv": "02/12/2026",
       "suc": [
-        1,
-        2
+        1
       ]
     },
     "Arroz integral 1 kg": {
@@ -505,8 +523,8 @@
     },
     "Papas fritas": {
       "p": 4800,
-      "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
+      "n": "Papas Fritas Tubo Dia Sabor Original 150 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-original-150-gr-134494/p",
       "d": 1850,
       "dv": "02/12/2026",
       "suc": [
