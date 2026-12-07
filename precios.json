@@ -1,5 +1,5 @@
 {
-  "version": "06/12/2026",
+  "version": "07/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -59,7 +59,7 @@
     }
   },
   "carnes": {
-    "f": "06/12/2026",
+    "f": "07/12/2026",
     "sucursales": 2,
     "cortes": {
       "Arañita": {
@@ -117,9 +117,8 @@
         "url": "https://www.coto.com.ar/productos/bife-con-lomo-estancias-coto-x-kg-/_/R-00047988-00047988-200"
       },
       "Bife de chorizo": {
-        "p": 15990,
+        "p": 21999,
         "n": "Bife De Chorizo Coto",
-        "pn": 21999,
         "suc": [
           1,
           2
@@ -143,6 +142,15 @@
           2
         ],
         "url": "https://www.coto.com.ar/productos/carnaza-x-kg-/_/R-00041383-00041383-200"
+      },
+      "Chiquizuela": {
+        "p": 6499,
+        "n": "Chiquizuela",
+        "suc": [
+          1,
+          2
+        ],
+        "url": "https://www.coto.com.ar/productos/chiquizuela-x-kg-/_/R-00042659-00042659-200"
       },
       "Colita de cuadril": {
         "p": 20499,
@@ -180,6 +188,16 @@
         ],
         "url": "https://www.coto.com.ar/productos/entrana-estancias-coto-x-kg-/_/R-00047982-00047982-200"
       },
+      "Espinazo": {
+        "p": 3499,
+        "n": "Espinazo",
+        "pn": 3990,
+        "suc": [
+          1,
+          2
+        ],
+        "url": "https://www.coto.com.ar/productos/espinazo-x-kg-/_/R-00042304-00042304-200"
+      },
       "Falda": {
         "p": 6999,
         "n": "Falda",
@@ -188,6 +206,16 @@
           2
         ],
         "url": "https://www.coto.com.ar/productos/falda-x-kg-/_/R-00041392-00041392-200"
+      },
+      "Hueso": {
+        "p": 3999,
+        "n": "Hueso",
+        "pn": 4499,
+        "suc": [
+          1,
+          2
+        ],
+        "url": "https://www.coto.com.ar/productos/hueso-x-kg-/_/R-00000011-00000011-200"
       },
       "Lomo": {
         "p": 25499,
@@ -199,9 +227,8 @@
         "url": "https://www.coto.com.ar/productos/lomo-estancias-coto-x-kg-/_/R-00047989-00047989-200"
       },
       "Marucha": {
-        "p": 11599,
+        "p": 12999,
         "n": "Marucha",
-        "pn": 12999,
         "suc": [
           1,
           2
@@ -245,8 +272,9 @@
         "url": "https://www.coto.com.ar/productos/osobuco-de-garron-x-kg-/_/R-00041463-00041463-200"
       },
       "Paleta": {
-        "p": 15799,
+        "p": 12499,
         "n": "Paleta Del Centro Estancias Coto",
+        "pn": 15799,
         "suc": [
           1,
           2
@@ -291,8 +319,9 @@
         "url": "https://www.coto.com.ar/productos/picada-especial-x-kg-/_/R-00069607-00069607-200"
       },
       "Roast beef": {
-        "p": 14999,
+        "p": 11999,
         "n": "Roast Beef Estancias Coto",
+        "pn": 14999,
         "suc": [
           1,
           2
@@ -300,9 +329,8 @@
         "url": "https://www.coto.com.ar/productos/roast-beef-estancias-coto-x-kg-/_/R-00047985-00047985-200"
       },
       "Tapa de asado": {
-        "p": 10999,
+        "p": 13499,
         "n": "Tapa De Asado Especial",
-        "pn": 13499,
         "suc": [
           1,
           2
@@ -375,12 +403,10 @@
         "url": "https://www.coto.com.ar/productos/rinon-x-kg-/_/R-00000079-00000079-200"
       },
       "Chorizo": {
-        "p": 8999,
+        "p": 10800,
         "n": "Chorizo De Cerdo CIUDAD DEL LAGO",
-        "pn": 10800,
         "suc": [
-          1,
-          2
+          1
         ],
         "url": "https://www.coto.com.ar/productos/chorizo-de-cerdo-ciudad-del-lago-x-kg-/_/R-00036502-00036502-200"
       },
@@ -399,9 +425,8 @@
         "url": "https://www.coto.com.ar/productos/morcilla-vasca-ciudad-del-lago-x-kg-/_/R-00036509-00036509-200"
       },
       "Hígado": {
-        "p": 2099,
+        "p": 4000,
         "n": "Higado",
-        "pn": 4000,
         "suc": [
           1,
           2
@@ -523,8 +548,8 @@
     },
     "Papas fritas": {
       "p": 4800,
-      "n": "Papas Fritas Tubo Dia Sabor Original 150 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-original-150-gr-134494/p",
+      "n": "Papas Fritas Tubo Dia Sabor Cheddar 150 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papas-fritas-tubo-dia-sabor-cheddar-150-gr-166507/p",
       "d": 1850,
       "dv": "02/12/2026",
       "suc": [
@@ -637,8 +662,7 @@
       "d": 630,
       "dv": "24/11/2026",
       "suc": [
-        1,
-        2
+        1
       ]
     },
     "Desinfectante de piso": {
@@ -1008,37 +1032,40 @@
       "dv": "26/11/2026"
     },
     "Harina 000": {
-      "p": 1039,
+      "p": 1090,
       "n": "Harina De Trigo CHACABUCO 000 Paquete 1 Kg",
       "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-000-paquete-1-kg-/_/R-00299171-00299171-200",
-      "suc": []
+      "suc": [],
+      "d": 51,
+      "dv": "07/12/2026"
     },
     "Harina 0000": {
-      "p": 1369,
+      "p": 1440,
       "n": "Harina De Trigo CHACABUCO 0000 Paquete 1 Kg",
       "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-0000-paquete-1-kg-/_/R-00299170-00299170-200",
       "suc": [
-        1,
         2
-      ]
+      ],
+      "d": 71,
+      "dv": "07/12/2026"
     },
     "Harina 000 de fuerza": {
-      "p": 1999,
+      "p": 2100,
       "n": "Harina Para Masa Madre Chacabuco Paq 1 Kgm",
       "url": "https://www.coto.com.ar/productos/harina-para-masa-madre-chacabuco-paq-1-kgm-/_/R-00529019-00529019-200",
       "suc": [],
-      "d": 500,
-      "dv": "21/09/2026"
+      "d": 101,
+      "dv": "07/12/2026"
     },
     "Harina 0000 de fuerza": {
-      "p": 2649,
+      "p": 2780,
       "n": "Harina Trigo 00 Chacabuco 1kg",
       "url": "https://www.coto.com.ar/productos/harina-trigo-00-chacabuco-1kg-/_/R-00583950-00583950-200",
       "suc": [
         2
       ],
-      "d": 663,
-      "dv": "21/09/2026"
+      "d": 131,
+      "dv": "07/12/2026"
     },
     "Harina integral": {
       "p": 1699,
@@ -1046,18 +1073,18 @@
       "url": "https://www.coto.com.ar/productos/harina-integral-fina-chacabuco-paq-1-kgm-/_/R-00497452-00497452-200"
     },
     "Semolín": {
-      "p": 1850,
+      "p": 2100,
       "n": "Semolin De Trigo Pan Chacabuco Paq 1 Kgm",
       "url": "https://www.coto.com.ar/productos/semolin-de-trigo-pan-chacabuco-paq-1-kgm-/_/R-00512146-00512146-200",
-      "suc": []
+      "suc": [],
+      "d": 250,
+      "dv": "07/12/2026"
     },
     "Sémola": {
       "p": 2130,
       "n": "Sémola De Trigo Pureza 500g",
       "url": "https://www.coto.com.ar/productos/semola-de-trigo-pureza-500g-/_/R-00591027-00591027-200",
-      "suc": [
-        2
-      ],
+      "suc": [],
       "d": 100,
       "dv": "18/11/2026"
     },
@@ -1600,14 +1627,13 @@
       }
     },
     "Limón": {
-      "p": 1954,
-      "n": "Limón · $1.954/kg · solo online · COTO",
+      "p": 2299,
+      "n": "Limón · $2.299/kg · COTO",
       "s": "coto",
       "u": "kg",
       "url": "https://www.coto.com.ar/productos/limon-x-kg-/_/R-00061007-00061007-200",
-      "online": true,
-      "d": -45,
-      "dv": "03/12/2026",
+      "d": 345,
+      "dv": "07/12/2026",
       "mc": {
         "p": 1737,
         "f": "04/12/2026"
@@ -1666,14 +1692,13 @@
       }
     },
     "Zanahoria": {
-      "p": 1359,
-      "n": "Zanahoria Seleccion · $1.359/kg · solo online · COTO",
-      "s": "coto",
+      "p": 1390,
+      "n": "Zanahoria · $1.390/kg · DIA",
+      "s": "dia",
       "u": "kg",
-      "url": "https://www.coto.com.ar/productos/zanahoria-seleccion-xkg-/_/R-00000686-00000686-200",
-      "online": true,
-      "d": -31,
-      "dv": "03/12/2026",
+      "url": "https://diaonline.supermercadosdia.com.ar/zanahoria-x-kg-90122/p",
+      "d": 31,
+      "dv": "07/12/2026",
       "mc": {
         "p": 817,
         "f": "04/12/2026"
@@ -1706,44 +1731,40 @@
           }
         },
         "Banana": {
-          "p": 1699,
+          "p": 1999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/banana-cavendish-x-kg-/_/R-00000446-00000446-200",
-          "online": true,
           "mc": {
             "p": 1565,
             "f": "04/12/2026"
           }
         },
         "Cereza": {
-          "p": 8499,
+          "p": 9999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/cereza-x-kg-/_/R-00000450-00000450-200",
-          "online": true,
           "mc": {
             "p": 10560,
             "f": "04/12/2026"
           }
         },
         "Ciruela": {
-          "p": 7649,
-          "s": "coto",
+          "p": 8990,
+          "s": "dia",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/ciruela-x-kg-/_/R-00063594-00063594-200",
-          "online": true,
+          "url": "https://diaonline.supermercadosdia.com.ar/ciruela-x-kg-90138/p",
           "mc": {
             "p": 2489,
             "f": "04/12/2026"
           }
         },
         "Durazno": {
-          "p": 5099,
+          "p": 5999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/durazno-comercial-xkg-/_/R-00000494-00000494-200",
-          "online": true,
           "mc": {
             "p": 4694,
             "f": "04/12/2026"
@@ -1766,11 +1787,10 @@
           "url": "https://www.coto.com.ar/productos/higo-negro-xkg-/_/R-00064953-00064953-200"
         },
         "Kiwi": {
-          "p": 8498,
+          "p": 9998,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/kiwi-haywa-mono-azul-500g-/_/R-00498828-00498828-200",
-          "online": true,
           "mc": {
             "p": 5760,
             "f": "04/12/2026"
@@ -1787,11 +1807,10 @@
           }
         },
         "Mango": {
-          "p": 4249,
+          "p": 4999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/mango-xkg-/_/R-00000573-00000573-200",
-          "online": true,
           "mc": {
             "p": 2972,
             "f": "04/12/2026"
@@ -1801,18 +1820,17 @@
           "p": 2899,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/manzana-pink-lady-x-kg-/_/R-00000704-00000704-200",
+          "url": "https://www.coto.com.ar/productos/manzana-comercial-x-kg-/_/R-00061002-00061002-200",
           "mc": {
             "p": 2745,
             "f": "04/12/2026"
           }
         },
         "Melón": {
-          "p": 3399,
+          "p": 3999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/melon-blanco-xkg-/_/R-00000536-00000536-200",
-          "online": true,
           "mc": {
             "p": 3197,
             "f": "04/12/2026"
@@ -1829,11 +1847,10 @@
           }
         },
         "Papaya": {
-          "p": 7649,
+          "p": 8999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/papaya-xkg-/_/R-00000706-00000706-200",
-          "online": true,
           "mc": {
             "p": 3100,
             "f": "04/12/2026",
@@ -1841,11 +1858,10 @@
           }
         },
         "Pera": {
-          "p": 2549,
+          "p": 2999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/pera-packams-x-kg-/_/R-00000544-00000544-200",
-          "online": true,
           "mc": {
             "p": 2317,
             "f": "04/12/2026"
@@ -1899,8 +1915,8 @@
       "dv": "04/12/2026"
     },
     "Solo ensalada": {
-      "p": 1954,
-      "n": "la más barata hoy: Lechuga ($1.954/kg, COTO, solo online) · 6/6 con precio",
+      "p": 2899,
+      "n": "la más barata hoy: Lechuga ($2.899/kg, COTO) · 6/6 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
@@ -1925,11 +1941,10 @@
           }
         },
         "Lechuga": {
-          "p": 1954,
+          "p": 2899,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
-          "online": true,
+          "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
           "mc": {
             "p": 1222,
             "f": "04/12/2026"
@@ -1966,14 +1981,13 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
-      "online": true,
-      "d": -345,
-      "dv": "03/12/2026"
+      "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
+      "d": 945,
+      "dv": "07/12/2026"
     },
     "Estructurales": {
-      "p": 1019,
-      "n": "la más barata hoy: Zapallito ($1.019/kg, COTO, solo online) · 7/9 con precio",
+      "p": 1299,
+      "n": "la más barata hoy: Zapallito ($1.299/kg, COTO) · 7/9 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
@@ -1984,11 +1998,10 @@
           "url": "https://www.coto.com.ar/productos/alcaucil-argent-xkg-/_/R-00017614-00017614-200"
         },
         "Berenjena": {
-          "p": 2549,
+          "p": 2999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/berenjena-x-kg-/_/R-00000593-00000593-200",
-          "online": true,
           "mc": {
             "p": 869,
             "f": "04/12/2026"
@@ -2026,22 +2039,20 @@
           }
         },
         "Repollo": {
-          "p": 1699,
+          "p": 1999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/repollo-blanco-x-kg-/_/R-00000678-00000678-200",
-          "online": true,
           "mc": {
             "p": 639,
             "f": "04/12/2026"
           }
         },
         "Zapallito": {
-          "p": 1019,
+          "p": 1299,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
-          "online": true,
+          "url": "https://www.coto.com.ar/productos/zapallito-redondo-xkg-/_/R-00000691-00000691-200",
           "mc": {
             "p": 444,
             "f": "04/12/2026",
@@ -2062,15 +2073,14 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
-      "online": true,
-      "d": -85,
-      "dv": "04/12/2026"
+      "url": "https://www.coto.com.ar/productos/zapallito-redondo-xkg-/_/R-00000691-00000691-200",
+      "d": 280,
+      "dv": "07/12/2026"
     },
     "Apoyo": {
-      "p": 2804,
-      "n": "la más barata hoy: Chaucha ($2.804/kg, COTO, solo online) · 4/4 con precio",
-      "s": "coto",
+      "p": 2990,
+      "n": "la más barata hoy: Acelga ($2.990/kg, DIA) · 4/4 con precio",
+      "s": "dia",
       "u": "kg",
       "op": {
         "Acelga": {
@@ -2084,11 +2094,10 @@
           }
         },
         "Chaucha": {
-          "p": 2804,
+          "p": 3999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
-          "online": true,
           "mc": {
             "p": 900,
             "f": "04/12/2026"
@@ -2115,23 +2124,21 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
-      "online": true,
-      "d": -186,
-      "dv": "03/12/2026"
+      "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
+      "d": 186,
+      "dv": "07/12/2026"
     },
     "Contundentes": {
       "p": 1999,
-      "n": "la más barata hoy: Choclo ($1.999/kg, COTO) · 6/8 con precio",
+      "n": "la más barata hoy: Remolacha ($1.999/kg, COTO) · 6/8 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
         "Batata": {
-          "p": 2974,
-          "s": "coto",
+          "p": 2990,
+          "s": "dia",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/batata-x-kg-/_/R-00072041-00072041-200",
-          "online": true,
+          "url": "https://diaonline.supermercadosdia.com.ar/batata-x-kg-90062/p",
           "mc": {
             "p": 1824,
             "f": "04/12/2026"
@@ -2149,7 +2156,7 @@
           }
         },
         "Choclo": {
-          "p": 1999,
+          "p": 2499,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/choclo-amarillo-xkg-/_/R-00000614-00000614-200",
@@ -2169,10 +2176,10 @@
           }
         },
         "Remolacha": {
-          "p": 4590,
-          "s": "dia",
+          "p": 1999,
+          "s": "coto",
           "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/remolacha-x-kg-90125/p",
+          "url": "https://www.coto.com.ar/productos/remolacha-x-kg-/_/R-00000677-00000677-200",
           "mc": {
             "p": 700,
             "f": "04/12/2026"
@@ -2202,7 +2209,7 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/choclo-amarillo-xkg-/_/R-00000614-00000614-200",
+      "url": "https://www.coto.com.ar/productos/remolacha-x-kg-/_/R-00000677-00000677-200",
       "d": -400,
       "dv": "04/12/2026"
     },
@@ -2261,11 +2268,10 @@
           }
         },
         "Verdeo (calor)": {
-          "p": 1444,
+          "p": 1699,
           "s": "coto",
           "u": "un",
           "url": "https://www.coto.com.ar/productos/cebolla-de-verdeo-x-uni-/_/R-00046634-00046634-200",
-          "online": true,
           "mc": {
             "p": 1450,
             "f": "04/12/2026",
@@ -2306,11 +2312,12 @@
       "dv": "25/11/2026"
     },
     "Caballa en lata": {
-      "p": 4512,
-      "n": "Caballa Al Natural La Campagnola Lat 300 Grm · $15.040/kg",
-      "url": "https://www.coto.com.ar/productos/caballa-al-natural-la-campagnola-lat-300-grm-/_/R-00004456-00004456-200",
-      "d": -287,
-      "dv": "22/10/2026"
+      "p": 3699,
+      "n": "Caballa Natural Pennisi 380 Grm · $9.734/kg",
+      "url": "https://www.coto.com.ar/productos/caballa-natural-pennisi-380-grm-/_/R-00004015-00004015-200",
+      "suc": [],
+      "d": -813,
+      "dv": "07/12/2026"
     }
   }
 }
