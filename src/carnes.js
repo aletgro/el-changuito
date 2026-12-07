@@ -22,6 +22,9 @@
      compras de alguna comida. Freezer: la carne aguanta FREEZER_MESES meses congelada, así que si
      la comida es de la OTRA estación el aviso es «para el freezer».
    - Solo carne vacuna (sin cerdo ni pollo) y precios generales de COTO (sin sucursal).
+   - Puchero y caldo son cosas distintas (06/12/2026): el puchero es una comida (se come la carne
+     y el caldo es su segundo criterio); el caldo o fondo solo va aparte, en CALDO, medido por
+     LITRO y con huesos en la tabla. Es solo de consulta.
 
    Las tablas salen de la comparativa en PDF (guia-cocina/comparativa-carnes.mjs --json). */
 
@@ -84,6 +87,30 @@ export const ACHURAS = { id: "achuras", t: "Achuras", g: 100, seg: "Textura", es
   ["Riñón", 7, 7.5, 0.2, "Sabor fuerte, para el que le gusta; conviene remojarlo antes"],
   ["Hígado", 7, 7, 0.1, "Vuelta y vuelta, a la plancha o encebollado: pasado de punto queda seco y harinoso"],
   ["Mondongo", 7, 7.5, 0.1, "No va a la parrilla: hervido largo y después a la cazuela (a la española, busecca)"],
+] };
+
+/* Caldo y fondo (06/12/2026; el usuario marcó que «Puchero y caldo» mezclaba dos cosas). En el
+   puchero se come la carne y el caldo viene de regalo; acá lo que importa es el LÍQUIDO, así que:
+   - entran hueso, espinazo y chiquizuela (el robot los lee de Bovinos junto con los cortes);
+   - la «porción» es UN LITRO de caldo terminado: g = 500 (medio kilo por litro, la medida de un
+     caldo casero; un fondo concentrado lleva el doble) y sin descarte: todo va a la olla;
+   - sabor = el que le deja al caldo · segundo criterio = cuerpo (gelatina) · la carne NO se
+     cuenta como comida (si se va a comer, es un puchero y vale esa tabla).
+   Misma cuenta que las comidas (nota 60/40, nota por peso gastado), pero NO es una comida de
+   COMIDAS: solo de consulta, sin avisos de rebaja ni lugar en «Qué voy a comprar». Los
+   ingredientes se combinan más que reemplazarse (uno que dé sabor + chiquizuela para el cuerpo).
+   Puntajes estimados, como todo acá. */
+export const CALDO = { id: "caldo", t: "Caldo y fondo", g: 500, seg: "Cuerpo", est: "caldo", filas: [
+  ["Espinazo", 8.5, 7, 0, "Hueso con restos de carne: el que más sabor da por lo que cuesta"],
+  ["Hueso", 7, 7.5, 0, "La base del fondo; tostado antes al horno da el fondo oscuro"],
+  ["Chiquizuela", 5.5, 10, 0, "Cartílago de la rodilla: gelatina pura y poco sabor; para sumarle cuerpo a otro"],
+  ["Falda", 9, 7, 0, "Mucho sabor y mucha grasa: hay que desgrasarlo en frío"],
+  ["Osobuco", 9.5, 9.5, 0, "Carne, hueso y caracú: el caldo más completo con un solo corte"],
+  ["Azotillo", 8.5, 7.5, 0, "Sabor a carne, sin hueso: caldo limpio y con algo de cuerpo"],
+  ["Asado de tira", 9.5, 7, 0, "Sabor profundo y graso; caro para hervirlo"],
+  ["Tortuguita", 8, 9, 0, "Mucha gelatina; cara para usarla solo de caldo"],
+  ["Carnaza", 7.5, 5.5, 0, "Caldo de carne liviano, sin cuerpo"],
+  ["Roast beef", 8, 5, 0, "Sabor limpio a carne y nada de gelatina: caldo flaco"],
 ] };
 
 /* En la selección de qué comprar, «lo recomendado para la estación» (no es una comida) */
@@ -328,7 +355,7 @@ export const COMIDAS = [
     ["Nalga", 6, 5, 0.05, "Seca"],
     ["Peceto", 5, 5, 0.03, "Hebra prolija, seca y sin gusto"],
   ] },
-  { id: "puchero", t: "Puchero y caldo", g: 200, seg: "Caldo", est: "frio", filas: [
+  { id: "puchero", t: "Puchero", g: 200, seg: "Caldo", est: "frio", filas: [
     ["Osobuco", 9.5, 10, 0.3, "Carne tierna, caracú y caldo con cuerpo: completo"],
     ["Asado de tira", 9.5, 8.5, 0.3, "Puchero de lujo; caldo graso, hay que desgrasar"],
     ["Falda", 9, 8.5, 0.45, "La del puchero de siempre: sabor y grasa"],
@@ -405,7 +432,8 @@ export const COMIDAS = [
   ] },
 ];
 
-/* Respaldo sin red: precios NORMALES de COTO del 04/12/2026 (sin rebajas). Lo pisa `carnes` de precios.json. */
+/* Respaldo sin red: precios NORMALES de COTO del 04/12/2026 (sin rebajas). Lo pisa `carnes` de precios.json.
+   Chiquizuela, Espinazo y Hueso solo se usan en CALDO. */
 export const CARNES_SNAPSHOT = {
   f: "04/12/2026",
   achuras: { "Molleja": { p: 25000 }, "Chinchulín": { p: 6500 }, "Riñón": { p: 4800 }, "Chorizo": { p: 10800 }, "Lengua": { p: 10000 }, "Morcilla": { p: 8300 }, "Hígado": { p: 4000 }, "Mondongo": { p: 8500 } }, // normales del 05/12/2026 (hígado y mondongo, del 06/12)
@@ -419,11 +447,14 @@ export const CARNES_SNAPSHOT = {
     "Bife de chorizo": { p: 21999 },
     "Bola de lomo": { p: 17499 },
     "Carnaza": { p: 10990 },
+    "Chiquizuela": { p: 6499 },
     "Colita de cuadril": { p: 20499 },
     "Cuadrada": { p: 17499 },
     "Cuadril": { p: 18499 },
     "Entraña": { p: 22499 },
+    "Espinazo": { p: 3990 },
     "Falda": { p: 6999 },
+    "Hueso": { p: 4499 },
     "Lomo": { p: 25499 },
     "Marucha": { p: 12999 },
     "Matambre": { p: 15499 },
@@ -516,7 +547,8 @@ export function recoComida(comida, cortes) {
    que quedan entre las 3 mejores compras de alguna comida. Cada rebaja lleva `comidas` (para cuáles
    conviene YA: las de la estación y las de todo el año) y `freezer` (para cuáles de la otra
    estación conviene congelarlo). Un corte puede tener las dos. Con `achuras` (precios de las
-   achuras) suma `achuras`, su recomendación, y las rebajadas a `rebajas` (marcadas `achura`). */
+   achuras) suma `achuras`, su recomendación, y las rebajadas a `rebajas` (marcadas `achura`).
+   `caldo` es el ranking de CALDO (por litro), solo de consulta: no genera avisos de rebaja. */
 export function recomendar(cortes, mes, achuras = null) {
   const frio = esInvernal(mes);
   const porId = Object.fromEntries(COMIDAS.map((c) => [c.id, c]));
@@ -546,7 +578,8 @@ export function recomendar(cortes, mes, achuras = null) {
     });
   }
   const rebajas = [...mapa.values()].sort((a, b) => b.rebaja - a.rebaja || a.p - b.p);
-  return { frio, temporada, siempre, fuera, raras, rebajas, achuras: recoAch && recoAch.mejor ? recoAch : null };
+  const recoCaldo = recoComida(CALDO, cortes);
+  return { frio, temporada, siempre, fuera, raras, rebajas, achuras: recoAch && recoAch.mejor ? recoAch : null, caldo: recoCaldo.mejor ? recoCaldo : null };
 }
 
 /* Todas las comidas de una recomendación, en el orden en que se muestran */

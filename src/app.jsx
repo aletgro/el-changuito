@@ -1612,17 +1612,19 @@ const CarneRebajaFila = ({ x, soloFreezer = false }) => (
 /* Achuras (pedido 05/12/2026: las mismas recomendaciones según las ofertas): las opciones del
    ítem "Achura" ordenadas de mejor a peor compra con el precio de hoy, la rebaja si la hay, el aviso
    de stock y lo que cuestan 100 g limpios. Va bajo el ítem pendiente en Comprar y en la píldora
-   "Achuras" de la recomendación. No reemplaza a elegir cuáles compraste (eso sigue en el ítem). */
-function AchurasLista({ r }) {
+   "Achuras" de la recomendación. No reemplaza a elegir cuáles compraste (eso sigue en el ítem).
+   La misma lista sirve para «Caldo y fondo» (`derecha` = qué es el número de la derecha): ahí
+   quedan en gris los de nota menor a 7, que no llegan a «buena compra». */
+function AchurasLista({ r, derecha = "lo que cuestan 100 g limpios" }) {
   return (
     <div>
-      <div className="text-xs" style={{ color: "#8A8170" }}>De mejor a peor compra hoy (nota por peso gastado). A la derecha, lo que cuestan 100 g limpios.</div>
+      <div className="text-xs" style={{ color: "#8A8170" }}>De mejor a peor compra hoy (nota por peso gastado). A la derecha, {derecha}.</div>
       {r.filas.map((f) => (
         <div key={f.corte} className="py-1" style={{ borderTop: "1px dashed #EDE8DC" }}>
           <div className="flex items-center gap-2">
-            <span className="flex-1 text-sm font-medium" style={{ color: "#2B2620" }}>{f.corte}</span>
+            <span className="flex-1 text-sm font-medium" style={{ color: f.nota >= 6.999 ? "#2B2620" : "#A39B89" }}>{f.corte}</span>
             <span className="text-xs" style={{ color: "#6E6757", whiteSpace: "nowrap" }}>{fmt(f.p)}/kg</span>
-            <span className="text-sm font-semibold" style={{ color: "#2B2620", whiteSpace: "nowrap", minWidth: 58, textAlign: "right" }}>{fmt(redondear10(f.costo))}</span>
+            <span className="text-sm font-semibold" style={{ color: f.nota >= 6.999 ? "#2B2620" : "#A39B89", whiteSpace: "nowrap", minWidth: 58, textAlign: "right" }}>{fmt(redondear10(f.costo))}</span>
           </div>
           {f.rebaja > 0 || f.online || f.suc || f.url ? (
             <div className="flex items-center gap-2 flex-wrap">
@@ -1673,8 +1675,10 @@ function CarneSelector({ reco, sel, onSel }) {
 
 /* La recomendación completa, compacta: a la vista solo las comidas de la estación (y las que el
    usuario eligió comprar, primero), una fila cada una; el resto va en píldoras que abren de a un
-   grupo (todo el año · la otra estación · poco frecuentes · freezer). Poco frecuentes (vitel toné
-   y carne cruda) es SIEMPRE el último grupo.
+   grupo (todo el año · la otra estación · achuras · caldo y fondo · poco frecuentes · freezer).
+   Poco frecuentes (vitel toné y carne cruda) es SIEMPRE el último grupo de comidas.
+   «Caldo y fondo» (06/12/2026) no es una comida: es la tabla por LITRO, con huesos, que antes iba
+   mezclada en «Puchero y caldo»; solo de consulta.
    `hoy` = se mira el mes actual (en Temporada se puede mirar otro: ahí no va lo del freezer).
    `inicial` = grupo que arranca abierto. `sel`/`onSel` = selección de qué comprar (solo en Comprar). */
 function CarneReco({ carnes, mes, hoy = true, inicial = "", sel = null, onSel = null }) {
@@ -1709,6 +1713,7 @@ function CarneReco({ carnes, mes, hoy = true, inicial = "", sel = null, onSel = 
           <Pildora key={id} onClick={() => abrir(id)} abierto={grupo === id}>{titulo} · {lista.length}</Pildora>
         ))}
         {reco.achuras ? <Pildora onClick={() => abrir("achuras")} abierto={grupo === "achuras"}>Achuras · {reco.achuras.filas.length}</Pildora> : null}
+        {reco.caldo ? <Pildora onClick={() => abrir("caldo")} abierto={grupo === "caldo"}>Caldo y fondo · {reco.caldo.filas.length}</Pildora> : null}
         {grupos.filter(([id]) => id === "raras").map(([id, titulo, lista]) => (
           <Pildora key={id} onClick={() => abrir(id)} abierto={grupo === id}>{titulo} · {lista.length}</Pildora>
         ))}
@@ -1716,6 +1721,14 @@ function CarneReco({ carnes, mes, hoy = true, inicial = "", sel = null, onSel = 
       </div>
       {abierto ? <div className="mt-2">{abierto[2].map((r) => <CarneComida key={r.comida.id} r={r} />)}</div> : null}
       {grupo === "achuras" && reco.achuras ? <div className="mt-2"><AchurasLista r={reco.achuras} /></div> : null}
+      {grupo === "caldo" && reco.caldo ? (
+        <div className="mt-2">
+          <div className="text-xs mb-1" style={{ color: "#6E6757" }}>
+            Para el caldo solo: acá la carne no se cuenta (si te la vas a comer, es un puchero). Se combinan: uno que dé sabor y, para el cuerpo, chiquizuela. Estimo medio kilo por litro.
+          </div>
+          <AchurasLista r={reco.caldo} derecha="lo que cuesta el litro de caldo" />
+        </div>
+      ) : null}
       {grupo === "freezer" && paraFreezer.length > 0 ? (
         <div className="mt-2">
           <div className="text-xs font-semibold" style={{ color: "#2F5E14" }}>

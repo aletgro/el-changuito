@@ -1074,6 +1074,8 @@ const carnes8 = { f: "15/12/2026", cortes: {
   "Bife de chorizo": { p: 15990, pn: 21999, n: "Bife De Chorizo Coto" }, "Cuadril": { p: 18499, n: "Cuadril Selección" }, "Palomita": { p: 15699, n: "Palomita" },
   "Falda": { p: 6999, n: "Falda" }, "Azotillo": { p: 10999, n: "Azotillo" }, "Osobuco": { p: 7900, pn: 9899, n: "Osobuco De Garron" },
   "Roast beef": { p: 14999, n: "Roast Beef Estancias Coto" }, "Peceto": { p: 20999, n: "Peceto Estancias Coto" },
+  // solo para «Caldo y fondo»: no entran en ninguna comida ni en los avisos de rebaja
+  "Espinazo": { p: 3499, pn: 3990, n: "Espinazo" }, "Hueso": { p: 3999, pn: 4499, n: "Hueso" }, "Chiquizuela": { p: 6499, n: "Chiquizuela" },
 } };
 const dom8 = await appCarne(2026, 12, [
   { id: "c1", name: "Asado", note: "", spec: "", have: true },
@@ -1153,6 +1155,24 @@ test("Temporada, mirando un mes de frío: cambia el orden (olla primero) y no of
   assert.match(texto, /Braseados/);
   assert.ok(botonDe(dom8, /^De calor · 2 ▾$/));
   assert.equal(botonDe(dom8, /Para el freezer/), undefined);
+});
+
+test("Puchero y caldo ya no van juntos: la comida es «Puchero» y el caldo tiene su píldora, antes de «Poco frecuentes»", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /PucheroOsobuco/);
+  assert.doesNotMatch(texto, /Puchero y caldo/);
+  const pildoras = [...dom8.window.document.querySelectorAll("button")].map((b) => b.textContent).filter((t) => /^(Todo el año|De calor|Achuras|Caldo y fondo|Poco frecuentes) · \d/.test(t)).map((t) => t.split(" · ")[0]);
+  assert.deepEqual(pildoras, ["Todo el año", "De calor", "Caldo y fondo", "Poco frecuentes"]);
+  assert.doesNotMatch(texto, /Espinazo|Chiquizuela/); // plegado: solo de consulta
+});
+
+await tocar(dom8, /^Caldo y fondo · 7 ▾$/);
+
+test("Caldo y fondo: por litro (medio kilo), con hueso, espinazo y chiquizuela; de mejor a peor compra, con la rebaja del día", () => {
+  const texto = dom8.window.document.body.textContent;
+  assert.match(texto, /Para el caldo solo: acá la carne no se cuenta \(si te la vas a comer, es un puchero\)\. Se combinan: uno que dé sabor y, para el cuerpo, chiquizuela\. Estimo medio kilo por litro\./);
+  assert.match(texto, /De mejor a peor compra hoy \(nota por peso gastado\)\. A la derecha, lo que cuesta el litro de caldo\./);
+  assert.match(texto, /Espinazo\$ 3\.499\/kg\$ 1\.750rebajada -12% · normal \$ 3\.990Nota 7,9[\s\S]*Hueso\$ 3\.999\/kg\$ 2\.000rebajada -11% · normal \$ 4\.499Nota 7,2[\s\S]*Osobuco\$ 7\.900\/kg\$ 3\.950rebajada -20% · normal \$ 9\.899Nota 9,5[\s\S]*Falda\$ 6\.999\/kg\$ 3\.500Nota 8,2[\s\S]*Chiquizuela\$ 6\.499\/kg\$ 3\.250Nota 7,3 · Cartílago de la rodilla[\s\S]*Azotillo[\s\S]*Roast beef\$ 14\.999\/kg\$ 7\.500Nota 6,8/);
 });
 
 /* ---------- Qué voy a comprar: lo recomendado y/o comidas puntuales (05/12/2026) ----------

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import {
   COMIDAS, CARNES_SNAPSHOT, ORDEN_COMIDAS, EVITAR, AVISOS, NOTA_MIN, REBAJA_AVISO, FREEZER_MESES,
-  COMBOS, RECO, ACHURAS, esInvernal, filasDe, recoComida, recomendar, canasta, compra, mesFreezer, txtSuc,
+  COMBOS, RECO, ACHURAS, CALDO, esInvernal, filasDe, recoComida, recomendar, canasta, compra, mesFreezer, txtSuc,
 } from "../src/carnes.js";
 
 let pasan = 0;
@@ -289,6 +289,38 @@ test("Achuras: la misma cuenta que los cortes (nota por peso gastado en 100 g li
   // las achuras no se mezclan con lo de vaca: ni en la estimación ni como comida elegible
   assert.ok(!compra(hoy, [RECO, "achuras"]).lineas.some((l) => l.corte === "Chorizo"));
   assert.ok(!COMIDAS.some((c) => c.id === "achuras"));
+});
+
+test("Caldo y fondo: tabla aparte del puchero, por LITRO (medio kilo, sin descarte) y con huesos; solo de consulta", () => {
+  // el usuario marcó que «Puchero y caldo» mezclaba dos cosas: el puchero queda como comida…
+  assert.equal(comida("puchero").t, "Puchero");
+  assert.ok(!COMIDAS.some((c) => /caldo/i.test(c.t) || c.id === "caldo"));
+  assert.ok(!comida("puchero").filas.some(([c]) => ["Hueso", "Espinazo", "Chiquizuela"].includes(c)));
+  // …y el caldo se mide por litro: 500 g de lo que sea, todo a la olla
+  assert.equal(CALDO.g, 500);
+  assert.ok(CALDO.filas.every(([corte, sabor, cuerpo, desc]) => desc === 0 && sabor >= 1 && sabor <= 10 && cuerpo >= 1 && cuerpo <= 10 && NORMAL[corte].p > 0));
+  const r = recomendar(NORMAL, 7).caldo;
+  assert.deepEqual(r.filas.map((f) => f.corte), ["Espinazo", "Hueso", "Falda", "Chiquizuela", "Osobuco", "Azotillo", "Asado de tira", "Carnaza", "Tortuguita", "Roast beef"]);
+  assert.equal(r.mejor.corte, "Espinazo");
+  assert.equal(r10(r.mejor.costo), 2000);                  // 3.990 × 0,5: el litro
+  assert.equal(r.mejor.nota.toFixed(1), "7.9");
+  const osobuco = r.filas.find((f) => f.corte === "Osobuco");
+  assert.equal(osobuco.nota.toFixed(1), "9.5");            // el mejor caldo, a más del doble por litro
+  assert.equal(r10(osobuco.costo), 4950);
+  assert.equal(r.filas.find((f) => f.corte === "Chiquizuela").seg, 10); // gelatina pura: es para sumar cuerpo
+  assert.equal(r.subir, null);                             // nada mejora un punto por hasta 35 % más
+  // en el puchero el orden es otro: ahí se come la carne (el asado de tira, 2.º en nota; acá, caro para hervirlo)
+  assert.equal(recoComida(comida("puchero"), NORMAL).filas.some((f) => f.corte === "Espinazo"), false);
+  // solo de consulta: una rebaja del espinazo no genera aviso, y no es una comida elegible
+  const rebajado = recomendar(con({ "Espinazo": { p: 2990, pn: 3990 }, "Hueso": { p: 3999, pn: 4499 } }), 7);
+  assert.equal(rebajado.caldo.mejor.rebaja.toFixed(2), "0.25");
+  assert.ok(!rebajado.rebajas.some((x) => ["Espinazo", "Hueso"].includes(x.corte)));
+  assert.ok(!compra(rebajado, [RECO, "caldo"]).lineas.some((l) => ["Espinazo", "Hueso", "Chiquizuela"].includes(l.corte)));
+  // es igual en verano (no tiene estación) y, sin los huesos en la foto de precios, quedan los cortes
+  assert.equal(recomendar(NORMAL, 12).caldo.mejor.corte, "Espinazo");
+  const { Espinazo, Hueso, Chiquizuela, ...sinHuesos } = NORMAL;
+  assert.equal(recomendar(sinHuesos, 7).caldo.mejor.corte, "Falda");
+  assert.equal(recomendar({}, 7).caldo, null);
 });
 
 test("Cortes sin precio hoy quedan afuera; sin ningún precio no hay recomendación", () => {

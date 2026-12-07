@@ -414,10 +414,26 @@ test("armarCarnes: con error de red el corte conserva lo anterior; sin match, sa
 });
 
 test("CORTES_CARNE: los nombres son los cortes de las tablas de la app (src/carnes.js), sin faltantes ni sobrantes", async () => {
-  const { COMIDAS, CARNES_SNAPSHOT } = await import("../src/carnes.js");
-  const enTablas = [...new Set(COMIDAS.flatMap((c) => c.filas.map((f) => f[0])))].sort();
+  const { COMIDAS, CALDO, CARNES_SNAPSHOT } = await import("../src/carnes.js");
+  const enTablas = [...new Set([...COMIDAS, CALDO].flatMap((c) => c.filas.map((f) => f[0])))].sort(); // + hueso, espinazo y chiquizuela (solo caldo)
   assert.deepEqual(CORTES_CARNE.map((c) => c.name).sort(), enTablas);
   assert.deepEqual(Object.keys(CARNES_SNAPSHOT.cortes).sort(), enTablas);
+});
+
+test("Hueso, Espinazo y Chiquizuela (solo para «Caldo y fondo»): por kilo, de Bovinos, con su precio normal si están rebajados", () => {
+  const BOV = "Categorias / Frescos / Carniceria / Carnes / Bovinos";
+  const cand = [
+    { nombre: "Hueso X KG", precio: 3999, lista: 3999, normal: 4499, cat: BOV, pesable: true },
+    { nombre: "Carré De Cerdo Sin Hueso X KG", precio: 1000, lista: 1000, cat: "Categorias / Frescos / Carniceria / Carnes / Porcinos", pesable: true },
+    { nombre: "Bife Ancho Con Hueso X KG", precio: 2000, lista: 2000, cat: BOV, pesable: true },   // no empieza con «hueso»
+    { nombre: "Espinazo X KG", precio: 3499, lista: 3499, normal: 3990, cat: BOV, pesable: true },
+    { nombre: "Chiquizuela X KG", precio: 6499, lista: 6499, cat: BOV, pesable: true },
+    { nombre: "Chinchulin X Kg", precio: 6500, lista: 6500, cat: "Categorias / Frescos / Carniceria / Carnes / Menudencias", pesable: true },
+  ];
+  assert.deepEqual(elegirCorte(corteCarne("Hueso"), cand), { p: 3999, n: "Hueso", pn: 4499 });
+  assert.deepEqual(elegirCorte(corteCarne("Espinazo"), cand), { p: 3499, n: "Espinazo", pn: 3990 });
+  assert.deepEqual(elegirCorte(corteCarne("Chiquizuela"), cand), { p: 6499, n: "Chiquizuela" });
+  assert.equal(elegirCorte(corteCarne("Hueso"), cand.slice(1)), null); // sin el hueso suelto no vale ningún «con hueso»
 });
 
 test("Pollo entero: SOLO refrigerado al mejor $/kg; congelado y elaborados afuera", () => {

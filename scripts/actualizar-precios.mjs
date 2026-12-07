@@ -482,7 +482,9 @@ const NOMBRES_COTO = ITEMS_COTO.map((i) => i.name);
    vacunos en `carnes.cortes` de precios.json: { p: $/kg de hoy, pn?: $/kg normal si está rebajado,
    n: producto, url?, online? }. Reemplaza a los ítems "Combo de temporada" y "Roast beef".
    `name` = nombre exacto del corte en src/carnes.js. Gana el más barato por kilo entre los
-   productos de la categoría Bovinos que se venden por kilo; precio general (moda entre sucursales). */
+   productos de la categoría Bovinos que se venden por kilo; precio general (moda entre sucursales).
+   Chiquizuela, Espinazo y Hueso (06/12/2026) no son cortes para comer: COTO los vende en Bovinos
+   por kilo y la app los usa solo en la tabla «Caldo y fondo» (CALDO de src/carnes.js). */
 const CAT_BOVINOS = /bovinos/i;
 const RECHAZO_CORTE = /bra[cs]ead|ahumad|congelad|milanes|hamburgues|cocid|marinad|adobad|empanad/i;
 const CORTES_CARNE = [
@@ -495,11 +497,14 @@ const CORTES_CARNE = [
   { name: "Bife de chorizo", q: "bife de chorizo", must: [/bife de chorizo/i] },
   { name: "Bola de lomo", q: "bola de lomo", must: [/bola de lomo/i] },
   { name: "Carnaza", q: "carnaza", must: [/carnaza/i] },
+  { name: "Chiquizuela", q: "chiquizuela", must: [/^chiquizuela\b/i] },
   { name: "Colita de cuadril", q: "colita de cuadril", must: [/colita de cuadril/i] },
   { name: "Cuadrada", q: "cuadrada", must: [/cuadrada/i] },
   { name: "Cuadril", q: "cuadril", must: [/cuadril/i], reject: [/colita|tapa de|picanha|pica[ñn]a/i] },
   { name: "Entraña", q: "entraña", must: [/entra[ñn]a/i] },
+  { name: "Espinazo", q: "espinazo", must: [/^espinazo\b/i] },
   { name: "Falda", q: "falda", must: [/falda/i] },
+  { name: "Hueso", q: "hueso", must: [/^hueso\b/i] },
   { name: "Lomo", q: "lomo", must: [/^lomo\b/i], reject: [/medall[oó]n/i] },
   { name: "Marucha", q: "marucha", must: [/marucha/i] },
   { name: "Matambre", q: "matambre", must: [/matambre/i], reject: [/arrollad|rellen|pizza/i] },

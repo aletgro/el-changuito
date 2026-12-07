@@ -134,7 +134,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v37**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v38**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -391,8 +391,25 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
     (antes de "Poco frecuentes", que sigue última); la tarjeta de rebajas las avisa aparte, con su
     botón "+ achuras a Comprar", cuando el ítem está en stock. El ítem "Achura" sigue SIN precio
     en el total (decisión del 09/08/2026) y elegir cuáles se compraron sigue siendo el pick.
-  - **Robot**: `CORTES_CARNE` (32 cortes; `name` = nombre exacto en `src/carnes.js`, hay un test
-    que lo cruza) → `elegirCorte()` toma el más barato por kilo de la categoría Bovinos (sin
+  - **Caldo y fondo** (06/12/2026; el usuario marcó que "Puchero y caldo" mezclaba dos cosas):
+    la comida quedó como "Puchero" (se come la carne; el caldo es su segundo criterio) y el caldo
+    solo va APARTE, en `CALDO` de `src/carnes.js`. No es una comida de `COMIDAS`: solo de
+    consulta, sin avisos de rebaja ni lugar en "Qué voy a comprar". Se mide por LITRO: `g: 500`
+    (medio kilo por litro de caldo casero; un fondo concentrado lleva el doble y el orden no
+    cambia) y descarte 0, porque todo va a la olla; sabor = el que le deja al caldo, segundo
+    criterio = cuerpo (gelatina); la carne no se cuenta como comida. Lleva hueso, espinazo y
+    chiquizuela además de los cortes de olla (puntajes estimados por Claude). A precio normal
+    gana el espinazo (~$2.000 el litro); el osobuco hace el mejor caldo pero cuesta más del
+    doble. `recomendar()` devuelve `caldo` (misma cuenta que una comida, vía `recoComida`). App:
+    píldora "Caldo y fondo · N" en `CarneReco`, después de "Achuras" y antes de "Poco
+    frecuentes", pintada con `AchurasLista` (prop `derecha` = "lo que cuesta el litro de caldo";
+    en gris los de nota menor a 7) y una línea que aclara que se combinan (uno de sabor +
+    chiquizuela para el cuerpo). En el PDF es una página propia después de Puchero, sin columna
+    de descarte y con la mezcla "Espinazo + chiquizuela (2 a 1)"; aparece en el resumen como
+    "(por litro)" y no cuenta en "Los cortes que más rinden".
+  - **Robot**: `CORTES_CARNE` (35: los 32 cortes + Chiquizuela, Espinazo y Hueso, que COTO vende
+    en Bovinos por kilo y solo se usan en "Caldo y fondo"; `name` = nombre exacto en
+    `src/carnes.js`, hay un test que lo cruza con `COMIDAS` + `CALDO`) → `elegirCorte()` toma el más barato por kilo de la categoría Bovinos (sin
     elaborados ni promos "llevando N") → `carnes: { f, cortes: { [corte]: { p, pn?, n, url?,
     online? } } }` en precios.json (`armarCarnes()`: con error de red el corte conserva lo
     anterior; sin match, sale). Las rebajas de carnicería de COTO YA vienen en `listPrice`; el
@@ -407,13 +424,14 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
     las comidas de la estación, una FILA cada una (comida, mejor compra, costo por porción) que
     se toca para desplegar el detalle (precio por kilo, cómo queda, "para subir", "ver los N
     cortes" con el ranking entero); el resto va en píldoras que abren de a un grupo: "Todo el
-    año", "De frío/calor", "Poco frecuentes" y "🧊 Para el freezer". Va en Comprar bajo el ítem
+    año", "De frío/calor", "Achuras", "Caldo y fondo", "Poco frecuentes" y "🧊 Para el freezer". Va en Comprar bajo el ítem
     pendiente y en Temporada, que tiene un selector arriba (🥬 Quinta | 🥩 Carnicería; arranca
     en la quinta) para que cada vista entre en una pantalla; ahí "Todo el año" arranca abierto
     y, si se mira otro mes, no se ofrece el freezer. `CarneRebajasCard`: con la carne EN STOCK y rebajas que convienen, avisa en
     Comprar (también con "Nada pendiente") y ofrece "+ a Comprar".
   - **PDF**: las tablas salieron de `guia-cocina/comparativa-carnes.mjs --json` (carpeta fuera de
-    git). Si cambian los puntajes, cambiarlos en los dos lados.
+    git; el caldo viaja en `caldo`, aparte de `usos`). Si cambian los puntajes, cambiarlos en
+    los dos lados.
 - Dietética: frutosare.com.ar (WooCommerce) vía Store API pública
   (`/wp-json/wc/store/v1/products?search=...`; los productos variables llevan otra
   llamada `?type=variation&parent=ID` y el PESO se junta desde el padre), con
