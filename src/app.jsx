@@ -1804,14 +1804,29 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
       .map((sec) => ({ sec, items: sec.items.filter((i) => !i.have) }))
       .filter((g) => g.items.length > 0),
   })).filter((g) => g.rows.length > 0);
-  // Con pendientes en MÁS de un comercio, las tarjetas arrancan compactadas (una sola: abierta)
-  const [collapsed, setCollapsed] = useState(() => {
-    if (pendings.length <= 1) return {};
-    const ini = {};
-    pendings.forEach((p) => { ini[p.store.id] = true; });
-    return ini;
-  });
-  const [secClosed, setSecClosed] = useState({});
+  // UNA tarjeta abierta a la vez y, dentro, UNA sección (pedido 07/12/2026, igual que en Listas).
+  // Mientras el usuario no tocó ninguna (undefined): con pendientes en un solo comercio va abierta
+  // (también si recién aparece, p. ej. con "+ a Comprar"); con más, todas compactadas.
+  // `secDe[tienda]`: la sección abierta, recordada al cerrar la tarjeta. Sin elegir (undefined) o si
+  // esa sección ya no tiene pendientes, abre la primera; null = el usuario la cerró.
+  const [elegida, setTienda] = useState(undefined);
+  const tienda = elegida !== undefined ? elegida : pendings.length === 1 ? pendings[0].store.id : null;
+  const [secDe, setSecDe] = useState({});
+  const titulos = useRef({});
+  const secAbiertaDe = (storeId, rows) => {
+    const v = secDe[storeId];
+    if (v === null) return null;
+    return rows.some((g) => g.sec.id === v) ? v : rows[0]?.sec.id;
+  };
+  const abrirTienda = (id) => {
+    const abre = tienda !== id;
+    setTienda(abre ? id : null);
+    if (abre) aLaVista(titulos.current[id]);
+  };
+  const abrirSec = (storeId, secId, abierta) => {
+    setSecDe((p) => ({ ...p, [storeId]: abierta === secId ? null : secId }));
+    if (abierta !== secId) aLaVista(titulos.current[storeId + ":" + secId]);
+  };
   const recoAchuras = recomendar((carnes || {}).cortes, month, (carnes || {}).achuras).achuras; // ranking de achuras del día
 
   if (pendings.length === 0) {
@@ -1826,13 +1841,6 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
       </div>
     );
   }
-
-  const allCollapsed = pendings.every((p) => collapsed[p.store.id]);
-  const toggleAll = () => {
-    const next = {};
-    pendings.forEach((p) => { next[p.store.id] = !allCollapsed; });
-    setCollapsed(next);
-  };
 
   const subtotalDe = (rows) => rows.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.price > 0 ? i.price : 0), 0), 0);
   const totalEst = pendings.reduce((a, g) => a + subtotalDe(g.rows), 0);
@@ -1885,11 +1893,6 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
       ) : null}
       <OportunidadesCard stores={stores} patchItem={patchItem} />
       <CarneRebajasCard stores={stores} carnes={carnes} month={month} patchItem={patchItem} />
-      <div className="flex justify-end">
-        <button onClick={toggleAll} className="text-xs font-semibold uppercase" style={{ color: "#8A8170", letterSpacing: "0.06em" }}>
-          {allCollapsed ? "▾ Expandir todo" : "▴ Compactar todo"}
-        </button>
-      </div>
       {pendings.map(({ store, rows }) => {
         const count = rows.reduce((a, g) => a + g.items.length, 0);
         const subtotal = subtotalDe(rows);
@@ -1897,11 +1900,12 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
         const dtos = promosDe(cfgDto);
         const baseDto = baseDtoDe(cfgDto, rows);
         const gasto = gastoDe(rows); // para el mínimo de gasto de las promos
-        const isCollapsed = !!collapsed[store.id];
+        const isCollapsed = tienda !== store.id;
+        const secAbierta = secAbiertaDe(store.id, rows);
         return (
           <section key={store.id} className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: `6px solid ${store.color}` }}>
-            <header
-              onClick={() => setCollapsed((p) => ({ ...p, [store.id]: !isCollapsed }))}
+            <header ref={(el) => { titulos.current[store.id] = el; }}
+              onClick={() => abrirTienda(store.id)} role="button" aria-expanded={!isCollapsed}
               className="flex items-center justify-between px-4 py-3 select-none"
               style={{ borderBottom: isCollapsed ? "none" : "1px solid #F0EBE0", cursor: "pointer" }}
             >
@@ -1912,10 +1916,11 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                 {subtotal > 0 ? <span className="text-xs font-semibold" style={{ color: "#6E6757" }}>≈ {fmt(subtotal)}</span> : null}
               </div>
               <div className="flex items-center gap-3">
-                <span style={{ color: "#A39B89" }}>{isCollapsed ? "▾" : "▴"}</span>
+                <Giro abierto={!isCollapsed} style={{ color: "#A39B89" }} />
               </div>
             </header>
-            {!isCollapsed && dtos.length > 0 ? (
+            <Desplegable abierto={!isCollapsed}>
+            {dtos.length > 0 ? (
               <div className="px-4 pt-2 text-xs" style={{ color: "#6E6757" }}>
                 Dto. adicional:
                 {dtos.map((d, i) => (
@@ -1940,15 +1945,14 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                 ))}
               </div>
             ) : null}
-            {!isCollapsed ? (
               <div className="px-4 pb-2">
                 {rows.map(({ sec, items }) => {
                   const sk = store.id + ":" + sec.id;
-                  const secIsClosed = !!secClosed[sk];
+                  const secIsClosed = secAbierta !== sec.id;
                   return (
                     <div key={sec.id} className="pt-2">
-                      <button
-                        onClick={() => setSecClosed((p) => ({ ...p, [sk]: !secIsClosed }))}
+                      <button ref={(el) => { titulos.current[sk] = el; }} aria-expanded={!secIsClosed}
+                        onClick={() => abrirSec(store.id, sec.id, secAbierta)}
                         className="w-full flex items-center justify-between py-2 select-none"
                       >
                         <span className="text-xs uppercase font-semibold" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>{sec.name}</span>
@@ -1956,11 +1960,10 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                           {secIsClosed ? (
                             <span className="rounded-full text-xs font-semibold" style={{ background: store.color + "1E", color: store.color, padding: "0px 7px" }}>{items.length}</span>
                           ) : null}
-                          <span className="text-xs" style={{ color: "#C9C2B2" }}>{secIsClosed ? "▾" : "▴"}</span>
+                          <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />
                         </span>
                       </button>
-                      {!secIsClosed ? (
-                        <>
+                      <Desplegable abierto={!secIsClosed}>
                           {sec.banner === "carne" ? <CarneBanner month={month} /> : null}
                           <div style={{ borderTop: "1px dashed #EDE8DC" }}>
                             {items.map((it) =>
@@ -1992,13 +1995,12 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
                               )
                             )}
                           </div>
-                        </>
-                      ) : null}
+                      </Desplegable>
                     </div>
                   );
                 })}
               </div>
-            ) : null}
+            </Desplegable>
           </section>
         );
       })}
@@ -2165,7 +2167,7 @@ function aLaVista(el) {
   setTimeout(() => {
     const r = el.getBoundingClientRect();
     if (!r.height) return; // sin layout (jsdom): nada que acomodar
-    const techo = Math.max(0, ...[...document.querySelectorAll("header, [data-pegajoso]")].map((x) => x.getBoundingClientRect().bottom));
+    const techo = Math.max(0, ...[...document.querySelectorAll("[data-pegajoso]")].map((x) => x.getBoundingClientRect().bottom));
     if (r.top < techo + 4) window.scrollBy({ top: r.top - techo - 8, behavior: sinMovimiento() ? "auto" : "smooth" });
   }, DUR_DESPLIEGUE + 40);
 }
@@ -2621,7 +2623,7 @@ function App() {
 
   return (
     <div className="min-h-screen" style={{ background: "#F4F5F1", fontFamily: "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" }}>
-      <header className="sticky top-0 z-10" style={{ background: "rgba(244,245,241,0.93)", backdropFilter: "blur(8px)", borderBottom: "1px solid #E3E0D6" }}>
+      <header data-pegajoso className="sticky top-0 z-10" style={{ background: "rgba(244,245,241,0.93)", backdropFilter: "blur(8px)", borderBottom: "1px solid #E3E0D6" }}>
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-baseline justify-between">
           <h1 className="uppercase font-bold" style={{ fontFamily: "Futura, 'Trebuchet MS', 'Century Gothic', sans-serif", fontSize: 20, letterSpacing: "0.1em", color: "#2B2620" }}>
             El Changuito

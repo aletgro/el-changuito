@@ -91,15 +91,28 @@ await esperarPintado(dom.window);
 let pasan = 0;
 const test = (nombre, fn) => { fn(); pasan++; console.log("✔ " + nombre); };
 
-test("Comprar: con pendientes en varios comercios, las tarjetas arrancan compactadas", () => {
+/* En Comprar hay UNA tarjeta y, dentro, UNA sección abiertas a la vez (07/12/2026): cada test abre
+   la que necesita. Sin `secRe` queda la que la tarjeta tenga abierta (de entrada, la primera).
+   Espera más que la animación (220 ms) para que lo que se cerró ya no esté en el DOM. */
+const abrirEn = async (d, tiendaRe, secRe) => {
+  const doc = d.window.document;
+  const h = [...doc.querySelectorAll('header[role="button"]')].find((x) => tiendaRe.test(x.textContent));
+  assert.ok(h, "no está la tarjeta " + tiendaRe);
+  if (h.getAttribute("aria-expanded") !== "true") { h.click(); await new Promise((r) => setTimeout(r, 400)); }
+  if (!secRe) return;
+  const b = [...h.parentElement.querySelectorAll("button[aria-expanded]")].find((x) => secRe.test(x.textContent));
+  assert.ok(b, "no está la sección " + secRe);
+  if (b.getAttribute("aria-expanded") !== "true") { b.click(); await new Promise((r) => setTimeout(r, 400)); }
+};
+
+test("Comprar: con pendientes en varios comercios, las tarjetas arrancan compactadas (y no hay 'Expandir todo')", () => {
   const texto = dom.window.document.body.textContent;
-  assert.match(texto, /▾ Expandir todo/);
+  assert.doesNotMatch(texto, /Expandir todo|Compactar todo/);
   assert.doesNotMatch(texto, /Nueces 500 g/); // el contenido queda plegado
+  assert.ok([...dom.window.document.querySelectorAll('header[role="button"]')].every((h) => h.getAttribute("aria-expanded") === "false"));
 });
 
-// Expandimos todo para el resto de los asserts
-[...dom.window.document.querySelectorAll("button")].find((b) => /Expandir todo/.test(b.textContent)).click();
-await new Promise((r) => setTimeout(r, 100));
+await abrirEn(dom, /Dietética/);
 
 test("la app renderiza y muestra lo pendiente del usuario", () => {
   const texto = dom.window.document.body.textContent;
@@ -107,6 +120,8 @@ test("la app renderiza y muestra lo pendiente del usuario", () => {
   assert.match(texto, /Nueces 500 g/);
   assert.match(texto, /nota del usuario/);
 });
+
+await abrirEn(dom, /Otros lugares/);
 
 test("Comprar: Aceitunas lleva el link fijo a la Esquina de las Aceitunas aunque no tenga precio", () => {
   const a = [...dom.window.document.querySelectorAll("a")].find((x) => x.href === "https://www.laesquinadelasaceitunas.com/aceitunas");
@@ -118,6 +133,8 @@ test("Comprar: ya no existe el botón 'todo comprado' (se apretaba sin querer)",
   assert.doesNotMatch(dom.window.document.body.textContent, /todo comprado/);
 });
 
+await abrirEn(dom, /COTO/);
+
 test("v7 + v20: los hongos de Carmín (ex Champiñones congelados) salen y su pendiente pasa a Champiñones en lata de COTO", () => {
   const texto = dom.window.document.body.textContent;
   assert.doesNotMatch(texto, /Hongos para cocinar|Champiñones congelados|Carmín/);
@@ -126,6 +143,8 @@ test("v7 + v20: los hongos de Carmín (ex Champiñones congelados) salen y su pe
 });
 
 /* ---------- Compra con precio (askPrice, migración v9) ---------- */
+
+await abrirEn(dom, /Dietética/);
 
 test("v9: el Huevo pendiente muestra el historial sembrado desde su precio manual", () => {
   assert.match(dom.window.document.body.textContent, /Pagado antes: \$ 4\.200 \(01\/08\)/);
@@ -551,9 +570,8 @@ dom2.window.Date = class extends RealDate {
 dom2.window.eval(fs.readFileSync("app.js", "utf8"));
 await esperarPintado(dom2.window);
 
-// También acá arranca compactado (3 comercios con pendientes): expandimos para inspeccionar
-[...dom2.window.document.querySelectorAll("button")].find((b) => /Expandir todo/.test(b.textContent)).click();
-await new Promise((r) => setTimeout(r, 100));
+// También acá arranca compactado (varios comercios con pendientes): cada test abre la tarjeta que mira
+await abrirEn(dom2, /Dietética/);
 
 test("DeltaBadge: baja en verde y suba con su porcentaje contra el día anterior", () => {
   const texto = dom2.window.document.body.textContent;
@@ -616,13 +634,23 @@ test("Total estimado con los dtos de HOY: aplica la mejor promo vigente de cada 
   assert.match(texto, /lunes -30% \(hoy\)/);                    // la promo de hoy queda resaltada
 });
 
+await abrirEn(dom2, /Extra/, /Carnicería/);
+
 test("Exclusiones de promo: la carnicería no lleva dto y la tarjeta lo aclara", () => {
   const texto = dom2.window.document.body.textContent;
   assert.match(texto, /lunes -10% \(hoy\) ≈ \$ 2\.800/);        // 3.000 − 10% de los $2.000 con promo
   assert.match(texto, /no aplica a \$ 1\.000 de lo pendiente/); // el Corte X queda afuera
-  assert.match(texto, /lun \$ 1\.800/);                          // Harina T sí muestra su precio del lunes
+  assert.match(texto, /Corte X/);
   assert.doesNotMatch(texto, /lun \$ 900/);                      // Corte X no muestra línea de dto
 });
+
+await abrirEn(dom2, /Extra/, /Harinas/);
+
+test("Exclusiones de promo: lo que no está excluido sí muestra su precio del día", () => {
+  assert.match(dom2.window.document.body.textContent, /lun \$ 1\.800/); // Harina T
+});
+
+await abrirEn(dom2, /El Puente/);
 
 test("Pick con precios por opción: cada queso muestra su precio con el dto de hoy incluido", () => {
   const texto = dom2.window.document.body.textContent;
@@ -645,6 +673,7 @@ test("dto de mostrador: cicla 10/15/20/25 y combina con el dto del día", () => 
 });
 
 // El dto de mostrador vale para CUALQUIER ítem de El Puente: la Crema con -10%
+await abrirEn(dom2, /El Puente/, /Lácteos/);
 const chipCrema = [...dom2.window.document.querySelectorAll("button")].filter((b) => b.textContent === "dto").pop();
 chipCrema.click();
 await new Promise((r) => setTimeout(r, 100));
@@ -655,6 +684,8 @@ test("dto de mostrador en ítems comunes de El Puente: combina con el dto del d�
   assert.match(texto, /\$ 5\.414/);            // 7.520 × 0,9 (mostrador) × 0,8 (lunes)
   assert.match(texto, /incluye -20% de hoy/);  // la aclaración bajo el precio efectivo
 });
+
+await abrirEn(dom2, /Verdulería/);
 
 test("Verdulería: cada referencia usa el dto por día de SU comercio de origen", () => {
   const texto = dom2.window.document.body.textContent;
@@ -683,16 +714,13 @@ test("Link al producto: píldora 'ver en DIA ↗' que abre la página en otra pe
   assert.equal(papa.href, "https://diaonline.supermercadosdia.com.ar/papa-negra-x-kg-90170/p");
   assert.equal(papa.target, "_blank");
   assert.match(papa.rel, /noopener/);
-  const cortes = links.filter((a) => /^(falda|osobuco) ↗$/.test(a.textContent));
-  assert.deepEqual(cortes.map((a) => a.href), ["https://www.coto.com.ar/productos/_/R-00000011-00000011-200", "https://www.coto.com.ar/productos/_/R-00000012-00000012-200"]);
-  assert.equal(cortes[0].getAttribute("aria-label"), "ver falda en COTO");
-  // sin página (Nueces, Crema, quesos de El Puente): sin píldora
+  // en la tarjeta abierta (Verdulería) solo Papa lleva píldora: la Fruta es un pick, con "↗" por opción
   assert.equal(links.filter((a) => /ver en/.test(a.textContent)).length, 1);
 });
 
 test("Solo online: chip junto al precio del ítem (fila y resumen) y aviso en la opción del pick; nada en los demás", () => {
   const chips = [...dom2.window.document.querySelectorAll("span")].filter((s) => s.textContent === "solo online");
-  assert.equal(chips.length, 2, "Chía: uno en su fila y otro en '⚠ Con sobreprecio'"); // Nueces y el resto, sin chip
+  assert.equal(chips.length, 1, "Chía en '⚠ Con sobreprecio' (su fila está en Dietética, cerrada)");
   const fila = (n) => [...dom2.window.document.querySelectorAll(".fila-toque")].find((d) => new RegExp("^[^A-Za-z]*" + n).test(d.textContent.trim()));
   assert.match(fila("Pomelo").textContent, /Pomelo · COTO · solo online/);
   assert.doesNotMatch(fila("Banana").textContent, /solo online/);
@@ -706,7 +734,29 @@ test("Link al producto en las opciones de un pick: '↗' por opción con precio,
   assert.equal(banana.href, "https://diaonline.supermercadosdia.com.ar/banana-x-kg-1/p");
   assert.equal(fila("Pomelo").querySelector("a").getAttribute("aria-label"), "ver en COTO");
   assert.equal(fila("Papaya").querySelector("a"), null); // solo mayorista: no hay página
-  assert.equal(fila("Sardo").querySelector("a"), null);  // El Puente publica un listado sin páginas por producto
+});
+
+await abrirEn(dom2, /El Puente/, /Quesos/);
+
+test("Link al producto: El Puente no tiene páginas por producto (ni píldora ni '↗' por opción)", () => {
+  const fila = (n) => [...dom2.window.document.querySelectorAll(".fila-toque")].find((d) => new RegExp("^[^A-Za-z]*" + n).test(d.textContent.trim()));
+  assert.equal(fila("Sardo").querySelector("a"), null);
+  assert.equal([...dom2.window.document.querySelectorAll("a")].filter((a) => /ver en/.test(a.textContent)).length, 0);
+});
+
+await abrirEn(dom2, /Extra/, /Carnicería/);
+
+test("Link al producto: en los compuestos, una píldora por corte", () => {
+  const cortes = [...dom2.window.document.querySelectorAll("a")].filter((a) => /^(falda|osobuco) ↗$/.test(a.textContent));
+  assert.deepEqual(cortes.map((a) => a.href), ["https://www.coto.com.ar/productos/_/R-00000011-00000011-200", "https://www.coto.com.ar/productos/_/R-00000012-00000012-200"]);
+  assert.equal(cortes[0].getAttribute("aria-label"), "ver falda en COTO");
+});
+
+await abrirEn(dom2, /Dietética/);
+
+test("Solo online: Chía lleva el chip en su fila y en el resumen; Nueces no", () => {
+  const chips = [...dom2.window.document.querySelectorAll("span")].filter((s) => s.textContent === "solo online");
+  assert.equal(chips.length, 2);
 });
 
 // "+ a Comprar" desde la oportunidad: Girasol pasa a pendiente (al final, para no mover los totales de arriba)
@@ -821,7 +871,7 @@ test("Descuentos: lo editado pisa a precios.json, se marca como tuyo y queda gua
 });
 
 await click2(/^🧺Comprar$|^🧺.*Comprar$/);
-await click2(/Expandir todo/); // en Comprar las tarjetas arrancan compactadas
+await abrirEn(dom2, /Dietética/); // en Comprar las tarjetas arrancan compactadas
 
 test("Descuentos: Comprar usa el dto configurado a mano (precio del día y total con el dto de hoy)", () => {
   const texto = dom2.window.document.body.textContent;
@@ -939,11 +989,19 @@ test("Temporada (enero): el Tomate en plena temporada se ve en 'Siempre en stock
   const siempre = bloque(dom5, "Siempre en stock"), aVeces = bloque(dom5, "A veces en stock");
   assert.ok(siempre && aVeces, "faltan las secciones en Comprar");
   assert.match(siempre.textContent, /Ajo[\s\S]*Tomate[\s\S]*Zanahoria/);
-  assert.match(aVeces.textContent, /Limón[\s\S]*Palta/);
-  assert.doesNotMatch(aVeces.textContent, /Tomate/);
   const data = JSON.parse(dom5.window.localStorage.getItem("el-changuito-v1"));
   assert.deepEqual(data.stores[0].sections[1].items.map((i) => i.name), ["Limón", "Palta", "Tomate"], "lo guardado no se mueve");
 });
+
+await abrirEn(dom5, /Verdulería/, /A veces en stock/); // una sección a la vez: se abre la otra
+
+test("Temporada (enero): en 'A veces en stock' quedan Limón y Palta, sin el Tomate", () => {
+  const aVeces = bloque(dom5, "A veces en stock");
+  assert.match(aVeces.textContent, /Limón[\s\S]*Palta/);
+  assert.doesNotMatch(aVeces.textContent, /Tomate/);
+});
+
+await abrirEn(dom5, /Verdulería/, /Siempre en stock/);
 
 [...bloque(dom5, "Siempre en stock").querySelectorAll('button[aria-label="Marcar como comprado"]')]
   .find((b) => b.parentElement.textContent.includes("Tomate")).click();
@@ -1539,6 +1597,68 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   test("Listas: tocar lo abierto lo cierra (tienda y categoría)", () => {
     assert.ok(!abierto(/Tienda Uno/) && !abierto(/Tienda Dos/));
     assert.doesNotMatch(texto(), /Seccion Alfa|Seccion Beta|Seccion Gama/);
+  });
+}
+
+/* ---------- Comprar: una tarjeta y una sección abiertas a la vez (07/12/2026) ----------
+   Igual que Listas, salvo que al abrir una tarjeta arranca abierta su PRIMERA sección (en Comprar
+   se va a comprar: un toque menos), y si se cierra la tarjeta se recuerda la sección elegida. */
+{
+  const d9 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const pend = (id, name) => ({ id, name, note: "", spec: "", have: false });
+  d9.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
+    { id: "t1", name: "Tienda Uno", emoji: "🅰️", color: "#3E8914", note: "", sections: [
+      { id: "a", name: "Seccion Alfa", items: [pend("a1", "Producto Alfa")] },
+      { id: "b", name: "Seccion Beta", items: [pend("b1", "Producto Beta")] },
+    ] },
+    { id: "t2", name: "Tienda Dos", emoji: "🅱️", color: "#D7263D", note: "", sections: [
+      { id: "g", name: "Seccion Gama", items: [pend("g1", "Producto Gama")] },
+    ] },
+  ] }));
+  d9.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  d9.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d9.window);
+  const doc = d9.window.document;
+  const expandido = (re) => {
+    const el = [...doc.querySelectorAll("[aria-expanded]")].find((x) => re.test(x.textContent));
+    return el ? el.getAttribute("aria-expanded") === "true" : null;
+  };
+  const texto = () => doc.body.textContent;
+
+  test("Comprar: con dos comercios pendientes arranca todo compactado", () => {
+    assert.equal(expandido(/Tienda Uno/), false);
+    assert.equal(expandido(/Tienda Dos/), false);
+    assert.doesNotMatch(texto(), /Producto/);
+  });
+
+  await abrirEn(d9, /Tienda Uno/);
+  test("Comprar: al abrir una tarjeta arranca abierta su primera sección (y solo esa)", () => {
+    assert.equal(expandido(/Seccion Alfa/), true);
+    assert.equal(expandido(/Seccion Beta/), false);
+    assert.match(texto(), /Producto Alfa/);
+    assert.doesNotMatch(texto(), /Producto Beta/);
+  });
+
+  await abrirEn(d9, /Tienda Uno/, /Seccion Beta/);
+  test("Comprar: abrir otra sección cierra la anterior", () => {
+    assert.equal(expandido(/Seccion Alfa/), false);
+    assert.match(texto(), /Producto Beta/);
+    assert.doesNotMatch(texto(), /Producto Alfa/);
+  });
+
+  await abrirEn(d9, /Tienda Dos/);
+  test("Comprar: abrir otra tarjeta cierra la anterior", () => {
+    assert.equal(expandido(/Tienda Dos/), true);
+    assert.equal(expandido(/Tienda Uno/), false);
+    assert.match(texto(), /Producto Gama/);
+    assert.doesNotMatch(texto(), /Producto Beta/);
+  });
+
+  await abrirEn(d9, /Tienda Uno/);
+  test("Comprar: al volver a una tarjeta sigue abierta la sección que tenía", () => {
+    assert.equal(expandido(/Seccion Beta/), true);
+    assert.equal(expandido(/Seccion Alfa/), false);
+    assert.equal(expandido(/Tienda Dos/), false);
   });
 }
 

@@ -62,7 +62,13 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   0fr → 1fr + fundido, 220 ms; el contenido se desmonta al terminar de cerrarse) y `Giro` (la ▾
   gira a ▴); con "reducir movimiento" no hay transición. Si al cerrarse lo de arriba el título
   tocado queda tapado por el encabezado o el buscador (`data-pegajoso`), `aLaVista()` desliza la
-  página hasta mostrarlo. Comprar no cambió (sus tarjetas se compactan por su cuenta).
+  página hasta mostrarlo.
+  **Comprar, igual** (mismo pedido): una tarjeta de comercio y una sección abiertas a la vez, con la
+  sección recordada por comercio; ya no existe "Expandir/Compactar todo". Diferencias: al abrir una
+  tarjeta arranca abierta su PRIMERA sección (en Comprar se va a comprar: un toque menos; si la
+  recordada ya no tiene pendientes, también vuelve a la primera) y, mientras el usuario no tocó
+  ninguna, con pendientes en un solo comercio esa tarjeta va abierta (también si aparece con
+  "+ a Comprar"). Los tests de Comprar abren la tarjeta y la sección que miran con `abrirEn()`.
 - **Buscador de Listas** (12/09/2026): `Buscador` (input `type=search`, 44 px, sticky arriba
   de las tarjetas, cruz propia) + `buscarItems()`: desde 2 letras, sin tildes ni
   mayúsculas, por nombre o por opción de un pick. Mientras se busca, las tarjetas se
