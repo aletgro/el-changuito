@@ -1,5 +1,5 @@
 {
-  "version": "07/12/2026",
+  "version": "08/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -59,7 +59,7 @@
     }
   },
   "carnes": {
-    "f": "07/12/2026",
+    "f": "08/12/2026",
     "sucursales": 2,
     "cortes": {
       "Arañita": {
@@ -406,16 +406,15 @@
         "p": 10800,
         "n": "Chorizo De Cerdo CIUDAD DEL LAGO",
         "suc": [
-          1
+          1,
+          2
         ],
         "url": "https://www.coto.com.ar/productos/chorizo-de-cerdo-ciudad-del-lago-x-kg-/_/R-00036502-00036502-200"
       },
       "Lengua": {
         "p": 10000,
         "n": "Lengua",
-        "suc": [
-          2
-        ],
+        "suc": [],
         "url": "https://www.coto.com.ar/productos/lengua-x-kg-/_/R-00000082-00000082-200"
       },
       "Morcilla": {
@@ -425,11 +424,11 @@
         "url": "https://www.coto.com.ar/productos/morcilla-vasca-ciudad-del-lago-x-kg-/_/R-00036509-00036509-200"
       },
       "Hígado": {
-        "p": 4000,
+        "p": 2099,
         "n": "Higado",
+        "pn": 4000,
         "suc": [
-          1,
-          2
+          1
         ],
         "url": "https://www.coto.com.ar/productos/higado-x-kg-/_/R-00000029-00000029-200"
       },
@@ -458,7 +457,7 @@
     },
     "Agua mineral bidón": {
       "p": 2780,
-      "n": "2× Agua Mineralizada Sin Gas Aqva Fresh 3 Lt. · Glaciar $7.447 (+168%)",
+      "n": "2× Agua Mineralizada Sin Gas Aqva Fresh 3 Lt. · Glaciar $9.309 (+235%)",
       "url": "https://diaonline.supermercadosdia.com.ar/agua-mineralizada-sin-gas-aqva-fresh-3-lt-315147/p",
       "urls": [
         {
@@ -525,11 +524,11 @@
       ]
     },
     "Leche larga vida": {
-      "p": 1790,
-      "n": "Leche Entera DIA Larga Vida 1 Lt. · oferta -25%",
-      "url": "https://diaonline.supermercadosdia.com.ar/leche-entera-dia-larga-vida-1-lt-608/p",
-      "d": -600,
-      "dv": "27/11/2026",
+      "p": 1988,
+      "n": "Leche Entera Tregar Larga Vida 1 Lt. · 2da unidad -50% llevando 2 · oferta -25%",
+      "url": "https://diaonline.supermercadosdia.com.ar/leche-entera-tregar-larga-vida-1-lt-275781/p",
+      "d": 198,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -619,8 +618,8 @@
       ]
     },
     "Yerba 1 kg": {
-      "p": 2425,
-      "n": "Yerba Mate Suave Chamigo 1 Kg. · oferta -35% · Playadito $5.208 (+115%)",
+      "p": 3730,
+      "n": "Yerba Mate Suave Chamigo 1 Kg. · Playadito $5.208 (+40%)",
       "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-suave-chamigo-1-kg-46234/p",
       "urls": [
         {
@@ -631,8 +630,8 @@
           "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-playadito-suave-1-kg-269577/p"
         }
       ],
-      "d": -1305,
-      "dv": "02/12/2026",
+      "d": 1305,
+      "dv": "08/12/2026",
       "suc": [
         2
       ]
@@ -688,11 +687,11 @@
       ]
     },
     "Detergente líquido": {
-      "p": 1490,
-      "n": "Detergente Lavavajilla DIA Limón 750 Ml. · oferta -31%",
-      "url": "https://diaonline.supermercadosdia.com.ar/detergente-lavavajilla-dia-limon-750-ml-32828/p",
-      "d": -235,
-      "dv": "02/12/2026",
+      "p": 2090,
+      "n": "Detergente DIA Limón 300 Ml.",
+      "url": "https://diaonline.supermercadosdia.com.ar/detergente-dia-limon-300-ml-70282/p",
+      "d": 600,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -732,11 +731,11 @@
       ]
     },
     "Jabón líquido ropa": {
-      "p": 7770,
-      "n": "4× Jabón Líquido Ecovita Baja espuma 800 Ml. · oferta -25%",
-      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-ecovita-baja-espuma-800-ml-198661/p",
-      "d": -420,
-      "dv": "02/12/2026",
+      "p": 8190,
+      "n": "Jabón Líquido para Ropa Héroe Doypack 3 Lt.",
+      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-para-ropa-heroe-doypack-3-lt-273027/p",
+      "d": 420,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -774,13 +773,12 @@
       ]
     },
     "Papel higiénico": {
-      "p": 1721,
-      "n": "Papel Higiénico Higienol Fresh hoja simple 30 m 4 Ud. · 2da unidad -70 · oferta -35%",
-      "url": "https://diaonline.supermercadosdia.com.ar/papel-higienico-higienol-fresh-hoja-simple-30-m-4-ud-298664/p",
-      "d": 431,
-      "dv": "02/12/2026",
+      "p": 1791,
+      "n": "Papel Higiénico Simple Hoja Bio 30 Mts Suapel 4 Ud.",
+      "url": "https://diaonline.supermercadosdia.com.ar/papel-higienico-simple-hoja-bio-30-mts-suapel-4-ud-47867/p",
+      "d": 70,
+      "dv": "08/12/2026",
       "suc": [
-        1,
         2
       ]
     },
@@ -797,11 +795,11 @@
       ]
     },
     "Rollo de cocina": {
-      "p": 1580,
-      "n": "Rollo de Cocina 60 Paños 2 Ud. · oferta -35%",
-      "url": "https://diaonline.supermercadosdia.com.ar/rollo-de-cocina-60-panos-2-ud-74971/p",
-      "d": -6,
-      "dv": "02/12/2026",
+      "p": 1649,
+      "n": "Rollo De Cocina Golf 3 Ud. 40 Mt.",
+      "url": "https://diaonline.supermercadosdia.com.ar/rollo-de-cocina-golf-3-ud-40-mt-240098/p",
+      "d": 69,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -819,12 +817,15 @@
       ]
     },
     "Trapo de piso": {
-      "p": 2700,
-      "n": "Trapo Piso Amarillo Doble Dia 1 Ud. · oferta -25%",
-      "url": "https://diaonline.supermercadosdia.com.ar/trapo-piso-amarillo-doble-dia-1-ud-303163/p",
-      "d": 400,
-      "dv": "04/12/2026",
-      "suc": []
+      "p": 3170,
+      "n": "Trapo de Piso Rayado Dia 1 Ud. · oferta -10%",
+      "url": "https://diaonline.supermercadosdia.com.ar/trapo-de-piso-rayado-dia-1-ud-295166/p",
+      "d": 470,
+      "dv": "08/12/2026",
+      "suc": [
+        1,
+        2
+      ]
     },
     "Trapo rejilla": {
       "p": 1620,
@@ -896,22 +897,22 @@
       "suc": []
     },
     "Jugo de tomate en sachet": {
-      "p": 790,
-      "n": "Puré de Tomate Dia 520 Gr. · oferta -20%",
+      "p": 990,
+      "n": "Puré de Tomate Dia 520 Gr.",
       "url": "https://diaonline.supermercadosdia.com.ar/pure-de-tomate-dia-520-gr-34593/p",
-      "d": -200,
-      "dv": "02/12/2026",
+      "d": 200,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
       ]
     },
     "Levadura": {
-      "p": 500,
-      "n": "Levadura Fresca Amasa Facil Calsa 50 Gr. · oferta -28%",
-      "url": "https://diaonline.supermercadosdia.com.ar/levadura-fresca-amasa-facil-calsa-50-gr-26073/p",
-      "d": -45,
-      "dv": "25/11/2026",
+      "p": 545,
+      "n": "Levadura Instántanea en Sobre Mi Pan 10 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/levadura-instantanea-en-sobre-mi-pan-10-gr-62601/p",
+      "d": 45,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -927,11 +928,11 @@
       ]
     },
     "4 pilas AAA": {
-      "p": 2665,
-      "n": "Pilas Aaa Dia 4 Ud. · oferta -35%",
+      "p": 4100,
+      "n": "Pilas Aaa Dia 4 Ud.",
       "url": "https://diaonline.supermercadosdia.com.ar/pilas-aaa-dia-4-ud-296048/p",
-      "d": 3,
-      "dv": "04/12/2026",
+      "d": 1435,
+      "dv": "08/12/2026",
       "suc": [
         1,
         2
@@ -1084,7 +1085,9 @@
       "p": 2130,
       "n": "Sémola De Trigo Pureza 500g",
       "url": "https://www.coto.com.ar/productos/semola-de-trigo-pureza-500g-/_/R-00591027-00591027-200",
-      "suc": [],
+      "suc": [
+        2
+      ],
       "d": 100,
       "dv": "18/11/2026"
     },
@@ -1593,13 +1596,13 @@
       }
     },
     "Cebolla": {
-      "p": 1590,
-      "n": "Cebolla Elegida Premium · $1.590/kg · DIA",
-      "s": "dia",
+      "p": 1999,
+      "n": "Cebolla A Granel · $1.999/kg · COTO",
+      "s": "coto",
       "u": "kg",
-      "url": "https://diaonline.supermercadosdia.com.ar/cebolla-elegida-premium-x-kg-90141/p",
-      "d": -700,
-      "dv": "02/12/2026",
+      "url": "https://www.coto.com.ar/productos/cebolla-a-granel-x-kg-/_/R-00000602-00000602-200",
+      "d": 409,
+      "dv": "08/12/2026",
       "mc": {
         "p": 683,
         "f": "04/12/2026"
@@ -1654,13 +1657,13 @@
       }
     },
     "Papa": {
-      "p": 2290,
-      "n": "Papa Negra · $2.290/kg · DIA",
-      "s": "dia",
+      "p": 2499,
+      "n": "Papa Blanca . · $2.499/kg · COTO",
+      "s": "coto",
       "u": "kg",
-      "url": "https://diaonline.supermercadosdia.com.ar/papa-negra-x-kg-90094/p",
-      "d": 81,
-      "dv": "04/12/2026",
+      "url": "https://www.coto.com.ar/productos/papa-blanca-xkg-/_/R-00000695-00000695-200",
+      "d": 209,
+      "dv": "08/12/2026",
       "mc": {
         "p": 533,
         "f": "04/12/2026"
@@ -1692,13 +1695,13 @@
       }
     },
     "Zanahoria": {
-      "p": 1390,
-      "n": "Zanahoria · $1.390/kg · DIA",
-      "s": "dia",
+      "p": 1599,
+      "n": "Zanahoria Seleccion · $1.599/kg · COTO",
+      "s": "coto",
       "u": "kg",
-      "url": "https://diaonline.supermercadosdia.com.ar/zanahoria-x-kg-90122/p",
-      "d": 31,
-      "dv": "07/12/2026",
+      "url": "https://www.coto.com.ar/productos/zanahoria-seleccion-xkg-/_/R-00000686-00000686-200",
+      "d": 209,
+      "dv": "08/12/2026",
       "mc": {
         "p": 817,
         "f": "04/12/2026"
@@ -1721,10 +1724,10 @@
           }
         },
         "Arándanos": {
-          "p": 18320,
-          "s": "dia",
+          "p": 27992,
+          "s": "coto",
           "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/arandanos-125-gr-261379/p",
+          "url": "https://www.coto.com.ar/productos/arandano-bja-125-gr-/_/R-00030401-00030401-200",
           "mc": {
             "p": 18889,
             "f": "04/12/2026"
@@ -1787,10 +1790,10 @@
           "url": "https://www.coto.com.ar/productos/higo-negro-xkg-/_/R-00064953-00064953-200"
         },
         "Kiwi": {
-          "p": 9998,
+          "p": 8999,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/kiwi-haywa-mono-azul-500g-/_/R-00498828-00498828-200",
+          "url": "https://www.coto.com.ar/productos/kiwi-producto-espec-xkg-/_/R-00035111-00035111-200",
           "mc": {
             "p": 5760,
             "f": "04/12/2026"
@@ -1868,7 +1871,7 @@
           }
         },
         "Pomelo": {
-          "p": 1390,
+          "p": 1690,
           "s": "dia",
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/pomelo-x-kg-90115/p",
@@ -1915,8 +1918,8 @@
       "dv": "04/12/2026"
     },
     "Solo ensalada": {
-      "p": 2899,
-      "n": "la más barata hoy: Lechuga ($2.899/kg, COTO) · 6/6 con precio",
+      "p": 2499,
+      "n": "la más barata hoy: Lechuga ($2.499/kg, COTO) · 6/6 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
@@ -1941,10 +1944,10 @@
           }
         },
         "Lechuga": {
-          "p": 2899,
+          "p": 2499,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
+          "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
           "mc": {
             "p": 1222,
             "f": "04/12/2026"
@@ -1981,9 +1984,9 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
-      "d": 945,
-      "dv": "07/12/2026"
+      "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
+      "d": -400,
+      "dv": "08/12/2026"
     },
     "Estructurales": {
       "p": 1299,
@@ -2312,12 +2315,14 @@
       "dv": "25/11/2026"
     },
     "Caballa en lata": {
-      "p": 3699,
-      "n": "Caballa Natural Pennisi 380 Grm · $9.734/kg",
+      "p": 7800,
+      "n": "Caballa Natural Pennisi 380 Grm · $20.526/kg",
       "url": "https://www.coto.com.ar/productos/caballa-natural-pennisi-380-grm-/_/R-00004015-00004015-200",
-      "suc": [],
-      "d": -813,
-      "dv": "07/12/2026"
+      "suc": [
+        1
+      ],
+      "d": 4101,
+      "dv": "08/12/2026"
     }
   }
 }
