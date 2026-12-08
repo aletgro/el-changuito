@@ -2025,7 +2025,7 @@ function buscarItems(stores, q) {
 
 function Buscador({ q, setQ }) {
   return (
-    <div style={{ position: "sticky", top: 0, zIndex: 5, background: "#F4F5F1", padding: "4px 0 8px" }}>
+    <div data-pegajoso style={{ position: "sticky", top: 0, zIndex: 5, background: "#F4F5F1", padding: "4px 0 8px" }}>
       <div style={{ position: "relative" }}>
         <span aria-hidden="true" style={{ position: "absolute", left: 14, top: 0, height: 44, display: "flex", alignItems: "center", fontSize: 16 }}>🔍</span>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en todas las listas" aria-label="Buscar producto"
@@ -2124,9 +2124,68 @@ function DtosEditor({ store, cfg, propio, onGuardar, onReset }) {
   );
 }
 
+/* Despliegue animado (pedido 07/12/2026): la altura va de 0 al contenido con grid-template-rows
+   (0fr → 1fr) y un fundido; el contenido se monta al abrir y se desmonta cuando terminó de cerrarse
+   (con un timeout, no con transitionend: con "reducir movimiento" no hay transición y nunca llegaría).
+   Ya abierto, deja de recortar (overflow visible) para no cortar sombras ni el foco de los inputs. */
+const DUR_DESPLIEGUE = 220;
+const sinMovimiento = () => { try { return !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; } catch { return false; } };
+function Desplegable({ abierto, children }) {
+  const [montado, setMontado] = useState(abierto);
+  const [expandido, setExpandido] = useState(abierto);
+  const [quieto, setQuieto] = useState(abierto);
+  useEffect(() => {
+    let raf = 0, t = 0;
+    if (abierto) {
+      setMontado(true);
+      // dos cuadros: el primero pinta la altura 0, el segundo dispara la transición
+      raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setExpandido(true)); });
+      t = setTimeout(() => setQuieto(true), DUR_DESPLIEGUE + 40);
+    } else {
+      setQuieto(false);
+      setExpandido(false);
+      t = setTimeout(() => setMontado(false), DUR_DESPLIEGUE + 40);
+    }
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+  }, [abierto]);
+  if (!montado && !abierto) return null;
+  return (
+    <div className="desplegable" data-abierto={expandido ? "1" : "0"} data-quieto={quieto ? "1" : "0"}>
+      <div className="desplegable-in">{children}</div>
+    </div>
+  );
+}
+// Flecha ▾ que gira a ▴ al abrir
+const Giro = ({ abierto, style }) => <span className="giro" data-abierto={abierto ? "1" : "0"} aria-hidden="true" style={style}>▾</span>;
+
+/* Al abrir una tienda o categoría se cierra la de arriba y lo tocado sube: si su título quedó
+   tapado por el encabezado o el buscador (pegajosos), se desliza hasta que se vea. */
+function aLaVista(el) {
+  if (!el) return;
+  setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    if (!r.height) return; // sin layout (jsdom): nada que acomodar
+    const techo = Math.max(0, ...[...document.querySelectorAll("header, [data-pegajoso]")].map((x) => x.getBoundingClientRect().bottom));
+    if (r.top < techo + 4) window.scrollBy({ top: r.top - techo - 8, behavior: sinMovimiento() ? "auto" : "smooth" });
+  }, DUR_DESPLIEGUE + 40);
+}
+
 function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPropios = {}, setDtoStore = () => {}, carnes = null }) {
-  const [open, setOpen] = useState({});
-  const [secClosed, setSecClosed] = useState({});
+  // UNA tienda abierta a la vez y, dentro de cada tienda, UNA categoría (pedido 07/12/2026). La
+  // categoría se recuerda por tienda: al cerrar la tienda y volver a abrirla, sigue abierta la de antes.
+  const [tienda, setTienda] = useState(null);
+  const [secDe, setSecDe] = useState({});
+  const titulos = useRef({});
+  const abrirTienda = (id) => {
+    const abre = tienda !== id;
+    setTienda(abre ? id : null);
+    if (abre) aLaVista(titulos.current[id]);
+  };
+  const abrirSec = (storeId, secId) => {
+    const abre = secDe[storeId] !== secId;
+    setSecDe((p) => ({ ...p, [storeId]: abre ? secId : null }));
+    if (abre) aLaVista(titulos.current[storeId + ":" + secId]);
+  };
   const [confirmReset, setConfirmReset] = useState(false);
   const [q, setQ] = useState("");
   const buscando = normTxt(q).length >= 2;
@@ -2179,10 +2238,11 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
       {stores.map((store) => {
         const total = store.sections.reduce((a, s) => a + s.items.length, 0);
         const pending = store.sections.reduce((a, s) => a + s.items.filter((i) => !i.have).length, 0);
-        const isOpen = !!open[store.id];
+        const isOpen = tienda === store.id;
         return (
           <section key={store.id} className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: `6px solid ${store.color}` }}>
-            <button onClick={() => setOpen((p) => ({ ...p, [store.id]: !isOpen }))} className="w-full flex items-center justify-between px-4 py-3 text-left">
+            <button ref={(el) => { titulos.current[store.id] = el; }} onClick={() => abrirTienda(store.id)} aria-expanded={isOpen}
+              className="w-full flex items-center justify-between px-4 py-3 text-left">
               <div className="flex items-center gap-2">
                 <span style={{ fontSize: 18 }}>{store.emoji}</span>
                 <span className="font-semibold uppercase" style={{ color: "#2B2620", letterSpacing: "0.06em", fontFamily: "Futura, 'Trebuchet MS', 'Century Gothic', sans-serif" }}>{store.name}</span>
@@ -2192,22 +2252,22 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                   <span className="text-xs" style={{ color: "#A39B89" }}>{total} ítems</span>
                 )}
               </div>
-              <span style={{ color: "#A39B89" }}>{isOpen ? "▴" : "▾"}</span>
+              <Giro abierto={isOpen} style={{ color: "#A39B89" }} />
             </button>
-            {isOpen ? (
+            <Desplegable abierto={isOpen}>
               <div className="px-4 pb-3">
                 {store.note ? <p className="text-xs italic mb-2" style={{ color: "#A39B89" }}>{store.note}</p> : null}
                 <DtosEditor store={store} cfg={descuentos[store.id]} propio={!!dtosPropios[store.id]}
                   onGuardar={(promos) => setDtoStore(store.id, promos)} onReset={() => setDtoStore(store.id, null)} />
                 {store.sections.map((sec) => {
                   const sk = store.id + ":" + sec.id;
-                  // Secciones cerradas por default
-                  const secIsClosed = secClosed[sk] === undefined ? true : !!secClosed[sk];
+                  // Cerradas por default; abierta solo la que se eligió en esta tienda
+                  const secIsClosed = secDe[store.id] !== sec.id;
                   const secPending = sec.items.filter((i) => !i.have).length;
                   return (
                     <div key={sec.id} className="pt-1 pb-2">
-                      <button
-                        onClick={() => setSecClosed((p) => ({ ...p, [sk]: !secIsClosed }))}
+                      <button ref={(el) => { titulos.current[sk] = el; }} aria-expanded={!secIsClosed}
+                        onClick={() => abrirSec(store.id, sec.id)}
                         className="w-full flex items-center justify-between py-2 select-none"
                         style={{ borderBottom: "1px dashed #EDE8DC" }}
                       >
@@ -2219,10 +2279,10 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                           {secIsClosed ? (
                             <span className="text-xs" style={{ color: "#C9C2B2" }}>{sec.items.length} ítems</span>
                           ) : null}
-                          <span className="text-xs" style={{ color: "#C9C2B2" }}>{secIsClosed ? "▾" : "▴"}</span>
+                          <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />
                         </span>
                       </button>
-                      {!secIsClosed ? (
+                      <Desplegable abierto={!secIsClosed}>
                         <div>
                           {sec.banner === "carne" ? <CarneBanner month={month} /> : null}
                           {sec.items.map((it) => (
@@ -2234,12 +2294,12 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                             </DisplayRow>
                           ))}
                         </div>
-                      ) : null}
+                      </Desplegable>
                     </div>
                   );
                 })}
               </div>
-            ) : null}
+            </Desplegable>
           </section>
         );
       })}

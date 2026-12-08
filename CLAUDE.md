@@ -55,6 +55,14 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   menos) y 40 px de alto; nav inferior y `main` con `env(safe-area-inset-bottom)`;
   feedback al presionar con la clase `presionable`; grises de texto interactivo
   `#8A8170` (el `#A39B89` es solo decorativo).
+- **Listas: una tienda y una categoría a la vez** (pedido 07/12/2026): abrir una tienda cierra la
+  que estaba abierta, y dentro de una tienda abrir una categoría cierra la otra (`tienda` y `secDe`
+  en `ListsView`). La categoría abierta se RECUERDA por tienda: al cerrar la tienda y volver a
+  abrirla sigue abierta la de antes. Animado con `Desplegable` (altura por `grid-template-rows`
+  0fr → 1fr + fundido, 220 ms; el contenido se desmonta al terminar de cerrarse) y `Giro` (la ▾
+  gira a ▴); con "reducir movimiento" no hay transición. Si al cerrarse lo de arriba el título
+  tocado queda tapado por el encabezado o el buscador (`data-pegajoso`), `aLaVista()` desliza la
+  página hasta mostrarlo. Comprar no cambió (sus tarjetas se compactan por su cuenta).
 - **Buscador de Listas** (12/09/2026): `Buscador` (input `type=search`, 44 px, sticky arriba
   de las tarjetas, cruz propia) + `buscarItems()`: desde 2 letras, sin tildes ni
   mayúsculas, por nombre o por opción de un pick. Mientras se busca, las tarjetas se
@@ -134,7 +142,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v38**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v39**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.

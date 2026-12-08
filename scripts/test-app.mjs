@@ -1479,4 +1479,67 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   assert.doesNotMatch(texto, /mínimo|tope/);
 });
 
+/* ---------- Listas: una tienda y una categoría abiertas a la vez (07/12/2026) ----------
+   La categoría abierta se recuerda por tienda: cerrar la tienda y volver a abrirla la deja como estaba.
+   Lo que se cierra queda montado mientras dura la animación: se espera antes de mirar el texto. */
+{
+  const d7 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const itx = (id, name) => ({ id, name, note: "", spec: "", have: true });
+  d7.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
+    { id: "t1", name: "Tienda Uno", emoji: "🅰️", color: "#3E8914", note: "", sections: [
+      { id: "a", name: "Seccion Alfa", items: [itx("a1", "Producto Alfa")] },
+      { id: "b", name: "Seccion Beta", items: [itx("b1", "Producto Beta")] },
+    ] },
+    { id: "t2", name: "Tienda Dos", emoji: "🅱️", color: "#D7263D", note: "", sections: [
+      { id: "g", name: "Seccion Gama", items: [itx("g1", "Producto Gama")] },
+    ] },
+  ] }));
+  d7.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  d7.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d7.window);
+  const doc = d7.window.document;
+  const boton = (re) => [...doc.querySelectorAll("button")].find((b) => re.test(b.textContent));
+  const abierto = (re) => boton(re)?.getAttribute("aria-expanded") === "true";
+  const tocar = async (re) => { boton(re).click(); await new Promise((r) => setTimeout(r, 400)); }; // > animación (220 ms)
+  const texto = () => doc.body.textContent;
+
+  await tocar(/^📋Listas$/);
+  await tocar(/Tienda Uno/);
+  await tocar(/Seccion Alfa/);
+  test("Listas: abrir una tienda y una categoría muestra sus ítems", () => {
+    assert.ok(abierto(/Tienda Uno/) && abierto(/Seccion Alfa/));
+    assert.match(texto(), /Producto Alfa/);
+  });
+
+  await tocar(/Seccion Beta/);
+  test("Listas: abrir otra categoría de la misma tienda cierra la anterior", () => {
+    assert.ok(abierto(/Seccion Beta/));
+    assert.ok(!abierto(/Seccion Alfa/));
+    assert.match(texto(), /Producto Beta/);
+    assert.doesNotMatch(texto(), /Producto Alfa/);
+  });
+
+  await tocar(/Tienda Dos/);
+  test("Listas: abrir otra tienda cierra la anterior (con sus categorías)", () => {
+    assert.ok(abierto(/Tienda Dos/));
+    assert.ok(!abierto(/Tienda Uno/));
+    assert.doesNotMatch(texto(), /Seccion Beta|Producto Beta/);
+    assert.match(texto(), /Seccion Gama/);
+  });
+
+  await tocar(/Tienda Uno/);
+  test("Listas: al volver a abrir una tienda sigue abierta la categoría que tenía", () => {
+    assert.ok(abierto(/Tienda Uno/) && !abierto(/Tienda Dos/));
+    assert.ok(abierto(/Seccion Beta/) && !abierto(/Seccion Alfa/));
+    assert.match(texto(), /Producto Beta/);
+  });
+
+  await tocar(/Seccion Beta/);
+  await tocar(/Tienda Uno/);
+  test("Listas: tocar lo abierto lo cierra (tienda y categoría)", () => {
+    assert.ok(!abierto(/Tienda Uno/) && !abierto(/Tienda Dos/));
+    assert.doesNotMatch(texto(), /Seccion Alfa|Seccion Beta|Seccion Gama/);
+  });
+}
+
 console.log(`\n${pasan} tests de app OK`);
