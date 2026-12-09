@@ -87,10 +87,10 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   culinarios (sal, azúcar, aceites, vinagres, harinas) van SIN marca, como lo fuera de temporada.
   La tabla `NOVA` en `src/app.jsx` va por nombre exacto (es vista: no se guarda ni migra; si se
   renombra un ítem, actualizarla). Decisiones del usuario: ultra = papas fritas, caldo en cubos,
-  pan rallado, copos de maíz (los Granix: azúcar, malta, lecitina), salsa de pescado (lleva INS
-  621) y proteína en polvo (por las dudas) · proc = latas, extracto y puré de tomate, aceitunas,
-  quesos y salsa de soja · crema de El Puente y aceto Millán = natural · fiambre sin marca
-  (cambia cada vez).
+  pan rallado, copos de maíz (los Granix: azúcar, malta, lecitina) y proteína en polvo (por las
+  dudas) · proc = latas, extracto y puré de tomate, aceitunas, quesos y las salsas de pescado
+  (Squid: anchoa, sal, azúcar; la He Shun Yuan de antes llevaba INS 621 y era ultra) y de soja
+  (Kikkoman) · crema de El Puente y aceto Millán = natural · fiambre sin marca (cambia cada vez).
 
 ## Comandos
 
@@ -157,10 +157,15 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    gustó encontrarse el asado marcado por default). v26 reconoce su ítem por `dyn:"carne"` · v28
    "Cortes vacunos recomendados" (nombre de un build intermedio del 05/12/2026) → "Vaca", y ahí
    `sel` se limpia UNA vez (ese build preelegía el asado) · v29 el pick "Achura" de COTO/Carnicería
-   suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte).
+   suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte) ·
+   v30 nace Otros lugares/"Asia Oriental" (en el lugar de "Tienda Nova", que se borra si queda vacía; si
+   no estaba, después de Laur) con "Salsa de pescado Squid 300 ml" (era "Salsa de pescado", la He Shun
+   Yuan de New Garden, en Dietética/Muy duraderos) y "Salsa de soja Kikkoman 500 ml" (era "Salsa de soja
+   Lee Kum Kee premium" de Tienda Nova): conservan id, estado y nota (menos "La compramos en New
+   Garden"); el precio viejo se borra, era otro producto.
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v41**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v42**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -462,7 +467,8 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   (`/wp-json/wc/store/v1/products?search=...`; los productos variables llevan otra
   llamada `?type=variation&parent=ID` y el PESO se junta desde el padre), con
   newgarden.com.ar (Magento, POST GraphQL a `/graphql`) como RESPALDO cuando FA no
-  tiene el producto; `fuente:"ng"` busca solo ahí (Salsa de pescado). Las notas de lo
+  tiene el producto; `fuente:"ng"` busca solo ahí (hoy nadie lo usa: la salsa de pescado se
+  mudó a Asia Oriental el 09/12/2026). Las notas de lo
   que sale del respaldo terminan en "· New Garden". Precios SOLO DE REFERENCIA: el
   usuario compra en dietéticas de barrio sin página. Criterio `cercano` en `elegir()`:
   cantidad del usuario × $/kg del paquete de tamaño más parecido (bandas de similitud;
@@ -481,9 +487,12 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
 - Otros lugares (`ITEMS_OTROS`): Carmín salió el 12/09/2026 (los hongos pasaron a
   "Champiñones en lata" de COTO); la búsqueda TiendaNube con `base` + `qs`
   (`paresDesdeTiendaNube`) sigue disponible en `preciosOtros()` para otro comercio.
-  Laur y Tienda Nova (TiendaNube) con página de producto FIJA (`url`) → `productoDePagina()`
-  lee el bloque de analytics (`"item_name":"...","price":N`); el `must` verifica que
-  la página siga siendo el producto correcto, si no queda el precio anterior.
+  Laur y Asia Oriental (TiendaNube) con página de producto FIJA (`url`) → `productoDePagina()`
+  lee el bloque de analytics (`"item_name":"...","price":N`); el `must` (y `reject`) verifica que
+  la página siga siendo el producto correcto, si no queda el precio anterior; `enPagina` exige
+  además algo en el HTML (la marca, cuando el nombre no la dice: la Squid se publica "SALSA DE
+  PESCADO 300 ML."). Si todas las variantes del producto principal (`data-variants`) dicen
+  `available: false`, el precio sale igual con "· SIN STOCK hoy" (`sinStockDePagina()`).
   `precioDePagina()` arma el precio; con `transferencia: true` (todo Laur, pedido 01/12/2026:
   el usuario paga por transferencia) aplica el % que la PROPIA página anuncia en el bloque de
   medios de pago de TiendaNube ("15% de descuento pagando con Transferencia o depósito
@@ -583,13 +592,18 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   a propósito: al marcarlo comprado la app pregunta cuánto pagó (`askPrice`, desde
   11/08/2026) y guarda historial para comparar; el robot nunca escribe ese nombre,
   así que el precio pagado no se pisa. "Té a elección" excluido (askSpec
-  variable). Piñones (ítem nuevo, migración v6) y Salsa de pescado (mudada a
-  Dietética/Muy duraderos por migración v7) salen de New Garden.
+  variable). Piñones (ítem nuevo, migración v6) sale de New Garden. La Salsa de pescado
+  estuvo en Dietética/Muy duraderos (v7) hasta el 09/12/2026: ahora es la Squid de Asia Oriental.
 - **Otros lugares (ANDANDO desde 09/08/2026)**: Laur (páginas fijas elegidas por el usuario,
   -15% por transferencia aplicado): Aceite de oliva Laur 500 ml (Virgen Extra, la de vidrio) ·
   vinagres Lucaévivo de manzana, de vino blanco y de vino tinto (la botella suelta, no la caja
-  x3; Laur no publica el tamaño) · Aceto balsámico Millán 2 L (el BIDÓN, pedido 01/12/2026) desde Laur (laurbuenosaires.com; hasta el 01/12/2026 era la botella de 250 ml de BonVino; el nombre cambió para que el salto de precio no saliera como suba) · Salsa de soja Lee Kum Kee
-  premium desde Tienda Nova (páginas de producto fijas: si cambian la URL, avisar).
+  x3; Laur no publica el tamaño) · Aceto balsámico Millán 2 L (el BIDÓN, pedido 01/12/2026) desde Laur (laurbuenosaires.com; hasta el 01/12/2026 era la botella de 250 ml de BonVino; el nombre cambió para que el salto de precio no saliera como suba).
+  **Asia Oriental** (pedido 09/12/2026; supermercado del barrio chino de Belgrano,
+  asiabaires.mitiendanube.com, sin dto por transferencia): "Salsa de pescado Squid 300 ml" (procesada:
+  anchoa, sal y azúcar, sin glutamato; reemplaza a la He Shun Yuan de New Garden, que llevaba INS 621 y
+  costaba el triple por litro) y "Salsa de soja Kikkoman 500 ml" (reemplaza a la Lee Kum Kee de Tienda
+  Nova; Asia Oriental la rotula "500 GR."; el 09/12/2026 figuraba sin stock). Páginas de producto fijas:
+  si cambian la URL, avisar.
 - **Verdulería (referencia DIA/COTO desde 09/2026)**: el usuario compra en la verdulería
   de barrio; la referencia es el más barato entre DIA y COTO para cada verdura/fruta
   (`preciosVerdu()`: 10 ítems fijos + las 57 opciones de los picks, `VERDU_SIMPLES` /

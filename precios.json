@@ -1375,13 +1375,6 @@
       "n": "Chaucha de Vainilla x 1 unidad · New Garden",
       "url": "https://newgarden.com.ar/chaucha-de-vainilla-x-1-unidad.html"
     },
-    "Salsa de pescado": {
-      "p": 5400,
-      "n": "Salsa de Pescado He Shun Yuan 150 ml · New Garden",
-      "url": "https://newgarden.com.ar/salsa-de-pescado-he-shun-yuan-150-ml.html",
-      "d": -200,
-      "dv": "04/09/2026"
-    },
     "Anís 20 g": {
       "p": 560,
       "n": "20 g de Anis en Grano 100 Gr · $28.000/kg · New Garden",
@@ -1558,13 +1551,6 @@
       "p": 6290,
       "n": "Vinagre de vino tinto LUCAéVIVO · -15% por transferencia (lista $7.400)",
       "url": "https://www.laurbuenosaires.com/productos/vinagre-de-vino-tinto-lucaevivo/"
-    },
-    "Salsa de soja Lee Kum Kee premium": {
-      "p": 11600,
-      "n": "Lee Kum Kee Salsa de Soja Premium 500ml",
-      "url": "https://www.tiendanova.com/productos/lee-kum-kee-salsa-de-soja-premium-500ml/",
-      "d": 1100,
-      "dv": "04/12/2026"
     },
     "Salmón": {
       "p": 98000,
@@ -2325,6 +2311,16 @@
       ],
       "d": 4101,
       "dv": "08/12/2026"
+    },
+    "Salsa de pescado Squid 300 ml": {
+      "p": 3800,
+      "n": "SALSA DE PESCADO 300 ML.",
+      "url": "https://asiabaires.mitiendanube.com/productos/salsa-de-pescado-300-ml/"
+    },
+    "Salsa de soja Kikkoman 500 ml": {
+      "p": 8500,
+      "n": "SALSA DE SOJA KIKKOMAN 500 GR. · SIN STOCK hoy",
+      "url": "https://asiabaires.mitiendanube.com/productos/salsa-de-soja-kikkoman-500-ml/"
     }
   }
 }

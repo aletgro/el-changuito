@@ -39,6 +39,7 @@ dom.window.localStorage.setItem("el-changuito-v1", JSON.stringify({
         { id: "o2", name: "New Garden", items: [{ id: "n1", name: "Salsa de pescado", note: "", spec: "", have: true }] },
         { id: "o4", name: "Esquina de las Aceitunas", items: [{ id: "ac1", name: "Aceitunas", note: "", spec: "", have: false }] },
         { id: "o3", name: "BonVino", items: [{ id: "b1", name: "Aceto balsámico Millán", note: "nota aceto", spec: "", have: true, price: 8640, priceNote: "Aceto Balsamico Millan", priceD: 2400, priceV: "30/11/2026" }] },
+        { id: "o5", name: "Tienda Nova", items: [{ id: "lk1", name: "Salsa de soja Lee Kum Kee premium", note: "nota soja", spec: "", have: false, price: 11600, priceNote: "Lee Kum Kee Salsa de Soja Premium 500ml", priceD: 1100, priceV: "04/12/2026" }] },
       ],
     },
     {
@@ -385,16 +386,37 @@ test("v24: Laur suma el aceite de oliva (antes del aceto) y los tres vinagres (d
   assert.equal(new Set(laur.items.map((it) => it.id)).size, 5, "ids únicos");
 });
 
-test("v7: la salsa de pescado se mudó a Dietética/Muy duraderos y la sección New Garden desapareció", () => {
+test("v7 + v30: la salsa de pescado (vieja, en Otros/New Garden) termina en Otros/Asia Oriental como la Squid; New Garden desapareció", () => {
   const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
-  const diet = data.stores.find((s) => s.id === "diet");
-  const md = diet.sections.find((sec) => sec.name === "Muy duraderos");
-  const salsas = md.items.filter((it) => it.name === "Salsa de pescado");
-  assert.equal(salsas.length, 1, "la salsa debería estar una sola vez en Muy duraderos");
-  assert.equal(salsas[0].have, true, "conserva su estado");
+  const todos = data.stores.flatMap((s) => s.sections.flatMap((sec) => sec.items));
+  assert.ok(!todos.some((it) => it.name === "Salsa de pescado"), "el nombre viejo no queda en ningún lado");
+  const md = data.stores.find((s) => s.id === "diet").sections.find((sec) => sec.name === "Muy duraderos");
+  assert.ok(md, "Muy duraderos sigue (tiene la chía)");
   const otros = data.stores.find((s) => s.id === "otros");
   assert.ok(!otros.sections.some((sec) => sec.name === "New Garden"), "la sección New Garden vacía se elimina");
-  assert.ok(!otros.sections.some((sec) => sec.items.some((it) => it.name === "Salsa de pescado")), "no queda duplicada en Otros lugares");
+  const asia = otros.sections.find((sec) => sec.name === "Asia Oriental");
+  const squid = asia.items.filter((it) => it.name === "Salsa de pescado Squid 300 ml");
+  assert.equal(squid.length, 1);
+  assert.equal(squid[0].id, "n1", "conserva el id");
+  assert.equal(squid[0].have, true, "conserva su estado");
+  assert.equal(squid[0].note, "", "la nota «La compramos en New Garden» ya no vale");
+});
+
+test("v30: la Lee Kum Kee de Tienda Nova pasa a Kikkoman 500 ml en Asia Oriental (mismo lugar), sin el precio viejo; Tienda Nova vacía se borra", () => {
+  const data = JSON.parse(dom.window.localStorage.getItem("el-changuito-v1"));
+  const otros = data.stores.find((s) => s.id === "otros");
+  assert.ok(!otros.sections.some((sec) => sec.name === "Tienda Nova"));
+  const nombres = otros.sections.map((sec) => sec.name);
+  assert.equal(nombres[nombres.indexOf("Laur") + 1], "Asia Oriental", "queda donde estaba Tienda Nova (justo después de Laur en estos datos)");
+  const asia = otros.sections.find((sec) => sec.name === "Asia Oriental");
+  assert.deepEqual(asia.items.map((it) => it.name), ["Salsa de pescado Squid 300 ml", "Salsa de soja Kikkoman 500 ml"]);
+  const soja = asia.items[1];
+  assert.equal(soja.id, "lk1");
+  assert.equal(soja.have, false, "sigue por comprar");
+  assert.equal(soja.note, "nota soja");
+  assert.equal(soja.price, 0, "el precio era de otra salsa");
+  assert.ok(!soja.priceD, "sin flecha de variación heredada");
+  assert.ok(!data.stores.flatMap((s) => s.sections.flatMap((sec) => sec.items)).some((it) => it.name === "Salsa de soja Lee Kum Kee premium"));
 });
 
 /* ---------- Listas: buscador ---------- */
@@ -1712,6 +1734,23 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   test("NOVA en Listas: Aceitunas con P y la crema (natural) sin marca", () => {
     assert.equal(marcaDe("Aceitunas"), "P");
     assert.equal(marcaDe("Crema"), null);
+  });
+}
+
+/* ---------- v30 idempotente: recargar la app con lo ya migrado no duplica nada ---------- */
+{
+  const guardado = dom.window.localStorage.getItem("el-changuito-v1");
+  const dr = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  dr.window.localStorage.setItem("el-changuito-v1", guardado);
+  dr.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  dr.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(dr.window);
+  await new Promise((r) => setTimeout(r, 300));
+  test("v30 es idempotente: al recargar, Asia Oriental sigue con sus dos salsas una sola vez", () => {
+    const otros = JSON.parse(dr.window.localStorage.getItem("el-changuito-v1")).stores.find((s) => s.id === "otros");
+    assert.equal(otros.sections.filter((sec) => sec.name === "Asia Oriental").length, 1);
+    const asia = otros.sections.find((sec) => sec.name === "Asia Oriental");
+    assert.deepEqual(asia.items.map((it) => it.id), ["n1", "lk1"]);
   });
 }
 

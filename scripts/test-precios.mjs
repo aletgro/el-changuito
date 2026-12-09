@@ -8,7 +8,7 @@ import {
   parseQty, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
   ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog, leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
-  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
+  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, sinStockDePagina, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, catCoto, esDeVerduleria, VERDU_SIMPLES, VERDU_PICKS, MC_VERDU, mcParaVerdu, aplicarMC,
 } from "./actualizar-precios.mjs";
 
@@ -940,15 +940,8 @@ test("Piñones: referencia del paquete de 50 g, no el kilo", () => {
   assert.equal(el.p, 6500);
 });
 
-test("Salsa de pescado: se busca solo en New Garden y vale el precio de la botella", () => {
-  const item = itemDiet("Salsa de pescado");
-  assert.equal(item.fuente, "ng");
-  const el = elegir(item, [
-    { nombre: "Salsa de Pescado He Shun Yuan 150 ml", precio: 5600, lista: 5600 },
-    { nombre: "Aceite De Pescado Con Omega 3 Natufarma x 60 Capsulas", precio: 26700, lista: 26700 },
-  ]);
-  assert.equal(el.p, 5600);
-  assert.match(el.n, /He Shun Yuan/);
+test("Salsa de pescado: ya no se busca en la dietética (es la Squid de Asia Oriental, 09/12/2026)", () => {
+  assert.equal(itemDiet("Salsa de pescado"), undefined);
 });
 
 test("Laurel: 25 g de referencia desde el paquete de 100 g", () => {
@@ -1421,7 +1414,7 @@ test("mejorVerdura: gana el más barato entre DIA y COTO, y un COTO absurdo (<40
   assert.equal(mejorVerdura("Cebolla", null, null), null);
 });
 
-/* ---------- Otros lugares (Carmín / Laur / Tienda Nova) ---------- */
+/* ---------- Otros lugares (Carmín / Laur / Asia Oriental) ---------- */
 test("paresDesdeTiendaNube: productos desde JSON-LD (ItemList y Product sueltos)", () => {
   const html = `<script type="application/ld+json">{"@type":"ItemList","itemListElement":[
     {"@type":"ListItem","item":{"@type":"Product","name":"MIX DE HONGOS IQF (500G) - BIOMAC","offers":{"price":7702.39}}},
@@ -1489,11 +1482,36 @@ test("Laur: -15% pagando por transferencia, leído de la propia página (bloque 
   // Si Laur deja de anunciar el dto, vuelve al precio de lista (sin nota de transferencia)
   assert.deepEqual(precioDePagina(item("Vinagre de manzana Lucaévivo"), `x{"item_name":"Vinagre de manzana LUCAéVIVO","price":7400}x`),
     { p: 7400, n: "Vinagre de manzana LUCAéVIVO", url: "https://www.laurbuenosaires.com/productos/vinagre-de-manzana-lucaevivo/" });
-  // La caja x3 o el otro vinagre no pasan por la botella pedida; Tienda Nova no lleva el dto de Laur
+  // La caja x3 o el otro vinagre no pasan por la botella pedida
   assert.equal(precioDePagina(item("Vinagre de manzana Lucaévivo"), html("Vinagres LUCAéVIVO", 22000)), null);
   assert.equal(precioDePagina(item("Vinagre de vino blanco Lucaévivo"), html("Vinagre de vino tinto LUCAéVIVO", 7400)), null);
   assert.equal(precioDePagina(item("Aceite de oliva Laur 500 ml"), html("Laur Virgen Extra 1L Sin Tacc Aceite de Oliva", 30000)), null);
-  assert.equal(precioDePagina(item("Salsa de soja Lee Kum Kee premium"), html("Lee Kum Kee Salsa de Soja Premium 500ml", 10500)).p, 10500);
+});
+
+test("Asia Oriental: Squid 300 ml y Kikkoman 500 ml por página fija, sin dto de transferencia; sin stock se avisa (09/12/2026)", () => {
+  const item = (n) => ITEMS_OTROS.find((i) => i.name === n);
+  const pescado = item("Salsa de pescado Squid 300 ml");
+  const soja = item("Salsa de soja Kikkoman 500 ml");
+  assert.ok(pescado && soja);
+  assert.ok(!pescado.transferencia && !soja.transferencia);
+  assert.equal(item("Salsa de soja Lee Kum Kee premium"), undefined);
+  // Tal cual sirve la página TiendaNube: analytics + variantes del producto principal (escapadas en el atributo)
+  const variantes = (disp) => `<div data-variants="${JSON.stringify([{ product_id: 1, price_number: 3800, stock: disp ? 27 : 0, available: disp }]).replace(/"/g, "&quot;")}"></div>`;
+  const pagina = (nombre, precio, disp, extra = "") => `x{"item_name":"${nombre}","price":${precio}}x` + variantes(disp) + extra;
+  // La página de la salsa de pescado no dice la marca en el nombre: vale si la página nombra a Squid
+  assert.deepEqual(precioDePagina(pescado, pagina("SALSA DE PESCADO 300 ML.", 3800, true, "<p>la SALSA DE PESCADO de SQUID BREND</p>")),
+    { p: 3800, n: "SALSA DE PESCADO 300 ML.", url: "https://asiabaires.mitiendanube.com/productos/salsa-de-pescado-300-ml/" });
+  assert.equal(precioDePagina(pescado, pagina("SALSA DE PESCADO 300 ML.", 3800, true, "<p>Thai Dancer</p>")), null); // otra marca
+  assert.equal(precioDePagina(pescado, pagina("SALSA DE PESCADO SQUID 725ML", 8800, true, "squid")), null);        // otro tamaño
+  // Kikkoman: la de 500 (Asia Oriental la rotula "500 GR."), no la baja en sodio ni la teriyaki
+  assert.deepEqual(precioDePagina(soja, pagina("SALSA DE SOJA KIKKOMAN 500 GR.", 8500, false)),
+    { p: 8500, n: "SALSA DE SOJA KIKKOMAN 500 GR. · SIN STOCK hoy", url: "https://asiabaires.mitiendanube.com/productos/salsa-de-soja-kikkoman-500-ml/" });
+  assert.equal(precioDePagina(soja, pagina("SALSA DE SOJA KIKKOMAN 500 GR.", 8500, true)).n, "SALSA DE SOJA KIKKOMAN 500 GR.");
+  assert.equal(precioDePagina(soja, pagina("SALSA DE SOJA BAJA EN SODIO 500 ML KIKKOMAN", 8900, true)), null);
+  assert.equal(precioDePagina(soja, pagina("SALSA DE SOJA KIKKOMAN 1 L.", 14000, true)), null);
+  // sinStockDePagina: sin variantes, no se marca; con alguna disponible, hay stock
+  assert.equal(sinStockDePagina("sin variantes"), false);
+  assert.equal(sinStockDePagina(`<div data-variants="${JSON.stringify([{ available: false }, { available: true }]).replace(/"/g, "&quot;")}">`), false);
 });
 
 test("Aceto: el bidón de 2 L de Laur; si la página pasa a ser otro envase, no vale (01/12/2026)", () => {

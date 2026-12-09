@@ -821,7 +821,7 @@ const ITEMS_DIETETICA = [
   { name: "Té verde", q: "te verde", qty: 1, unit: "un", must: [/t[ée] verde/i], reject: [/chocolate/i] },
   { name: "Té de boldo", q: "boldo", qty: 1, unit: "un", must: [/boldo/i] },
   { name: "Vainilla", q: "chaucha de vainilla", qty: 1, unit: "un", must: [/vainilla/i, /chaucha|vaina/i], reject: [/esencia|extracto|az[uú]car|yogur/i] }, // la vaina, no esencia
-  { name: "Salsa de pescado", q: "salsa de pescado", qty: 1, unit: "un", fuente: "ng", must: [/salsa de pescado/i], reject: [/aceite|c[áa]psula/i] }, // se compra en New Garden ("Otros lugares")
+  // (La Salsa de pescado salió de acá el 09/12/2026: ahora es la Squid de Asia Oriental, en ITEMS_OTROS)
   // Especias · compra puntual
   { name: "Achiote 10 g", q: "achiote", qty: 0.01, must: [/achi?ote/i] },
   { name: "Anís 20 g", q: "anis", qty: 0.02, must: [/\ban[íi]s\b/i], reject: [/estrellado/i] },
@@ -990,8 +990,8 @@ async function preciosFarmacity() {
 
 /* ---------- OTROS LUGARES (páginas puntuales que indicó el usuario, 09/08/2026) ----------
    Carmín (carmin.com.ar, TiendaNube): búsqueda server-rendered con JSON-LD.
-   Laur y Tienda Nova (TiendaNube): página de producto fija; el precio del producto principal
-   sale del bloque de analytics ("item_name":"...","price":N), común a ambas. */
+   Laur y Asia Oriental (TiendaNube): página de producto fija; el precio del producto principal
+   sale del bloque de analytics ("item_name":"...","price":N), común a todas las TiendaNube. */
 const CAB_HTML = { headers: { "user-agent": "Mozilla/5.0 (compatible; ElChanguito/1.0)", accept: "text/html" } };
 
 const ITEMS_OTROS = [
@@ -1008,7 +1008,11 @@ const ITEMS_OTROS = [
   { name: "Vinagre de manzana Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-manzana-lucaevivo/", transferencia: true, must: [/^vinagre de manzana/i, /luca[eé]vivo/i] },
   { name: "Vinagre de vino blanco Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-vino-blanco-lucaevivo/", transferencia: true, must: [/^vinagre de vino blanco/i, /luca[eé]vivo/i] },
   { name: "Vinagre de vino tinto Lucaévivo", url: "https://www.laurbuenosaires.com/productos/vinagre-de-vino-tinto-lucaevivo/", transferencia: true, must: [/^vinagre de vino tinto/i, /luca[eé]vivo/i] },
-  { name: "Salsa de soja Lee Kum Kee premium", url: "https://www.tiendanova.com/productos/lee-kum-kee-salsa-de-soja-premium-500ml/", must: [/lee kum kee/i] },
+  // Supermercado Asia Oriental (asiabaires.mitiendanube.com, barrio chino; desde el 09/12/2026, reemplaza a
+  // la He Shun Yuan de New Garden y a la Lee Kum Kee de Tienda Nova). La página de la salsa de pescado no dice
+  // la marca en el nombre ("SALSA DE PESCADO 300 ML."): `enPagina` exige que la página nombre a Squid.
+  { name: "Salsa de pescado Squid 300 ml", url: "https://asiabaires.mitiendanube.com/productos/salsa-de-pescado-300-ml/", must: [/^salsa de pescado\b/i, /\b300\s*ml\b/i], enPagina: [/squid/i] },
+  { name: "Salsa de soja Kikkoman 500 ml", url: "https://asiabaires.mitiendanube.com/productos/salsa-de-soja-kikkoman-500-ml/", must: [/^salsa de soja kikkoman\b/i, /\b500\b/i], reject: [/sodio|teriyaki/i] },
 ];
 
 const NOMBRES_OTROS = ITEMS_OTROS.map((i) => i.name);
@@ -1055,13 +1059,29 @@ function dtoTransferencia(html) {
   return pct > 0 && pct < 100 ? pct : 0;
 }
 
-/* Precio de una página fija; con `transferencia`, el efectivo pagando así y el de lista a la vista */
+/* Sin stock en una página de TiendaNube: todas las variantes del producto principal (`data-variants`,
+   el primero de la página) con "available": false. Sin ese dato, no se marca. */
+function sinStockDePagina(html) {
+  const m = html.match(/data-variants="([^"]*)"/);
+  if (!m) return false;
+  try {
+    const vs = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+    return Array.isArray(vs) && vs.length > 0 && vs.every((v) => v && v.available === false);
+  } catch (e) { return false; }
+}
+
+/* Precio de una página fija; con `transferencia`, el efectivo pagando así y el de lista a la vista.
+   `enPagina`: regex que tiene que aparecer en la página (la marca, cuando el nombre no la dice).
+   Si la página dice que no hay stock, el precio se publica igual con "· SIN STOCK hoy" (como en Pesce). */
 function precioDePagina(item, html) {
   const p = productoDePagina(html);
   if (!p || !item.must.every((re) => re.test(p.nombre))) return null;
+  if ((item.reject || []).some((re) => re.test(p.nombre))) return null;
+  if (item.enPagina && !item.enPagina.every((re) => re.test(html))) return null;
+  const stock = sinStockDePagina(html) ? " · SIN STOCK hoy" : "";
   const pct = item.transferencia ? dtoTransferencia(html) : 0;
-  if (!pct) return { p: Math.round(p.precio), n: p.nombre, url: item.url };
-  return { p: Math.round(p.precio * (1 - pct / 100)), n: `${p.nombre} · -${pct}% por transferencia (lista $${Math.round(p.precio).toLocaleString("es-AR")})`, url: item.url };
+  if (!pct) return { p: Math.round(p.precio), n: p.nombre + stock, url: item.url };
+  return { p: Math.round(p.precio * (1 - pct / 100)), n: `${p.nombre} · -${pct}% por transferencia (lista $${Math.round(p.precio).toLocaleString("es-AR")})${stock}`, url: item.url };
 }
 
 async function preciosOtros() {
@@ -1625,7 +1645,7 @@ async function main() {
     }
   }
 
-  // --- Otros lugares (Laur, Tienda Nova) ---
+  // --- Otros lugares (Laur, Asia Oriental) ---
   console.log("\n— Otros lugares —");
   let resOtros = [];
   try { resOtros = await preciosOtros(); } catch (e) { console.log("OTROS: error → " + e.message); }
@@ -1712,7 +1732,7 @@ export {
   CORTES_CARNE, elegirCorte, preciosCarnes, armarCarnes,
   ITEMS_DIETETICA, NOMBRES_DIETETICA, RECHAZO_DIET, normalizarPeso, paresProductoFa, paresVariacionesFa, buscarFrutosAre,
   paresDesdeNewGarden, buscarNewGarden, preciosDietetica,
-  ITEMS_OTROS, NOMBRES_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, precioDePagina, preciosOtros,
+  ITEMS_OTROS, NOMBRES_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, sinStockDePagina, precioDePagina, preciosOtros,
   ITEMS_PESCE, NOMBRES_PESCE, preciosPesce,
   VERDU_SIMPLES, VERDU_PICKS, NOMBRES_VERDU, regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, preciosVerdu, catCoto, esDeVerduleria,
   MC_VERDU, mcParaVerdu, aplicarMC,

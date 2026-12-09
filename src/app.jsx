@@ -259,7 +259,7 @@ function seedStores() {
         { id: nid(), name: "Especias · stock permanente", items: [I("Ají molido / pimentón picante 100 g"), I("Amapola 25 g"), I("Canela 15 g"), I("Clavos de olor 10 g"), I("Comino 100 g"), I("Coriandro 25 g"), I("Hinojo 50 g"), I("Laurel 15 hojas"), I("Mostaza rubia 25 g"), I("Nuez moscada 5 unidades"), I("Orégano 50 g"), I("Pimentón 100 g"), I("Pimienta blanca 50 g"), I("Pimienta negra 50 g + 50 g"), I("Romero 25 g"), I("Tomillo 50 g")] },
         { id: nid(), name: "Perecederos", items: [I("Almendras 500 g"), I("Cacao 500 g"), I("Castañas de cajú 500 g"), I("Girasol 250 g"), I("Huevo"), I("Lino 250 g"), I("Maní 2 kg"), I("Nueces 500 g"), I("Piñones"), I("Sésamo integral 500 g")] },
         { id: nid(), name: "Duraderos", items: [I("Avena 500 g"), I("Bicarbonato de sodio 200 g"), I("Copos de maíz 500 g"), I("Polvo para hornear 100 g")] },
-        { id: nid(), name: "Muy duraderos", items: [I("Arvejas 1 kg"), I("Chía 500 g"), I("Garbanzos 1 kg"), I("Lentejas 1 kg"), I("Porotos negros 1 kg"), I("Porotos de soja 1 kg"), I("Quínoa 1 kg"), I("Salsa de pescado", "La compramos en New Garden")] },
+        { id: nid(), name: "Muy duraderos", items: [I("Arvejas 1 kg"), I("Chía 500 g"), I("Garbanzos 1 kg"), I("Lentejas 1 kg"), I("Porotos negros 1 kg"), I("Porotos de soja 1 kg"), I("Quínoa 1 kg")] },
         { id: nid(), name: "Té", items: [I("Té negro"), I("Té verde"), I("Té de boldo"), G("Té a elección")] },
         { id: nid(), name: "Especias · compra puntual", items: [I("Achiote 10 g", "Solo cuando se necesita"), I("Anís 20 g", "Solo cuando se necesita"), I("Cardamomo 20 g", "Solo cuando se necesita"), I("Eneldo 10 g", "Solo cuando se necesita"), I("Estragón 10 g", "Solo cuando se necesita"), I("Fenogreco 15 g", "Solo cuando se necesita"), I("Vainilla", "Solo cuando se necesita")] },
       ],
@@ -278,7 +278,7 @@ function seedStores() {
       sections: [
         { id: nid(), name: "Tercero", items: [G("Café"), I("Aceite de oliva"), I("Miel"), I("Comida para gatos"), I("Piedras sanitarias para gatos")] },
         { id: nid(), name: "Laur", items: [I("Aceite de oliva Laur 500 ml"), I("Aceto balsámico Millán 2 L"), I("Vinagre de manzana Lucaévivo"), I("Vinagre de vino blanco Lucaévivo"), I("Vinagre de vino tinto Lucaévivo")] },
-        { id: nid(), name: "Tienda Nova", items: [I("Salsa de soja Lee Kum Kee premium")] },
+        { id: nid(), name: "Asia Oriental", items: [I(ASIA_PESCADO), I(ASIA_SOJA)] },
         { id: nid(), name: "Esquina de las Aceitunas", items: [I("Aceitunas")] },
         { id: nid(), name: "Papelera", items: [I("Bolsas arranque 10x15"), I("Bolsas basura 34x38"), I("16 contenedores n°1"), I("15 contenedores n°2"), I("4 contenedores n°3")] },
         { id: nid(), name: "Buscar lugar", items: [G("Crema rosácea"), G("Proteína"), I("Shampoo sólido"), I("1 pila LR44"), I("2 pilas LR43"), I("Bombillas techo"), I("Bombillas escritorio")] },
@@ -363,7 +363,7 @@ const OnlineChip = () => (
 const ETIQUETA_SRC = { dia: "DIA", coto: "COTO" };
 /* Página del producto en el sitio de origen (precios.json: `url`, o `urls: [{ n, url }]` en los
    compuestos de carnicería). En el ítem queda `priceLinks: [{ url, n? }]`; la pinta LinkChips. */
-const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["laurbuenosaires", "Laur"], ["laesquinadelasaceitunas", "la Esquina"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"]];
+const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["laurbuenosaires", "Laur"], ["laesquinadelasaceitunas", "la Esquina"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"], ["asiabaires", "Asia Oriental"]];
 const tiendaDeUrl = (url) => {
   let host = "";
   try { host = new URL(url).hostname; } catch (e) { return ""; }
@@ -382,15 +382,15 @@ const linksDeItem = (it) => (it.price > 0 && it.priceLinks) || LINK_FIJO[it.name
    Lo natural y los ingredientes culinarios (sal, azúcar, aceites, vinagres, harinas) van SIN
    marca, igual que lo fuera de temporada. Es vista: sale del nombre, no se guarda ni migra.
    Decisiones del usuario: copos de maíz = los Granix (azúcar, malta, lecitina) · crema de El
-   Puente = natural (solo crema estandarizada y pasteurizada) · aceto Millán = natural · salsa de
-   pescado = ultra (lleva INS 621, glutamato) · proteína en polvo = ultra por las dudas · fiambre
+   Puente = natural (solo crema estandarizada y pasteurizada) · aceto Millán = natural · salsas de
+   pescado (Squid) y de soja (Kikkoman) = proc (la He Shun Yuan, con INS 621, era ultra) · proteína en polvo = ultra por las dudas · fiambre
    sin marca (cambia cada vez) · en la Achura solo chorizo y morcilla. Se pinta "P" / "U". */
 const NOVA = {
   "Papas fritas": "ultra", "Caldo en cubos": "ultra", "Pan rallado": "ultra", "Copos de maíz 500 g": "ultra",
-  "Salsa de pescado": "ultra", "Proteína": "ultra",
+  "Proteína": "ultra",
   "Atún": "proc", "Caballa en lata": "proc", "Champiñones en lata": "proc", "Arvejas en lata": "proc",
   "Choclo en lata": "proc", "Jardinera en lata": "proc", "Extracto de tomate": "proc", "Jugo de tomate en sachet": "proc",
-  "Aceitunas": "proc", "Salsa de soja Lee Kum Kee premium": "proc",
+  "Aceitunas": "proc", "Salsa de pescado Squid 300 ml": "proc", "Salsa de soja Kikkoman 500 ml": "proc",
   "Fundente": "proc", "Pizza": "proc", "Provoletta": "proc", "Queso para picada": "proc", "Queso para rayar": "proc", "Queso premium": "proc",
 };
 const NOVA_OPCION = { "Chorizo": "ultra", "Morcilla": "ultra" }; // opciones de un pick (Achura)
@@ -575,6 +575,11 @@ function applyPrices(stores, prices, version) {
 const A_VECES = ["Limón", "Palta", "Tomate"]; // Verdulería/"A veces en stock" (v25)
 const LAUR_ACEITE = "Aceite de oliva Laur 500 ml";
 const LAUR_ACETO = "Aceto balsámico Millán 2 L";
+/* Supermercado Asia Oriental (barrio chino, 09/12/2026): las dos salsas asiáticas pasan ahí (v30).
+   Pescado = la Squid de 300 ml (anchoa, sal y azúcar: procesada, sin el glutamato de la He Shun Yuan) ·
+   soja = la Kikkoman de 500 ml (reemplaza a la Lee Kum Kee de Tienda Nova). */
+const ASIA_PESCADO = "Salsa de pescado Squid 300 ml";
+const ASIA_SOJA = "Salsa de soja Kikkoman 500 ml";
 const LAUR_VINAGRES = ["Vinagre de manzana Lucaévivo", "Vinagre de vino blanco Lucaévivo", "Vinagre de vino tinto Lucaévivo"];
 
 /* Normaliza datos guardados con versiones anteriores de la app */
@@ -1074,6 +1079,50 @@ function migrate(stores) {
       }),
     }),
   });
+
+  // v30 · Otros lugares: nace la sección "Asia Oriental" (supermercado del barrio chino) en el lugar de
+  //       "Tienda Nova", con la salsa de pescado (sale de Dietética, era la He Shun Yuan de New Garden) →
+  //       "Salsa de pescado Squid 300 ml" y la de soja (era la Lee Kum Kee de Tienda Nova) → "Salsa de soja
+  //       Kikkoman 500 ml". Conservan id, estado y nota (salvo "La compramos en New Garden", que ya no
+  //       vale); el precio viejo se borra: era otro producto. Tienda Nova se borra si queda vacía.
+  {
+    const SIN_PRECIO = { price: 0, priceNote: "", priceD: 0, priceDV: "", priceLinks: null, priceOnline: false, priceV: "" };
+    const viejos = { "Salsa de pescado": ASIA_PESCADO, "Salsa de soja Lee Kum Kee premium": ASIA_SOJA };
+    const hallados = {};
+    out = out.map((s) => (s.id !== "diet" && s.id !== "otros") ? s : {
+      ...s,
+      sections: s.sections.map((sec) => ({
+        ...sec,
+        items: sec.items.filter((it) => {
+          if (!viejos[it.name]) return true;
+          if (!hallados[viejos[it.name]]) hallados[viejos[it.name]] = it;
+          return false;
+        }),
+      })),
+    });
+    out = out.map((s) => {
+      if (s.id !== "otros") return s;
+      const iNova = s.sections.findIndex((sec) => sec.name === "Tienda Nova");
+      let secs = s.sections.filter((sec, i) => !(i === iNova && sec.items.length === 0));
+      let iAsia = secs.findIndex((sec) => sec.name === "Asia Oriental");
+      if (iAsia < 0) {
+        const iLaur = secs.findIndex((sec) => sec.name === "Laur");
+        const donde = iNova >= 0 ? Math.min(iNova, secs.length) : iLaur >= 0 ? iLaur + 1 : secs.length;
+        secs = [...secs.slice(0, donde), { id: "mig-otros-asia", name: "Asia Oriental", items: [] }, ...secs.slice(donde)];
+        iAsia = donde;
+      }
+      const sec = secs[iAsia];
+      const tiene = (n) => sec.items.some((it) => it.name === n);
+      const nuevos = [ASIA_PESCADO, ASIA_SOJA].filter((n) => !tiene(n)).map((n) => {
+        const v = hallados[n];
+        if (!v) return { id: "mig-asia-" + (n === ASIA_PESCADO ? "pescado" : "soja"), name: n, note: "", spec: "", have: true };
+        return { ...v, ...SIN_PRECIO, name: n, note: v.note === "La compramos en New Garden" ? "" : v.note };
+      });
+      if (!nuevos.length) return { ...s, sections: secs };
+      const items = [...sec.items, ...nuevos].sort((a, b) => [ASIA_PESCADO, ASIA_SOJA].indexOf(a.name) - [ASIA_PESCADO, ASIA_SOJA].indexOf(b.name));
+      return { ...s, sections: secs.map((x, i) => (i === iAsia ? { ...sec, items } : x)) };
+    });
+  }
 
   // v5 · asegurar campos de precio y aplicar la foto embebida como base
   out = out.map((s) => ({
