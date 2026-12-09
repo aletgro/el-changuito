@@ -1,5 +1,5 @@
 {
-  "version": "08/12/2026",
+  "version": "09/12/2026",
   "descuentos": {
     "dia": [
       {
@@ -59,7 +59,7 @@
     }
   },
   "carnes": {
-    "f": "08/12/2026",
+    "f": "09/12/2026",
     "sucursales": 2,
     "cortes": {
       "Arañita": {
@@ -436,8 +436,7 @@
         "p": 8500,
         "n": "Mondongo",
         "suc": [
-          1,
-          2
+          1
         ],
         "url": "https://www.coto.com.ar/productos/mondongo-x-kg-/_/R-00000080-00000080-200"
       }
@@ -445,11 +444,11 @@
   },
   "prices": {
     "Aceite de girasol": {
-      "p": 5745,
-      "n": "Aceite de Girasol Dia 1,5 Lt. · $3.830/L",
+      "p": 3995,
+      "n": "Aceite de Girasol Dia 1,5 Lt. · oferta -30% · $2.663/L",
       "url": "https://diaonline.supermercadosdia.com.ar/aceite-de-girasol-dia-1-5-lt-24114/p",
-      "d": 2545,
-      "dv": "02/12/2026",
+      "d": -1750,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -457,7 +456,7 @@
     },
     "Agua mineral bidón": {
       "p": 2780,
-      "n": "2× Agua Mineralizada Sin Gas Aqva Fresh 3 Lt. · Glaciar $9.309 (+235%)",
+      "n": "2× Agua Mineralizada Sin Gas Aqva Fresh 3 Lt. · Glaciar $6.982 (+151%)",
       "url": "https://diaonline.supermercadosdia.com.ar/agua-mineralizada-sin-gas-aqva-fresh-3-lt-315147/p",
       "urls": [
         {
@@ -524,11 +523,11 @@
       ]
     },
     "Leche larga vida": {
-      "p": 1988,
-      "n": "Leche Entera Tregar Larga Vida 1 Lt. · 2da unidad -50% llevando 2 · oferta -25%",
-      "url": "https://diaonline.supermercadosdia.com.ar/leche-entera-tregar-larga-vida-1-lt-275781/p",
-      "d": 198,
-      "dv": "08/12/2026",
+      "p": 1986,
+      "n": "Leche Entera Las 3 Niñas Larga Vida 1 Lt. · 3x2 llevando 3 · oferta -33%",
+      "url": "https://diaonline.supermercadosdia.com.ar/leche-entera-las-3-ninas-larga-vida-1-lt-58463/p",
+      "d": -2,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -618,34 +617,30 @@
       ]
     },
     "Yerba 1 kg": {
-      "p": 3730,
-      "n": "Yerba Mate Suave Chamigo 1 Kg. · Playadito $5.208 (+40%)",
-      "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-suave-chamigo-1-kg-46234/p",
+      "p": 3006,
+      "n": "2× Yerba Mate Nobleza Gaucha sin tacc 500 Gr. · oferta -35% · Playadito $4.450 (+48%)",
+      "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-sin-tacc-500-gr-283637/p",
       "urls": [
         {
-          "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-suave-chamigo-1-kg-46234/p"
+          "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-sin-tacc-500-gr-283637/p"
         },
         {
           "n": "Playadito",
           "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-playadito-suave-1-kg-269577/p"
         }
       ],
-      "d": 1305,
-      "dv": "08/12/2026",
-      "suc": [
-        2
-      ]
+      "d": -724,
+      "dv": "09/12/2026",
+      "suc": []
     },
     "Aerosol de ambiente": {
-      "p": 3031,
-      "n": "Aromatizante de Ambientes Glade Campos de Lavanda en Aerosol 380 Ml. · oferta -30% · solo online",
-      "url": "https://diaonline.supermercadosdia.com.ar/aromatizante-de-ambientes-glade-campos-de-lavanda-en-aerosol-380-ml-283325/p",
+      "p": 3731,
+      "n": "Desinfectante de Ambientes y Elimina Olores Lysoform Lavanda en Aeroso · oferta -30% · solo online",
+      "url": "https://diaonline.supermercadosdia.com.ar/desinfectante-de-ambientes-y-elimina-olores-lysoform-lavanda-en-aerosol-360-ml-279728/p",
       "online": true,
-      "d": 216,
-      "dv": "02/12/2026",
-      "suc": [
-        2
-      ]
+      "d": 700,
+      "dv": "09/12/2026",
+      "suc": []
     },
     "Bolsa de basura baño": {
       "p": 1950,
@@ -676,33 +671,33 @@
       ]
     },
     "Desinfectante de superficies": {
-      "p": 2550,
-      "n": "Limpiador Líquido Desinfectante Lysoform Multisuperficies Repuesto 450",
-      "url": "https://diaonline.supermercadosdia.com.ar/limpiador-liquido-desinfectante-lysoform-multisuperficies-repuesto-450-ml-291111/p",
-      "d": 570,
-      "dv": "02/12/2026",
+      "p": 1980,
+      "n": "Desinfectante Multisuperficies Ayudín Doypack 450 Ml. · oferta -25%",
+      "url": "https://diaonline.supermercadosdia.com.ar/desinfectante-multisuperficies-ayudin-doypack-450-ml-279072/p",
+      "d": -570,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
       ]
     },
     "Detergente líquido": {
-      "p": 2090,
-      "n": "Detergente DIA Limón 300 Ml.",
-      "url": "https://diaonline.supermercadosdia.com.ar/detergente-dia-limon-300-ml-70282/p",
-      "d": 600,
-      "dv": "08/12/2026",
+      "p": 1755,
+      "n": "Detergente Concentrado CIF Lima Botella 300 Ml. · oferta -35%",
+      "url": "https://diaonline.supermercadosdia.com.ar/detergente-concentrado-cif-lima-botella-300-ml-294030/p",
+      "d": -335,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
       ]
     },
     "Esponja salvauñas": {
-      "p": 1209,
-      "n": "Esponja Salvauñas Dia 1 Ud.",
+      "p": 786,
+      "n": "Esponja Salvauñas Dia 1 Ud. · 2da unidad -70% llevando 2 · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/esponja-salvaunas-dia-1-ud-40507/p",
-      "d": 554,
-      "dv": "06/12/2026",
+      "d": -423,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -720,22 +715,19 @@
       ]
     },
     "Jabón líquido manos": {
-      "p": 1399,
-      "n": "Jabon Liquido Para manos SUAVE Pepino y Aloe 220 Ml.",
-      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-para-manos-suave-pepino-y-aloe-220-ml-298452/p",
-      "d": 1237,
-      "dv": "20/10/2026",
-      "suc": [
-        1,
-        2
-      ]
+      "p": 1268,
+      "n": "Jabón Líquido Multimax rinde 8 lavados 200 Ml. · 2da unidad -50% lleva · oferta -25%",
+      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-multimax-rinde-8-lavados-200-ml-287220/p",
+      "d": -131,
+      "dv": "09/12/2026",
+      "suc": []
     },
     "Jabón líquido ropa": {
-      "p": 8190,
-      "n": "Jabón Líquido para Ropa Héroe Doypack 3 Lt.",
-      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-para-ropa-heroe-doypack-3-lt-273027/p",
-      "d": 420,
-      "dv": "08/12/2026",
+      "p": 7960,
+      "n": "4× Jabon Liquido Para Ropa Repuesto Dia 800 Ml · oferta -33%",
+      "url": "https://diaonline.supermercadosdia.com.ar/jabon-liquido-para-ropa-repuesto-dia-800-ml-291543/p",
+      "d": -230,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -744,7 +736,10 @@
     "Lavandina para cocina": {
       "p": 2000,
       "n": "Lavandina Común Odex 2 Lts. · oferta -19% · $1.000/L",
-      "url": "https://diaonline.supermercadosdia.com.ar/lavandina-comun-odex-2-lts-256625/p"
+      "url": "https://diaonline.supermercadosdia.com.ar/lavandina-comun-odex-2-lts-256625/p",
+      "suc": [
+        1
+      ]
     },
     "Lavandina para limpieza": {
       "p": 1160,
@@ -764,27 +759,26 @@
       "d": 282,
       "dv": "02/12/2026",
       "suc": [
+        1
+      ]
+    },
+    "Papel higiénico": {
+      "p": 1320,
+      "n": "Papel Higiénico Higienol Fresh hoja simple 30 m 4 Ud. · 2x1 llevando 2 · oferta -50%",
+      "url": "https://diaonline.supermercadosdia.com.ar/papel-higienico-higienol-fresh-hoja-simple-30-m-4-ud-298664/p",
+      "d": -471,
+      "dv": "09/12/2026",
+      "suc": [
         1,
         2
       ]
     },
-    "Papel higiénico": {
-      "p": 1791,
-      "n": "Papel Higiénico Simple Hoja Bio 30 Mts Suapel 4 Ud.",
-      "url": "https://diaonline.supermercadosdia.com.ar/papel-higienico-simple-hoja-bio-30-mts-suapel-4-ud-47867/p",
-      "d": 70,
-      "dv": "08/12/2026",
-      "suc": [
-        2
-      ]
-    },
     "Pastilla inodoro": {
-      "p": 1358,
-      "n": "Limpiador Inodoro Pastillas Pato Lavanda 25 Gr. · oferta -30% · solo online",
-      "url": "https://diaonline.supermercadosdia.com.ar/limpiador-inodoro-pastillas-pato-lavanda-25-gr-10964/p",
-      "online": true,
-      "d": -142,
-      "dv": "02/12/2026",
+      "p": 1940,
+      "n": "Limpiador Inodoro Pastillas Glade Lavanda 25 Gr.",
+      "url": "https://diaonline.supermercadosdia.com.ar/limpiador-inodoro-pastillas-glade-lavanda-25-gr-177838/p",
+      "d": 582,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -904,11 +898,11 @@
       ]
     },
     "Levadura": {
-      "p": 545,
-      "n": "Levadura Instántanea en Sobre Mi Pan 10 Gr.",
-      "url": "https://diaonline.supermercadosdia.com.ar/levadura-instantanea-en-sobre-mi-pan-10-gr-62601/p",
-      "d": 45,
-      "dv": "08/12/2026",
+      "p": 500,
+      "n": "Levadura Fresca con Masa Madre Calsa 50 Gr · oferta -28%",
+      "url": "https://diaonline.supermercadosdia.com.ar/levadura-fresca-con-masa-madre-calsa-50-gr-140179/p",
+      "d": -45,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -944,33 +938,33 @@
       ]
     },
     "Film transparente": {
-      "p": 4300,
-      "n": "Film Transparente Dia 30 Mt.",
+      "p": 2795,
+      "n": "Film Transparente Dia 30 Mt. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/film-transparente-dia-30-mt-297593/p",
-      "d": 1505,
-      "dv": "17/11/2026",
+      "d": -1505,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
       ]
     },
     "Papel aluminio": {
-      "p": 3200,
-      "n": "Papel Aluminio Dia 5 Mt.",
+      "p": 2080,
+      "n": "Papel Aluminio Dia 5 Mt. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/papel-aluminio-dia-5-mt-19459/p",
-      "d": 1120,
-      "dv": "17/11/2026",
+      "d": -1120,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
       ]
     },
     "Papel manteca": {
-      "p": 4250,
-      "n": "Rollo Papel Manteca 5 Mts Dia 1 Ud.",
+      "p": 2763,
+      "n": "Rollo Papel Manteca 5 Mts Dia 1 Ud. · oferta -35%",
       "url": "https://diaonline.supermercadosdia.com.ar/rollo-papel-manteca-5-mts-dia-1-ud-293143/p",
-      "d": 1487,
-      "dv": "17/11/2026",
+      "d": -1487,
+      "dv": "09/12/2026",
       "suc": [
         1,
         2
@@ -1032,7 +1026,9 @@
       "p": 1090,
       "n": "Harina De Trigo CHACABUCO 000 Paquete 1 Kg",
       "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-000-paquete-1-kg-/_/R-00299171-00299171-200",
-      "suc": [],
+      "suc": [
+        2
+      ],
       "d": 51,
       "dv": "07/12/2026"
     },
@@ -1041,6 +1037,7 @@
       "n": "Harina De Trigo CHACABUCO 0000 Paquete 1 Kg",
       "url": "https://www.coto.com.ar/productos/harina-de-trigo-chacabuco-0000-paquete-1-kg-/_/R-00299170-00299170-200",
       "suc": [
+        1,
         2
       ],
       "d": 71,
@@ -1050,7 +1047,9 @@
       "p": 2100,
       "n": "Harina Para Masa Madre Chacabuco Paq 1 Kgm",
       "url": "https://www.coto.com.ar/productos/harina-para-masa-madre-chacabuco-paq-1-kgm-/_/R-00529019-00529019-200",
-      "suc": [],
+      "suc": [
+        2
+      ],
       "d": 101,
       "dv": "07/12/2026"
     },
@@ -1058,22 +1057,25 @@
       "p": 2780,
       "n": "Harina Trigo 00 Chacabuco 1kg",
       "url": "https://www.coto.com.ar/productos/harina-trigo-00-chacabuco-1kg-/_/R-00583950-00583950-200",
-      "suc": [
-        2
-      ],
+      "suc": [],
       "d": 131,
       "dv": "07/12/2026"
     },
     "Harina integral": {
       "p": 1699,
       "n": "Harina Integral Fina CHACABUCO Paq 1 Kgm",
-      "url": "https://www.coto.com.ar/productos/harina-integral-fina-chacabuco-paq-1-kgm-/_/R-00497452-00497452-200"
+      "url": "https://www.coto.com.ar/productos/harina-integral-fina-chacabuco-paq-1-kgm-/_/R-00497452-00497452-200",
+      "suc": [
+        2
+      ]
     },
     "Semolín": {
       "p": 2100,
       "n": "Semolin De Trigo Pan Chacabuco Paq 1 Kgm",
       "url": "https://www.coto.com.ar/productos/semolin-de-trigo-pan-chacabuco-paq-1-kgm-/_/R-00512146-00512146-200",
-      "suc": [],
+      "suc": [
+        2
+      ],
       "d": 250,
       "dv": "07/12/2026"
     },
@@ -1088,15 +1090,15 @@
       "dv": "18/11/2026"
     },
     "Extracto de tomate": {
-      "p": 1072,
-      "n": "Extracto De Tomate Doble Vigente Lat 150 Grm · oferta -25%",
+      "p": 1429,
+      "n": "Extracto De Tomate Doble Vigente Lat 150 Grm",
       "url": "https://www.coto.com.ar/productos/extracto-de-tomate-doble-vigente-lat-150-grm-/_/R-00534650-00534650-200",
       "suc": [
         1,
         2
       ],
-      "d": -357,
-      "dv": "03/12/2026"
+      "d": 357,
+      "dv": "09/12/2026"
     },
     "Pollo entero": {
       "p": 13197,
@@ -1422,12 +1424,12 @@
       "dv": "03/12/2026"
     },
     "Alcohol en gel": {
-      "p": 4977,
-      "n": "Alcohol en Gel Farmacity Neutro Dosificador x 980 ml · oferta -45% · $5.079/L · solo online",
+      "p": 4525,
+      "n": "Alcohol en Gel Farmacity Neutro Dosificador x 980 ml · oferta -50% · $4.617/L · solo online",
       "url": "https://www.farmacity.com/alcohol-en-gel-bomba-neutro-x-980-ml/p",
       "online": true,
-      "d": 582,
-      "dv": "03/12/2026"
+      "d": -452,
+      "dv": "09/12/2026"
     },
     "Algodón": {
       "p": 1950,
@@ -1437,11 +1439,12 @@
       "dv": "03/12/2026"
     },
     "Cepillo de dientes": {
-      "p": 5255,
-      "n": "Cepillo Dental Farmacity con Capuchón x 4 un · 2x1 llevando 2 · oferta -50% · $1.314/un",
-      "url": "https://www.farmacity.com/cepillo-dental-farmacity-frescura-total-con-capuchon-x-4-un/p",
-      "d": 3232,
-      "dv": "03/12/2026"
+      "p": 2625,
+      "n": "Cepillo Dental Farmacity de Bambú x 2 un · oferta -50% · $1.313/un · solo online",
+      "url": "https://www.farmacity.com/cepillo-dental-farmacity-de-bambu-x-2-un/p",
+      "online": true,
+      "d": -2630,
+      "dv": "09/12/2026"
     },
     "Curitas": {
       "p": 1875,
@@ -1458,24 +1461,25 @@
       "dv": "03/12/2026"
     },
     "Enjuague bucal": {
-      "p": 3905,
-      "n": "Enjuague Bucal Farmacity Menthol x 500 ml · oferta -45% · $7.810/L · solo online",
+      "p": 3550,
+      "n": "Enjuague Bucal Farmacity Menthol x 500 ml · oferta -50% · $7.100/L · solo online",
       "url": "https://www.farmacity.com/enjuague-bucal-farmacity-menthol-x-500-ml/p",
       "online": true,
-      "d": 355,
-      "dv": "03/12/2026"
+      "d": -355,
+      "dv": "09/12/2026"
     },
     "Hilo dental": {
       "p": 2295,
-      "n": "Hilo Dental Farmacity Sabor Menta x 2 un x 50 m · 2x1 llevando 2 · oferta -50% · $23/m",
+      "n": "Hilo Dental Farmacity Sabor Menta x 2 un x 50 m · oferta -50% · $23/m · solo online",
       "url": "https://www.farmacity.com/hilo-dental-farmacity-sabor-menta-x-2-un-x-50-m/p",
+      "online": true,
       "d": 210,
       "dv": "04/12/2026"
     },
     "Máquina de afeitar": {
       "p": 4645,
-      "n": "Máquina de Afeitar Descartable Enjoy 3 Filos Mujer x 5 un · oferta -50% · $929/un · solo online",
-      "url": "https://www.farmacity.com/maquina-de-afeitar-descartable-enjoy-3-filos-mujer-x-5-un/p",
+      "n": "Maquina de Afeitar Farmacity 3 Filos para Hombre x 5 un · oferta -50% · $929/un · solo online",
+      "url": "https://www.farmacity.com/maquina-de-afeitar-farmacity-3-filos-para-hombre-x-5-un/p",
       "online": true,
       "d": -915,
       "dv": "03/12/2026"
@@ -1495,11 +1499,12 @@
       "dv": "02/12/2026"
     },
     "Repelente": {
-      "p": 2595,
-      "n": "Repelente Farmacity en Aerosol x 165 ml · 2x1 llevando 2 · oferta -50%",
-      "url": "https://www.farmacity.com/repelente-de-insectos-farmacity-en-aerosol-x-165-ml/p",
-      "d": 958,
-      "dv": "03/12/2026"
+      "p": 2200,
+      "n": "Repelente para Mosquitos en Aerosol Vn Familiar x 170 ml · 2x1 llevand · oferta -50% · solo online",
+      "url": "https://www.farmacity.com/repelente--para-mosquitos-aerosol-vn-familiar-x-170-ml/p",
+      "online": true,
+      "d": -395,
+      "dv": "09/12/2026"
     },
     "Crema humectante": {
       "p": 4995,
@@ -1579,26 +1584,26 @@
       "url": "https://www.tiendapesce.com.ar/productos/mejillon-pelado-x-kilo/"
     },
     "Ajo": {
-      "p": 625,
-      "n": "Ajo Malla X 3 Uni · 2x1 llevando 2 · $208/un · COTO",
+      "p": 1249,
+      "n": "Ajo Malla X 3 Uni · $416/un · COTO",
       "s": "coto",
       "u": "un",
       "url": "https://www.coto.com.ar/productos/ajo-malla-x-3-uni-/_/R-00036666-00036666-200",
-      "d": -437,
-      "dv": "05/12/2026",
+      "d": 624,
+      "dv": "09/12/2026",
       "mc": {
         "p": 5188,
         "f": "04/12/2026"
       }
     },
     "Cebolla": {
-      "p": 1999,
-      "n": "Cebolla A Granel · $1.999/kg · COTO",
-      "s": "coto",
+      "p": 1590,
+      "n": "Cebolla Elegida Premium · $1.590/kg · DIA",
+      "s": "dia",
       "u": "kg",
-      "url": "https://www.coto.com.ar/productos/cebolla-a-granel-x-kg-/_/R-00000602-00000602-200",
-      "d": 409,
-      "dv": "08/12/2026",
+      "url": "https://diaonline.supermercadosdia.com.ar/cebolla-elegida-premium-x-kg-90141/p",
+      "d": -409,
+      "dv": "09/12/2026",
       "mc": {
         "p": 683,
         "f": "04/12/2026"
@@ -1653,13 +1658,13 @@
       }
     },
     "Papa": {
-      "p": 2499,
-      "n": "Papa Blanca . · $2.499/kg · COTO",
-      "s": "coto",
+      "p": 1990,
+      "n": "Papa Negra · $1.990/kg · DIA",
+      "s": "dia",
       "u": "kg",
-      "url": "https://www.coto.com.ar/productos/papa-blanca-xkg-/_/R-00000695-00000695-200",
-      "d": 209,
-      "dv": "08/12/2026",
+      "url": "https://diaonline.supermercadosdia.com.ar/papa-negra-x-kg-90094/p",
+      "d": -509,
+      "dv": "09/12/2026",
       "mc": {
         "p": 533,
         "f": "04/12/2026"
@@ -1691,13 +1696,13 @@
       }
     },
     "Zanahoria": {
-      "p": 1599,
-      "n": "Zanahoria Seleccion · $1.599/kg · COTO",
-      "s": "coto",
+      "p": 1390,
+      "n": "Zanahoria · $1.390/kg · DIA",
+      "s": "dia",
       "u": "kg",
-      "url": "https://www.coto.com.ar/productos/zanahoria-seleccion-xkg-/_/R-00000686-00000686-200",
-      "d": 209,
-      "dv": "08/12/2026",
+      "url": "https://diaonline.supermercadosdia.com.ar/zanahoria-x-kg-90122/p",
+      "d": -209,
+      "dv": "09/12/2026",
       "mc": {
         "p": 817,
         "f": "04/12/2026"
@@ -1720,10 +1725,10 @@
           }
         },
         "Arándanos": {
-          "p": 27992,
-          "s": "coto",
+          "p": 18320,
+          "s": "dia",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/arandano-bja-125-gr-/_/R-00030401-00030401-200",
+          "url": "https://diaonline.supermercadosdia.com.ar/arandanos-125-gr-261379/p",
           "mc": {
             "p": 18889,
             "f": "04/12/2026"
@@ -1740,7 +1745,7 @@
           }
         },
         "Cereza": {
-          "p": 9999,
+          "p": 19999,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/cereza-x-kg-/_/R-00000450-00000450-200",
@@ -1786,10 +1791,10 @@
           "url": "https://www.coto.com.ar/productos/higo-negro-xkg-/_/R-00064953-00064953-200"
         },
         "Kiwi": {
-          "p": 8999,
+          "p": 9998,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/kiwi-producto-espec-xkg-/_/R-00035111-00035111-200",
+          "url": "https://www.coto.com.ar/productos/kiwi-haywa-mono-azul-500g-/_/R-00498828-00498828-200",
           "mc": {
             "p": 5760,
             "f": "04/12/2026"
@@ -1867,7 +1872,7 @@
           }
         },
         "Pomelo": {
-          "p": 1690,
+          "p": 1390,
           "s": "dia",
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/pomelo-x-kg-90115/p",
@@ -1960,7 +1965,7 @@
           }
         },
         "Radicheta": {
-          "p": 8177,
+          "p": 8632,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/radicheta-ximabe-220g-/_/R-00618225-00618225-200",
@@ -1970,7 +1975,7 @@
           }
         },
         "Rúcula": {
-          "p": 8177,
+          "p": 8632,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/rucula-ximabe-220g-/_/R-00618226-00618226-200",
@@ -2007,7 +2012,7 @@
           }
         },
         "Brócoli": {
-          "p": 3699,
+          "p": 4499,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/brocoli-x-kg-/_/R-00000598-00000598-200",
@@ -2103,7 +2108,7 @@
           }
         },
         "Espinaca": {
-          "p": 13632,
+          "p": 14995,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/espinaca-ximabe-220g-/_/R-00618216-00618216-200",
@@ -2251,13 +2256,13 @@
       "dv": "03/12/2026"
     },
     "Aromáticos de cocción": {
-      "p": 17327,
-      "n": "la más barata hoy: Puerro (frío) ($17.327/kg, COTO) · 2/2 con precio",
+      "p": 18660,
+      "n": "la más barata hoy: Puerro (frío) ($18.660/kg, COTO) · 2/2 con precio",
       "s": "coto",
       "u": "kg",
       "op": {
         "Puerro (frío)": {
-          "p": 17327,
+          "p": 18660,
           "s": "coto",
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
@@ -2279,8 +2284,8 @@
         }
       },
       "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
-      "d": -1333,
-      "dv": "04/12/2026"
+      "d": 1333,
+      "dv": "09/12/2026"
     },
     "Guantes grandes": {
       "p": 3545,
@@ -2315,7 +2320,8 @@
       "n": "Caballa Natural Pennisi 380 Grm · $20.526/kg",
       "url": "https://www.coto.com.ar/productos/caballa-natural-pennisi-380-grm-/_/R-00004015-00004015-200",
       "suc": [
-        1
+        1,
+        2
       ],
       "d": 4101,
       "dv": "08/12/2026"
