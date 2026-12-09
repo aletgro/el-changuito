@@ -623,10 +623,17 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   barata; ahora `must` exige `\bsal\b` y `\bfina\b` (palabras enteras) y `reject`
   suma entrefina y salero. Entrefina y gruesa son ítems aparte, no equivalentes. · **Lavandinas** (20/11/2026, pedido del usuario: "una para limpieza y otra para
   cocina"): "Lavandina para limpieza" = el criterio de siempre (cualquiera, la más barata por
-  litro, triple acción incluida) · "Lavandina para cocina" = la COMÚN sin aditivos (must
-  tradicional/clásica/común/original; afuera triple acción, gel, antisplash, perfumadas y
-  concentradas), la que sirve para desinfectar verduras y agua. Supuesto a validar con el
-  usuario: DIA no vende ninguna rotulada "para cocina".
+  litro, triple acción incluida) · "Lavandina para cocina" = la que sirve para desinfectar verduras y agua, SIN
+  aditivos. LISTA CERRADA confirmada por el usuario (09/12/2026): DIA Tradicional, Ayudín Original
+  y Odex Común (el `must` exige marca + palabra, en cualquier orden). La Héroe "Clásica" está
+  ADITIVADA aunque el nombre no lo diga: hasta esa fecha ganaba por barata con el must viejo
+  (tradicional/clásica/común/original). El `reject` sigue sacando triple acción, gel (la Vim
+  "Original" es en gel), antisplash, perfumadas y concentradas. Criterio (09/12/2026, como el
+  suavizante): UNA botella, la más barata POR LITRO del tamaño que sea, pero de 2 L COMO MÁXIMO
+  (`unit:"un", qty:1, comparaPor:"l", hasta: 2`; los bidones de 4 L no cuentan aunque rindan más).
+  `hasta` es un campo general de `elegir()` (tope de tamaño en la unidad de `comparaPor`). Hoy gana
+  la Odex Común 2 L en oferta ($1.000/L); sin la oferta, la DIA Tradicional 2 L ($1.145/L). DIA
+  no vende ninguna rotulada "para cocina".
 - **Suavizante** (08/09/2026): igual que el aceite, UNA botella de la más barata POR LITRO
   del tamaño que sea (`unit:"un", qty:1, comparaPor:"l"`); antes `unit:"l", qty:1` hacía
   comprar 2× 900 ml para "cubrir" el litro. `q` son dos búsquedas: con "para ropa" DIA no

@@ -637,25 +637,47 @@ test("Sal fina: la ENTREfina no es sal fina aunque esté más barata (listado re
   assert.equal(elegir(itemDia("Sal fina 500 g"), [{ nombre: "Sal Entrefina DIA Parrillera 500 Gr.", precio: 900, lista: 900 }]), null);
 });
 
-test("Lavandinas: la de cocina es la común sin aditivos; la de limpieza, cualquiera (listado real de DIA, 20/11/2026)", () => {
+test("Lavandinas: la de cocina es SOLO DIA Tradicional, Ayudín Original u Odex Común; la de limpieza, cualquiera (listado real de DIA, 09/12/2026)", () => {
   const listado = [
-    { nombre: "Lavandina Clasica Heroe 1 Lt.", precio: 1160, lista: 1160 },
+    { nombre: "Lavandina Clasica Heroe 1 Lt.", precio: 1160, lista: 1160 },            // aditivada (lo confirmó el usuario): no
+    { nombre: "Lavandina Clasica Heroe 2 Lt.", precio: 2290, lista: 2290 },
+    { nombre: "Lavandina Ayudín Antisplash 1 Lt.", precio: 1790, lista: 1790 },
+    { nombre: "Lavandina Original Ayudin 4 Lt.", precio: 6290, lista: 6290 },
+    { nombre: "Lavandina Común Odex 2 Lts.", precio: 2000, lista: 2000 },               // ← gana: $1.000/L
     { nombre: "Lavandina Tradicional Dia 2 Lt.", precio: 2290, lista: 2290 },
-    { nombre: "Lavandina Común Odex 2 Lts.", precio: 2000, lista: 2000 },
     { nombre: "Lavandina Concentrada Querubín 2 Lts.", precio: 2500, lista: 2500 },
-    { nombre: "Lavandina Ayudín Original 1 Lt.", precio: 1390, lista: 1390 },
-    { nombre: "Lavandina En Gel Heroe 700 Ml.", precio: 2800, lista: 2800 },
-    { nombre: "Lavandina DIA Triple Acción 1 Lt.", precio: 894, lista: 1490 }, // en oferta: la más barata, pero lleva detergente
-    { nombre: "Lavandina Ayudín Antisplash 1 Lt.", precio: 900, lista: 2390 },
+    { nombre: "Lavandina DIA Tradicional 4 Lt.", precio: 4190, lista: 4190 },
+    { nombre: "Lavandina Ayudín Original 1 Lt.", precio: 1660, lista: 1660 },
+    { nombre: "Lavandina Original Ayudin 2 Lt.", precio: 3160, lista: 3160 },
+    { nombre: "Lavandina En Gel Vim Original 700 Ml.", precio: 3500, lista: 3500 },     // "original" pero en gel y de otra marca
+    { nombre: "Lavandina Ayudín Triple Acción 1 Lt.", precio: 894, lista: 1500 },       // en oferta: la más barata, pero lleva detergente
     { nombre: "Lavandina en Gel Ayudín Lavanda 700 Ml.", precio: 800, lista: 3850 },
   ];
+  // UNA botella, la más barata POR LITRO de hasta 2 L → Odex Común 2 L ($1.000/L); las de 4 L no cuentan
   const cocina = elegir(itemDia("Lavandina para cocina"), listado);
-  assert.equal(cocina.p, 1160);
-  assert.match(cocina.n, /^Lavandina Clasica Heroe 1 Lt\./);
+  assert.match(cocina.n, /^Lavandina Común Odex 2 Lts\./);
+  assert.equal(cocina.p, 2000);
   const limpieza = elegir(itemDia("Lavandina para limpieza"), listado);
   assert.match(limpieza.n, /Triple Acción/);
-  // Sin común a la vista, la de cocina no cae en una con aditivos
-  assert.equal(elegir(itemDia("Lavandina para cocina"), listado.slice(3).filter((c) => !/Original/.test(c.nombre))), null);
+  // Las otras dos de la lista también valen (en cualquier orden de palabras)…
+  const sinOdex = listado.filter((c) => !/Odex/.test(c.nombre));
+  assert.match(elegir(itemDia("Lavandina para cocina"), sinOdex).n, /^Lavandina Tradicional Dia 2 Lt\./); // $1.145/L
+  assert.match(elegir(itemDia("Lavandina para cocina"), sinOdex.filter((c) => !/Tradicional/.test(c.nombre))).n, /^Lavandina Original Ayudin 2 Lt\./); // $1.580/L, mejor que la de 1 L
+  // …y sin ninguna de las tres, no cae en la Héroe Clásica ni en otra con aditivos (ni en la Vim "Original" en gel)
+  assert.equal(elegir(itemDia("Lavandina para cocina"), sinOdex.filter((c) => !/Tradicional|Original Ayudin|Ayudín Original/.test(c.nombre))), null);
+});
+
+test("Lavandina para cocina: el bidón de 4 L no cuenta aunque sea el más barato por litro (tope `hasta: 2`)", () => {
+  const listado = [
+    { nombre: "Lavandina DIA Tradicional 4 Lt.", precio: 3000, lista: 3000 },   // $750/L, pero 4 L
+    { nombre: "Lavandina Original Ayudin 4 Lt.", precio: 2900, lista: 2900 },   // $725/L, pero 4 L
+    { nombre: "Lavandina Tradicional Dia 2 Lt.", precio: 2290, lista: 2290 },   // ← gana: $1.145/L
+    { nombre: "Lavandina Ayudín Original 1 Lt.", precio: 1660, lista: 1660 },
+  ];
+  const el = elegir(itemDia("Lavandina para cocina"), listado);
+  assert.match(el.n, /^Lavandina Tradicional Dia 2 Lt\./);
+  assert.equal(el.p, 2290);
+  assert.equal(elegir(itemDia("Lavandina para cocina"), listado.slice(0, 2)), null); // solo bidones grandes: nada
 });
 
 test("Guantes grandes: solo talle grande, el paquete más barato (listado real de DIA, 08/09/2026)", () => {

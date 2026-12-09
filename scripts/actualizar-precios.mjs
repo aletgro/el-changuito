@@ -99,7 +99,10 @@ const ITEMS = [
   // Dos lavandinas desde el 20/11/2026: la de limpieza sigue el criterio de siempre (cualquiera, la más
   // barata por litro); la de cocina es la COMÚN sin aditivos, la que sirve para desinfectar verduras
   // y agua: nada de triple acción, gel, antisplash, perfumadas ni concentradas (otra dosis)
-  { name: "Lavandina para cocina", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i, /tradicional|cl[aá]sica|com[uú]n|original/i], reject: [/ropa|triple|gel\b|antisplash|lavanda|c[ií]trica|glaciar|perfum|aroma|fragancia|concentrad/i] },
+  // Para cocina: SOLO las que el usuario confirmó sin aditivos (09/12/2026): DIA Tradicional, Ayudín
+  // Original y Odex Común. Lista cerrada: la Héroe "Clásica" está aditivada aunque el nombre no lo diga.
+  // UNA botella, la más barata POR LITRO del tamaño que sea, pero de 2 L como máximo (`hasta`, 09/12/2026)
+  { name: "Lavandina para cocina", q: "lavandina", unit: "un", qty: 1, comparaPor: "l", hasta: 2, must: [/lavandina/i, /\bdia\b.*tradicional|tradicional.*\bdia\b|ayud[ií]n.*original|original.*ayud[ií]n|odex.*com[uú]n|com[uú]n.*odex/i], reject: [/ropa|triple|gel\b|antisplash|lavanda|c[ií]trica|glaciar|perfum|aroma|fragancia|concentrad/i] },
   { name: "Lavandina para limpieza", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i], reject: [/ropa color/i] },
   { name: "Limpia vidrios", q: "limpiavidrios", unit: "un", qty: 1, must: [/vidrio/i], reject: [/auto/i] },
   { name: "Papel higiénico", q: "papel higienico", unit: "m", qty: 120, must: [/higi[ée]nico/i], reject: [/h[úu]medo/i] },
@@ -1372,6 +1375,7 @@ function elegir(item, candidatos) {
     } else {
       // Por unidad: si el nombre trae "x N", un paquete cubre N unidades
       if (item.comparaPor && q.unit !== item.comparaPor) continue; // ej. crema: solo tamaños en cc/litros
+      if (item.comparaPor && item.hasta && q.amount > item.hasta + 1e-9) continue; // envase más grande que el tope (en kg/L)
       const unidades = q.unit === "un" ? (q.amount || 1) : 1;
       const paquetes = Math.max(1, Math.ceil((item.qty || 1) / unidades - 1e-9));
       // comparaPor: entre tamaños del mismo producto gana el más barato POR kg/L, no por pote
