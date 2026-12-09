@@ -617,21 +617,23 @@
       ]
     },
     "Yerba 1 kg": {
-      "p": 3006,
-      "n": "2× Yerba Mate Nobleza Gaucha sin tacc 500 Gr. · oferta -35% · Playadito $4.450 (+48%)",
-      "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-sin-tacc-500-gr-283637/p",
+      "p": 3088,
+      "n": "Yerba Mate Nobleza Gaucha Selección 1 Kg. · oferta -35% · Playadito $4.450 (+44%)",
+      "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-seleccion-1-kg-275540/p",
       "urls": [
         {
-          "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-sin-tacc-500-gr-283637/p"
+          "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-nobleza-gaucha-seleccion-1-kg-275540/p"
         },
         {
           "n": "Playadito",
           "url": "https://diaonline.supermercadosdia.com.ar/yerba-mate-playadito-suave-1-kg-269577/p"
         }
       ],
-      "d": -724,
+      "d": 82,
       "dv": "09/12/2026",
-      "suc": []
+      "suc": [
+        2
+      ]
     },
     "Aerosol de ambiente": {
       "p": 3731,
@@ -1578,8 +1580,8 @@
       "d": 624,
       "dv": "09/12/2026",
       "mc": {
-        "p": 5188,
-        "f": "04/12/2026"
+        "p": 5182,
+        "f": "09/12/2026"
       }
     },
     "Cebolla": {
@@ -1592,7 +1594,7 @@
       "dv": "09/12/2026",
       "mc": {
         "p": 683,
-        "f": "04/12/2026"
+        "f": "09/12/2026"
       }
     },
     "Cúrcuma": {
@@ -1600,7 +1602,7 @@
       "n": "hoy ni DIA ni COTO la venden fresca",
       "mc": {
         "p": 3500,
-        "f": "04/12/2026"
+        "f": "09/12/2026"
       }
     },
     "Jengibre": {
@@ -1613,7 +1615,7 @@
       "dv": "06/11/2026",
       "mc": {
         "p": 3600,
-        "f": "04/12/2026"
+        "f": "09/12/2026"
       }
     },
     "Limón": {
@@ -1625,8 +1627,8 @@
       "d": 345,
       "dv": "07/12/2026",
       "mc": {
-        "p": 1737,
-        "f": "04/12/2026"
+        "p": 1688,
+        "f": "09/12/2026"
       }
     },
     "Morrón": {
@@ -1638,8 +1640,8 @@
       "d": 1309,
       "dv": "04/12/2026",
       "mc": {
-        "p": 1985,
-        "f": "04/12/2026",
+        "p": 2125,
+        "f": "09/12/2026",
         "n": "Pimiento morron rojo"
       }
     },
@@ -1652,8 +1654,8 @@
       "d": -509,
       "dv": "09/12/2026",
       "mc": {
-        "p": 533,
-        "f": "04/12/2026"
+        "p": 567,
+        "f": "09/12/2026"
       }
     },
     "Palta": {
@@ -1665,8 +1667,8 @@
       "d": 1000,
       "dv": "20/11/2026",
       "mc": {
-        "p": 5452,
-        "f": "04/12/2026"
+        "p": 5523,
+        "f": "09/12/2026"
       }
     },
     "Tomate": {
@@ -1676,8 +1678,8 @@
       "u": "kg",
       "url": "https://diaonline.supermercadosdia.com.ar/tomate-comercial-en-bolsa-malla-x-1-kg-90076/p",
       "mc": {
-        "p": 1341,
-        "f": "04/12/2026",
+        "p": 1333,
+        "f": "09/12/2026",
         "n": "Tomate redondo"
       }
     },
@@ -1690,8 +1692,8 @@
       "d": -209,
       "dv": "09/12/2026",
       "mc": {
-        "p": 817,
-        "f": "04/12/2026"
+        "p": 819,
+        "f": "09/12/2026"
       }
     },
     "Fruta": {
@@ -1707,7 +1709,7 @@
           "url": "https://diaonline.supermercadosdia.com.ar/anana-x-kg-90137/p",
           "mc": {
             "p": 2207,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Arándanos": {
@@ -1717,7 +1719,7 @@
           "url": "https://diaonline.supermercadosdia.com.ar/arandanos-125-gr-261379/p",
           "mc": {
             "p": 18889,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Banana": {
@@ -1726,8 +1728,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/banana-cavendish-x-kg-/_/R-00000446-00000446-200",
           "mc": {
-            "p": 1565,
-            "f": "04/12/2026"
+            "p": 1531,
+            "f": "09/12/2026"
           }
         },
         "Cereza": {
@@ -1736,8 +1738,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/cereza-x-kg-/_/R-00000450-00000450-200",
           "mc": {
-            "p": 10560,
-            "f": "04/12/2026"
+            "p": 6667,
+            "f": "09/12/2026"
           }
         },
         "Ciruela": {
@@ -1747,7 +1749,7 @@
           "url": "https://diaonline.supermercadosdia.com.ar/ciruela-x-kg-90138/p",
           "mc": {
             "p": 2489,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Durazno": {
@@ -1756,8 +1758,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/durazno-comercial-xkg-/_/R-00000494-00000494-200",
           "mc": {
-            "p": 4694,
-            "f": "04/12/2026"
+            "p": 4864,
+            "f": "09/12/2026"
           }
         },
         "Frutilla": {
@@ -1766,8 +1768,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/frutillas-seleccion-x-kg-/_/R-00000497-00000497-200",
           "mc": {
-            "p": 3350,
-            "f": "04/12/2026"
+            "p": 3150,
+            "f": "09/12/2026"
           }
         },
         "Higo": {
@@ -1782,8 +1784,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/kiwi-haywa-mono-azul-500g-/_/R-00498828-00498828-200",
           "mc": {
-            "p": 5760,
-            "f": "04/12/2026"
+            "p": 5911,
+            "f": "09/12/2026"
           }
         },
         "Mandarina": {
@@ -1792,8 +1794,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/mandarina-cosecha-criolla-peso-aproximado-1-5kg--/_/R-00013177-00013177-200",
           "mc": {
-            "p": 704,
-            "f": "04/12/2026"
+            "p": 870,
+            "f": "09/12/2026"
           }
         },
         "Mango": {
@@ -1803,7 +1805,7 @@
           "url": "https://www.coto.com.ar/productos/mango-xkg-/_/R-00000573-00000573-200",
           "mc": {
             "p": 2972,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Manzana": {
@@ -1812,8 +1814,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/manzana-comercial-x-kg-/_/R-00061002-00061002-200",
           "mc": {
-            "p": 2745,
-            "f": "04/12/2026"
+            "p": 2718,
+            "f": "09/12/2026"
           }
         },
         "Melón": {
@@ -1823,7 +1825,7 @@
           "url": "https://www.coto.com.ar/productos/melon-blanco-xkg-/_/R-00000536-00000536-200",
           "mc": {
             "p": 3197,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Naranja": {
@@ -1833,7 +1835,7 @@
           "url": "https://www.coto.com.ar/productos/naranja-ombl-xkg-/_/R-00000420-00000420-200",
           "mc": {
             "p": 865,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Papaya": {
@@ -1843,7 +1845,7 @@
           "url": "https://www.coto.com.ar/productos/papaya-xkg-/_/R-00000706-00000706-200",
           "mc": {
             "p": 3100,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Mamon"
           }
         },
@@ -1853,8 +1855,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/pera-packams-x-kg-/_/R-00000544-00000544-200",
           "mc": {
-            "p": 2317,
-            "f": "04/12/2026"
+            "p": 2300,
+            "f": "09/12/2026"
           }
         },
         "Pomelo": {
@@ -1864,7 +1866,7 @@
           "url": "https://diaonline.supermercadosdia.com.ar/pomelo-x-kg-90115/p",
           "mc": {
             "p": 1139,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Sandía": {
@@ -1873,8 +1875,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/sandia-x-kg-90192/p",
           "mc": {
-            "p": 1142,
-            "f": "04/12/2026"
+            "p": 1108,
+            "f": "09/12/2026"
           }
         },
         "Uva": {
@@ -1883,20 +1885,26 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/p-uva-sultan-morena-x-kg-/_/R-00064947-00064947-200",
           "mc": {
-            "p": 8083,
-            "f": "04/12/2026"
+            "p": 7571,
+            "f": "09/12/2026"
+          }
+        },
+        "Frambuesa": {
+          "mc": {
+            "p": 38667,
+            "f": "09/12/2026"
           }
         },
         "Mora": {
           "mc": {
             "p": 13333,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Pitahaya (fruta del dragón)": {
           "mc": {
             "p": 20000,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         }
       },
@@ -1916,18 +1924,18 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/apio-x-kg-90130/p",
           "mc": {
-            "p": 1073,
-            "f": "04/12/2026"
+            "p": 1067,
+            "f": "09/12/2026"
           }
         },
         "Berro": {
-          "p": 7199,
+          "p": 13632,
           "s": "coto",
           "u": "kg",
-          "url": "https://www.coto.com.ar/productos/berro-x-kg-/_/R-00000594-00000594-200",
+          "url": "https://www.coto.com.ar/productos/berro-ximabe-220g-/_/R-00618222-00618222-200",
           "mc": {
             "p": 2500,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Lechuga": {
@@ -1936,8 +1944,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/lechuga-capuchina-x-kg-/_/R-00000648-00000648-200",
           "mc": {
-            "p": 1222,
-            "f": "04/12/2026"
+            "p": 1267,
+            "f": "09/12/2026"
           }
         },
         "Rabanitos": {
@@ -1946,8 +1954,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/rabanito-x-kg-/_/R-00000646-00000646-200",
           "mc": {
-            "p": 1800,
-            "f": "04/12/2026"
+            "p": 1600,
+            "f": "09/12/2026"
           }
         },
         "Radicheta": {
@@ -1956,8 +1964,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/radicheta-ximabe-220g-/_/R-00618225-00618225-200",
           "mc": {
-            "p": 2000,
-            "f": "04/12/2026"
+            "p": 1917,
+            "f": "09/12/2026"
           }
         },
         "Rúcula": {
@@ -1966,8 +1974,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/rucula-ximabe-220g-/_/R-00618226-00618226-200",
           "mc": {
-            "p": 3167,
-            "f": "04/12/2026"
+            "p": 4000,
+            "f": "09/12/2026"
           }
         }
       },
@@ -1994,7 +2002,7 @@
           "url": "https://www.coto.com.ar/productos/berenjena-x-kg-/_/R-00000593-00000593-200",
           "mc": {
             "p": 869,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Brócoli": {
@@ -2003,8 +2011,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/brocoli-x-kg-/_/R-00000598-00000598-200",
           "mc": {
-            "p": 1063,
-            "f": "04/12/2026"
+            "p": 1058,
+            "f": "09/12/2026"
           }
         },
         "Hakusay": {
@@ -2013,8 +2021,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/hakusay-x-kg-/_/R-00000571-00000571-200",
           "mc": {
-            "p": 800,
-            "f": "04/12/2026",
+            "p": 795,
+            "f": "09/12/2026",
             "n": "Acusay"
           }
         },
@@ -2025,7 +2033,7 @@
           "url": "https://www.coto.com.ar/productos/hinojo-x-kg-/_/R-00000647-00000647-200",
           "mc": {
             "p": 1067,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Repollo": {
@@ -2035,7 +2043,7 @@
           "url": "https://www.coto.com.ar/productos/repollo-blanco-x-kg-/_/R-00000678-00000678-200",
           "mc": {
             "p": 639,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Zapallito": {
@@ -2045,20 +2053,20 @@
           "url": "https://www.coto.com.ar/productos/zapallito-redondo-xkg-/_/R-00000691-00000691-200",
           "mc": {
             "p": 444,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Zapallito redondo"
           }
         },
         "Espárragos": {
           "mc": {
-            "p": 3400,
-            "f": "04/12/2026"
+            "p": 3533,
+            "f": "09/12/2026"
           }
         },
         "Zucchini": {
           "mc": {
             "p": 917,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Zapallito largo"
           }
         }
@@ -2080,7 +2088,7 @@
           "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
           "mc": {
             "p": 640,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Chaucha": {
@@ -2090,7 +2098,7 @@
           "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
           "mc": {
             "p": 900,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Espinaca": {
@@ -2100,7 +2108,7 @@
           "url": "https://www.coto.com.ar/productos/espinaca-ximabe-220g-/_/R-00618216-00618216-200",
           "mc": {
             "p": 1450,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Kale": {
@@ -2110,7 +2118,7 @@
           "url": "https://www.coto.com.ar/productos/kale-verde-x-kg-/_/R-00011946-00011946-200",
           "mc": {
             "p": 900,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         }
       },
@@ -2130,8 +2138,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/batata-x-kg-90062/p",
           "mc": {
-            "p": 1824,
-            "f": "04/12/2026"
+            "p": 1773,
+            "f": "09/12/2026"
           }
         },
         "Calabaza": {
@@ -2140,8 +2148,8 @@
           "u": "kg",
           "url": "https://diaonline.supermercadosdia.com.ar/zapallo-x-kg-94087/p",
           "mc": {
-            "p": 1177,
-            "f": "04/12/2026",
+            "p": 1168,
+            "f": "09/12/2026",
             "n": "Zapallo"
           }
         },
@@ -2151,8 +2159,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/choclo-amarillo-xkg-/_/R-00000614-00000614-200",
           "mc": {
-            "p": 758,
-            "f": "04/12/2026"
+            "p": 749,
+            "f": "09/12/2026"
           }
         },
         "Coliflor": {
@@ -2161,8 +2169,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/coliflor-x-kg-/_/R-00000619-00000619-200",
           "mc": {
-            "p": 683,
-            "f": "04/12/2026"
+            "p": 680,
+            "f": "09/12/2026"
           }
         },
         "Remolacha": {
@@ -2171,8 +2179,8 @@
           "u": "kg",
           "url": "https://www.coto.com.ar/productos/remolacha-x-kg-/_/R-00000677-00000677-200",
           "mc": {
-            "p": 700,
-            "f": "04/12/2026"
+            "p": 667,
+            "f": "09/12/2026"
           }
         },
         "Zapallo anco": {
@@ -2182,20 +2190,20 @@
           "url": "https://diaonline.supermercadosdia.com.ar/anco-x-kg-90120/p",
           "mc": {
             "p": 1261,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Zapallo anc.cokena"
           }
         },
         "Mandioca": {
           "mc": {
-            "p": 800,
-            "f": "04/12/2026"
+            "p": 750,
+            "f": "09/12/2026"
           }
         },
         "Nabo": {
           "mc": {
             "p": 1500,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         }
       },
@@ -2215,8 +2223,8 @@
           "u": "un",
           "url": "https://www.coto.com.ar/productos/albahaca-x-uni-/_/R-00037201-00037201-200",
           "mc": {
-            "p": 470,
-            "f": "04/12/2026"
+            "p": 450,
+            "f": "09/12/2026"
           }
         },
         "Perejil": {
@@ -2226,13 +2234,13 @@
           "url": "https://www.coto.com.ar/productos/perejil-crespo-organico-uni-150-grm-/_/R-00092927-00092927-200",
           "mc": {
             "p": 1000,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Cilantro": {
           "mc": {
             "p": 10000,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Cilandro"
           }
         }
@@ -2254,7 +2262,7 @@
           "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
           "mc": {
             "p": 1450,
-            "f": "04/12/2026"
+            "f": "09/12/2026"
           }
         },
         "Verdeo (calor)": {
@@ -2264,7 +2272,7 @@
           "url": "https://www.coto.com.ar/productos/cebolla-de-verdeo-x-uni-/_/R-00046634-00046634-200",
           "mc": {
             "p": 1450,
-            "f": "04/12/2026",
+            "f": "09/12/2026",
             "n": "Ceb.verdeo"
           }
         }
