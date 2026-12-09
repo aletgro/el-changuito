@@ -1412,7 +1412,7 @@ await tocar(dom11, /^Achuras · 6 ▾$/);
 test("Achuras: la píldora de la recomendación las ordena de mejor a peor compra, con rebaja, stock y los 100 g", () => {
   const texto = dom11.window.document.body.textContent;
   assert.match(texto, /De mejor a peor compra hoy \(nota por peso gastado\)\. A la derecha, lo que cuestan 100 g limpios\./);
-  assert.match(texto, /Riñón\$ 4\.800\/kg\$ 600suc\. 1·2Nota 7,2[\s\S]*Chinchulín\$ 6\.500\/kg\$ 720suc\. —Nota 8,1[\s\S]*Chorizo\$ 8\.999\/kg\$ 900rebajada -17% · normal \$ 10\.800suc\. 2↗Nota 8,5[\s\S]*Molleja\$ 25\.000\/kg\$ 3\.330suc\. 1Nota 9,8/);
+  assert.match(texto, /Riñón\$ 4\.800\/kg\$ 600suc\. 1·2Nota 7,2[\s\S]*Chinchulín\$ 6\.500\/kg\$ 720suc\. —Nota 8,1[\s\S]*Chorizo U\$ 8\.999\/kg\$ 900rebajada -17% · normal \$ 10\.800suc\. 2↗Nota 8,5[\s\S]*Molleja\$ 25\.000\/kg\$ 3\.330suc\. 1Nota 9,8/);
   assert.ok(botonDe(dom11, /^Poco frecuentes · \d ▾$/));
   const pildoras = [...dom11.window.document.querySelectorAll("button")].map((b) => b.textContent).filter((t) => /^(Todo el año|De frío|Achuras|Poco frecuentes) · \d/.test(t)).map((t) => t.split(" · ")[0]);
   assert.deepEqual(pildoras, ["Todo el año", "De frío", "Achuras", "Poco frecuentes"]); // poco frecuentes sigue última
@@ -1431,7 +1431,7 @@ test("Achuras: '+ achuras a Comprar' deja el ítem por comprar y debajo aparece 
   assert.equal(achura.price || 0, 0, "las achuras siguen sin precio en el total");
   const texto = dom11.window.document.body.textContent;
   assert.doesNotMatch(texto, /Carnicería rebajada hoy/);
-  assert.match(texto, /Achuraelegí al menos 1[\s\S]*Última vez: Molleja[\s\S]*De mejor a peor compra hoy[\s\S]*Riñón[\s\S]*Chinchulín[\s\S]*Chorizo\$ 8\.999\/kg\$ 900rebajada -17%/);
+  assert.match(texto, /Achuraelegí al menos 1[\s\S]*Última vez: Molleja[\s\S]*De mejor a peor compra hoy[\s\S]*Riñón[\s\S]*Chinchulín[\s\S]*Chorizo U\$ 8\.999\/kg\$ 900rebajada -17%/);
 });
 
 /* ---------- Descuentos: mínimo de gasto y tope, de CADA día (12/2026) ----------
@@ -1659,6 +1659,59 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
     assert.equal(expandido(/Seccion Beta/), true);
     assert.equal(expandido(/Seccion Alfa/), false);
     assert.equal(expandido(/Tienda Dos/), false);
+  });
+}
+
+/* ---------- Grado de procesamiento (NOVA, 09/12/2026) ----------
+   "P"/"U" en un círculo chico junto al nombre; lo natural y los ingredientes culinarios, sin marca.
+   En la Achura solo se marcan el chorizo y la morcilla (opción por opción). */
+{
+  const d10 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const it = (id, name, have) => ({ id, name, note: "", spec: "", have });
+  d10.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
+    { id: "t1", name: "Tienda Uno", emoji: "🅰️", color: "#3E8914", note: "", sections: [
+      { id: "a", name: "Seccion Alfa", items: [
+        it("a1", "Caldo en cubos", false), it("a2", "Lentejas 1 kg", false), it("a3", "Atún", false), it("a4", "Sal fina 500 g", false),
+        { ...it("a5", "Achura", false), type: "pick", options: ["Molleja", "Chorizo", "Morcilla"], picked: [] },
+      ] },
+      { id: "b", name: "Seccion Beta", items: [it("b1", "Aceitunas", true), it("b2", "Crema", true)] },
+    ] },
+  ] }));
+  d10.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  d10.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d10.window);
+  const doc = d10.window.document;
+  // la marca que sigue al nombre en su misma línea (o null)
+  const marcaDe = (nombre) => {
+    const el = [...doc.querySelectorAll("span")].find((x) => x.textContent === nombre && !x.closest(".nova"));
+    const m = el?.parentElement?.querySelector(".nova");
+    return el ? (m ? m.textContent : null) : undefined;
+  };
+  await abrirEn(d10, /Tienda Uno/, /Seccion Alfa/);
+  test("NOVA en Comprar: ultra y proc junto al nombre; lo natural y la sal, sin marca", () => {
+    assert.equal(marcaDe("Caldo en cubos"), "U");
+    assert.equal(marcaDe("Atún"), "P");
+    assert.equal(marcaDe("Lentejas 1 kg"), null);
+    assert.equal(marcaDe("Sal fina 500 g"), null);
+    const caldo = [...doc.querySelectorAll(".nova")].find((x) => x.textContent === "U");
+    assert.equal(caldo.getAttribute("aria-label"), "ultraprocesado");
+  });
+  test("NOVA en Comprar: en la Achura solo el chorizo y la morcilla llevan la U", () => {
+    const chips = [...doc.querySelectorAll("button")].filter((b) => /^(Molleja|Chorizo|Morcilla)/.test(b.textContent));
+    const de = (n) => chips.find((b) => b.textContent.startsWith(n));
+    assert.equal(de("Chorizo").querySelector(".nova")?.textContent, "U");
+    assert.equal(de("Morcilla").querySelector(".nova")?.textContent, "U");
+    assert.equal(de("Molleja").querySelector(".nova"), null);
+    assert.equal(marcaDe("Achura"), null); // el pick en sí no se marca
+  });
+  [...doc.querySelectorAll("button")].find((b) => /^📋Listas$/.test(b.textContent)).click();
+  await new Promise((r) => setTimeout(r, 400));
+  const tocar = async (re) => { [...doc.querySelectorAll("button")].find((b) => re.test(b.textContent)).click(); await new Promise((r) => setTimeout(r, 400)); };
+  if (![...doc.querySelectorAll("button[aria-expanded=true]")].some((b) => /Tienda Uno/.test(b.textContent))) await tocar(/Tienda Uno/);
+  await tocar(/Seccion Beta/);
+  test("NOVA en Listas: Aceitunas con P y la crema (natural) sin marca", () => {
+    assert.equal(marcaDe("Aceitunas"), "P");
+    assert.equal(marcaDe("Crema"), null);
   });
 }
 

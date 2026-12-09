@@ -79,6 +79,18 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   así que son las de estación) y la píldora "ver las N ▾" / "ver menos ▴" despliega la lista
   completa a pedido, con o sin precios por opción; lo ya elegido queda a la vista al
   compactar. Hoy solo Fruta (26) lo usa.
+- **Grado de procesamiento NOVA** (pedido 09/12/2026): `NovaTag` pinta "P" (procesado) o
+  "U" (ultraprocesado) en un círculo de 16 px (clase `nova`; la U en terracota apagada, la P en
+  gris; `aria-label`/`title` con la palabra entera; el usuario las entiende sin leyenda) junto al
+  nombre en Listas, Comprar y el buscador; en los picks, opción por opción (`NOVA_OPCION`: hoy
+  solo Chorizo y Morcilla de la Achura, también en `AchurasLista`). Lo natural y los ingredientes
+  culinarios (sal, azúcar, aceites, vinagres, harinas) van SIN marca, como lo fuera de temporada.
+  La tabla `NOVA` en `src/app.jsx` va por nombre exacto (es vista: no se guarda ni migra; si se
+  renombra un ítem, actualizarla). Decisiones del usuario: ultra = papas fritas, caldo en cubos,
+  pan rallado, copos de maíz (los Granix: azúcar, malta, lecitina), salsa de pescado (lleva INS
+  621) y proteína en polvo (por las dudas) · proc = latas, extracto y puré de tomate, aceitunas,
+  quesos y salsa de soja · crema de El Puente y aceto Millán = natural · fiambre sin marca
+  (cambia cada vez).
 
 ## Comandos
 
@@ -148,7 +160,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    suma las opciones Hígado y Mondongo, al final (conserva `picked` y estado; solo agrega lo que falte).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v39**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v41**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.

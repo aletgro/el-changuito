@@ -376,6 +376,39 @@ const LINK_FIJO = {
   "Aceitunas": [{ url: "https://www.laesquinadelasaceitunas.com/aceitunas" }],
 };
 const linksDeItem = (it) => (it.price > 0 && it.priceLinks) || LINK_FIJO[it.name] || null;
+/* Grado de procesamiento según NOVA (pedido 09/12/2026), marcado muy sutil junto al nombre:
+   "proc" = procesado (alimento + sal/aceite/vinagre, conservado: latas, quesos, aceitunas) ·
+   "ultra" = ultraprocesado (aditivos cosméticos, resaltadores, formulaciones industriales).
+   Lo natural y los ingredientes culinarios (sal, azúcar, aceites, vinagres, harinas) van SIN
+   marca, igual que lo fuera de temporada. Es vista: sale del nombre, no se guarda ni migra.
+   Decisiones del usuario: copos de maíz = los Granix (azúcar, malta, lecitina) · crema de El
+   Puente = natural (solo crema estandarizada y pasteurizada) · aceto Millán = natural · salsa de
+   pescado = ultra (lleva INS 621, glutamato) · proteína en polvo = ultra por las dudas · fiambre
+   sin marca (cambia cada vez) · en la Achura solo chorizo y morcilla. Se pinta "P" / "U". */
+const NOVA = {
+  "Papas fritas": "ultra", "Caldo en cubos": "ultra", "Pan rallado": "ultra", "Copos de maíz 500 g": "ultra",
+  "Salsa de pescado": "ultra", "Proteína": "ultra",
+  "Atún": "proc", "Caballa en lata": "proc", "Champiñones en lata": "proc", "Arvejas en lata": "proc",
+  "Choclo en lata": "proc", "Jardinera en lata": "proc", "Extracto de tomate": "proc", "Jugo de tomate en sachet": "proc",
+  "Aceitunas": "proc", "Salsa de soja Lee Kum Kee premium": "proc",
+  "Fundente": "proc", "Pizza": "proc", "Provoletta": "proc", "Queso para picada": "proc", "Queso para rayar": "proc", "Queso premium": "proc",
+};
+const NOVA_OPCION = { "Chorizo": "ultra", "Morcilla": "ultra" }; // opciones de un pick (Achura)
+const NOVA_TXT = { proc: "procesado", ultra: "ultraprocesado" };
+/* Una letra en un círculo chico (pedido 09/12/2026: "P"/"U"): el círculo la separa del nombre
+   (no se lee como parte de él ni como unidad) y la U va en terracota apagada, un punto más visible
+   que la P gris, porque es la que sirve para decidir. Con `heredar` (chip elegido, fondo de
+   color) toma el color del chip. */
+function NovaTag({ name, opcion = false, heredar = false }) {
+  const n = (opcion ? NOVA_OPCION : NOVA)[name];
+  if (!n) return null;
+  return (
+    <span className={"nova nova-" + n} role="img" aria-label={NOVA_TXT[n]} title={NOVA_TXT[n]}
+      style={heredar ? { color: "inherit", borderColor: "currentColor", opacity: 0.8 } : null}>
+      {n === "ultra" ? "U" : "P"}
+    </span>
+  );
+}
 const linksDe = (snap) => {
   if (!snap || typeof snap !== "object") return null;
   if (Array.isArray(snap.urls) && snap.urls.length) return snap.urls;
@@ -1154,6 +1187,7 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
       <div className="flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-medium" style={{ color: "#2B2620" }}>{it.name || "(sin nombre)"}</span>
+          <NovaTag name={it.name} />
           <SeasonBadge name={it.name} month={month} />
         </div>
         {note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{note}</div> : null}
@@ -1263,6 +1297,7 @@ function PickPending({ it, color, month, onConfirm, dtoHoyDe = () => 0, dtoLocal
     <div className="py-2">
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-medium" style={{ color: "#2B2620" }}>{it.name}</span>
+        <NovaTag name={it.name} />
         <span className="text-xs rounded-full" style={{ background: color + "18", color, padding: "2px 8px" }}>elegí al menos 1</span>
         {it.price > 0 ? (
           <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
@@ -1303,6 +1338,7 @@ function PickPending({ it, color, month, onConfirm, dtoHoyDe = () => 0, dtoLocal
                 </span>
                 <span className="flex-1 text-sm" style={{ color: s === "out" ? "#B3AB9A" : "#2B2620", fontWeight: selected ? 600 : 400 }}>
                   {s === "peak" ? "🔥 " : ""}{name}
+                  {NOVA_OPCION[name] ? <> <NovaTag name={name} opcion /></> : null}
                   {src ? <span className="text-xs" style={{ color: "#A39B89" }}> · {ETIQUETA_SRC[src] || src}</span> : null}
                   {opOnline(it.priceOp && it.priceOp[name]) ? <span className="text-xs font-semibold" style={{ color: "#1F4E79" }}> · solo online</span> : null}
                 </span>
@@ -1351,6 +1387,7 @@ function PickPending({ it, color, month, onConfirm, dtoHoyDe = () => 0, dtoLocal
                 }}
               >
                 {s === "peak" && !selected ? "🔥 " : ""}{name}
+                {NOVA_OPCION[name] ? <> <NovaTag name={name} opcion heredar /></> : null}
               </button>
             );
           })}
@@ -1622,7 +1659,7 @@ function AchurasLista({ r, derecha = "lo que cuestan 100 g limpios" }) {
       {r.filas.map((f) => (
         <div key={f.corte} className="py-1" style={{ borderTop: "1px dashed #EDE8DC" }}>
           <div className="flex items-center gap-2">
-            <span className="flex-1 text-sm font-medium" style={{ color: f.nota >= 6.999 ? "#2B2620" : "#A39B89" }}>{f.corte}</span>
+            <span className="flex-1 text-sm font-medium" style={{ color: f.nota >= 6.999 ? "#2B2620" : "#A39B89" }}>{f.corte}{NOVA_OPCION[f.corte] ? <> <NovaTag name={f.corte} opcion /></> : null}</span>
             <span className="text-xs" style={{ color: "#6E6757", whiteSpace: "nowrap" }}>{fmt(f.p)}/kg</span>
             <span className="text-sm font-semibold" style={{ color: f.nota >= 6.999 ? "#2B2620" : "#A39B89", whiteSpace: "nowrap", minWidth: 58, textAlign: "right" }}>{fmt(redondear10(f.costo))}</span>
           </div>
@@ -2341,6 +2378,7 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
       <div className="flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span style={{ color: it.have ? "#6E6757" : "#2B2620", fontWeight: it.have ? 400 : 600 }}>{it.name || "(sin nombre)"}</span>
+          <NovaTag name={it.name} />
           {!it.have ? <span className="text-xs font-semibold" style={{ color }}>· por comprar</span> : null}
           <SeasonBadge name={it.name} month={month} />
         </div>
@@ -2374,6 +2412,7 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
                         color: st === "out" ? "#B3AB9A" : "#2B2620",
                       }}>
                         {st === "peak" ? "🔥 " : ""}{name}
+                        {NOVA_OPCION[name] ? <> <NovaTag name={name} opcion /></> : null}
                       </span>
                     );
                   })}
