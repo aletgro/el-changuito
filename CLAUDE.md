@@ -167,10 +167,15 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    no estaba, después de Laur) con "Salsa de pescado Squid 300 ml" (era "Salsa de pescado", la He Shun
    Yuan de New Garden, en Dietética/Muy duraderos) y "Salsa de soja Kikkoman 500 ml" (era "Salsa de soja
    Lee Kum Kee premium" de Tienda Nova): conservan id, estado y nota (menos "La compramos en New
-   Garden"); el precio viejo se borra, era otro producto.
+   Garden"); el precio viejo se borra, era otro producto · v31 Verdulería/"Algo de cada categoría" pasa a
+   categorías por lugar en el plato (`VERDU_CATS`): "Solo ensalada" → "Crudos de ensalada", "Estructurales" →
+   "Verduras de sartén" (+ Chaucha y Coliflor), "Apoyo" → "Hojas de cocción", y "Contundentes" se parte en
+   "Verduras de horno" (nace en su lugar, id `mig-verdu-horno`, con su estado) y "Almidones" (conserva su id):
+   cada una conserva id, nota y estado de la que renombra; `picked` y `priceOp` siguen a cada opción; el
+   precio del pick se borra (lo trae precios.json, que ya tiene las claves nuevas).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v43**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v44**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -628,6 +633,15 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   costaba el triple por litro) y "Salsa de soja Kikkoman 500 ml" (reemplaza a la Lee Kum Kee de Tienda
   Nova; Asia Oriental la rotula "500 GR."; el 09/12/2026 figuraba sin stock). Páginas de producto fijas:
   si cambian la URL, avisar.
+- **Verdulería: categorías** (pedido 11/12/2026): "Algo de cada categoría" busca tener siempre algo de cada
+  una para armar platos distintos y balanceados, rotando por temporada; las opciones de una categoría se
+  reemplazan entre sí. Se arman por lugar en el plato y forma de cocinar (`VERDU_CATS` en `src/app.jsx` =
+  `VERDU_PICKS` en el robot, mismos nombres): Fruta · Crudos de ensalada (el apio va acá: el usuario lo come
+  crudo) · Verduras de sartén (wok, salteado, plancha, vapor) · Hojas de cocción · Verduras de horno (Calabaza,
+  Nabo, Remolacha) · Almidones (Batata, Choclo, Mandioca, Zapallo anco: el cuarto de hidratos del plato,
+  alterna con la papa; el anco tiene ~12 g de hidratos cada 100 g, la calabaza ~6,5 g y por eso va a horno) ·
+  Hierbas de terminación · Aromáticos de cocción. Con el calendario de `SEASON`, cada categoría tiene algo de
+  estación los 12 meses; Hojas de cocción de noviembre a marzo solo tiene acelga.
 - **Verdulería (referencia DIA/COTO desde 09/2026)**: el usuario compra en la verdulería
   de barrio; la referencia es el más barato entre DIA y COTO para cada verdura/fruta
   (`preciosVerdu()`: 10 ítems fijos + las 57 opciones de los picks, `VERDU_SIMPLES` /

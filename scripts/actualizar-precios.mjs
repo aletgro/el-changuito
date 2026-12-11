@@ -1179,14 +1179,16 @@ async function preciosPesce() {
    más barato entre DIA y COTO para cada verdura/fruta, POR KILO cuando se vende
    por kilo (si en ningún lado hay por kilo, por unidad). Cada precio recuerda su
    comercio (`s`) para que la app le aplique los descuentos por día de ESE
-   comercio. Los picks (Fruta, Estructurales…) publican el precio de cada opción. */
+   comercio. Los picks (Fruta, Verduras de sartén…) publican el precio de cada opción. */
 const VERDU_SIMPLES = ["Ajo", "Cebolla", "Cúrcuma", "Jengibre", "Limón", "Morrón", "Papa", "Palta", "Tomate", "Zanahoria"];
 const VERDU_PICKS = {
   "Fruta": ["Ananá", "Arándanos", "Banana", "Caqui", "Cereza", "Ciruela", "Durazno", "Frambuesa", "Frutilla", "Granada", "Higo", "Kiwi", "Mandarina", "Mango", "Manzana", "Maracuya (fruta de la pasión)", "Melón", "Membrillo", "Mora", "Naranja", "Papaya", "Pera", "Pitahaya (fruta del dragón)", "Pomelo", "Sandía", "Uva"],
-  "Solo ensalada": ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"],
-  "Estructurales": ["Alcaucil", "Berenjena", "Brócoli", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"],
-  "Apoyo": ["Acelga", "Chaucha", "Espinaca", "Kale"],
-  "Contundentes": ["Batata", "Calabaza", "Choclo", "Coliflor", "Mandioca", "Nabo", "Remolacha", "Zapallo anco"],
+  // categorías por lugar en el plato y forma de cocinar (11/12/2026; en la app, VERDU_CATS y la migración v31)
+  "Crudos de ensalada": ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"],
+  "Verduras de sartén": ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"],
+  "Hojas de cocción": ["Acelga", "Espinaca", "Kale"],
+  "Verduras de horno": ["Calabaza", "Nabo", "Remolacha"],
+  "Almidones": ["Batata", "Choclo", "Mandioca", "Zapallo anco"],
   "Hierbas de terminación": ["Albahaca", "Cilantro", "Perejil"],
   "Aromáticos de cocción": ["Puerro (frío)", "Verdeo (calor)"],
 };
@@ -1316,16 +1318,18 @@ const MC_VERDU = {
   "Mandarina": "MANDARINA", "Mango": "MANGO", "Manzana": "MANZANA", "Maracuya (fruta de la pasión)": "MARACUYA", "Melón": "MELON",
   "Membrillo": "MEMBRILLO", "Mora": "MORA", "Naranja": "NARANJA", "Papaya": ["MAMON", "PAPAYA"], "Pera": "PERA",
   "Pitahaya (fruta del dragón)": "PITAHAYA", "Pomelo": "POMELO", "Sandía": "SANDIA", "Uva": "UVA",
-  // Solo ensalada
+  // Crudos de ensalada
   "Apio": "APIO", "Berro": "BERRO", "Lechuga": "LECHUGA", "Rabanitos": "RABANITO", "Radicheta": "RADICHETA", "Rúcula": "RUCULA",
-  // Estructurales
+  // Verduras de sartén
   "Alcaucil": "ALCAUCIL", "Berenjena": "BERENJENA", "Brócoli": "BROCOLI", "Espárragos": "ESPARRAGO", "Hakusay": ["ACUSAY", "HAKUSAY"],
   "Hinojo": "HINOJO", "Repollo": "REPOLLO", "Zapallito": { esp: "ZAPALLITO", var: /REDONDO/ }, "Zucchini": { esp: "ZAPALLITO", var: /LARGO/ },
-  // Apoyo
-  "Acelga": "ACELGA", "Chaucha": "CHAUCHA", "Espinaca": "ESPINACA", "Kale": "KALE",
-  // Contundentes
-  "Batata": "BATATA", "Calabaza": "ZAPALLO", "Choclo": "CHOCLO", "Coliflor": "COLIFLOR", "Mandioca": "MANDIOCA", "Nabo": "NABO", "Remolacha": "REMOLACHA",
-  "Zapallo anco": { esp: "ZAPALLO", var: /ANC/ },
+  "Chaucha": "CHAUCHA", "Coliflor": "COLIFLOR",
+  // Hojas de cocción
+  "Acelga": "ACELGA", "Espinaca": "ESPINACA", "Kale": "KALE",
+  // Verduras de horno
+  "Calabaza": "ZAPALLO", "Nabo": "NABO", "Remolacha": "REMOLACHA",
+  // Almidones
+  "Batata": "BATATA", "Choclo": "CHOCLO", "Mandioca": "MANDIOCA", "Zapallo anco": { esp: "ZAPALLO", var: /ANC/ },
   // Hierbas y aromáticos
   "Albahaca": "ALBAHACA", "Cilantro": ["CILANTRO", "CILANDRO"], "Perejil": "PEREJIL", "Puerro (frío)": "PUERRO", "Verdeo (calor)": ["CEB.VERDEO", "VERDEO"],
 };

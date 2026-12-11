@@ -796,12 +796,19 @@ test("Solo online: Chía lleva el chip en su fila y en el resumen; Nueces no", (
 [...dom2.window.document.querySelectorAll("button")].find((b) => b.textContent === "+ a Comprar").click();
 await new Promise((r) => setTimeout(r, 600));
 
-test("migración v19: Contundentes suma Nabo en orden alfabético, conservando lo elegido y el estado", () => {
+test("migraciones v19 + v31: Contundentes (sin Nabo) termina en Verduras de horno (con Nabo) y Almidones, conservando lo elegido y el estado", () => {
   const data = JSON.parse(dom2.window.localStorage.getItem("el-changuito-v1"));
-  const cont = data.stores.find((s) => s.id === "verdu").sections.flatMap((sec) => sec.items).find((it) => it.name === "Contundentes");
-  assert.deepEqual(cont.options, ["Batata", "Calabaza", "Mandioca", "Nabo", "Remolacha"]);
-  assert.deepEqual(cont.picked, ["Batata"]);
-  assert.equal(cont.have, true);
+  const items = data.stores.find((s) => s.id === "verdu").sections.flatMap((sec) => sec.items);
+  assert.ok(!items.some((it) => it.name === "Contundentes"));
+  const horno = items.find((it) => it.name === "Verduras de horno");
+  const alm = items.find((it) => it.name === "Almidones");
+  assert.deepEqual(horno.options, ["Calabaza", "Nabo", "Remolacha"]);
+  assert.deepEqual(alm.options, ["Batata", "Choclo", "Mandioca", "Zapallo anco"]);
+  assert.deepEqual(alm.picked, ["Batata"]);
+  assert.deepEqual(horno.picked, []);
+  assert.equal(alm.id, "vco");
+  assert.equal(horno.have, true);
+  assert.equal(alm.have, true);
 });
 
 test("'+ a Comprar' pasa el ítem rebajado a la lista de pendientes", () => {
@@ -1001,6 +1008,98 @@ test("Pick: al compactar de nuevo, lo que elegiste sigue a la vista aunque esté
   assert.match(boton4(/^Comprado/).textContent, /\(1\)/);
 });
 
+
+/* ---------- Migración v31: categorías de verdulería por lugar en el plato (11/12/2026) ----------
+   Datos guardados con las categorías viejas, con estados, última compra y precios por opción mezclados.
+   precios.json trae SOLO "Almidones" (con el nombre nuevo): tiene que llegarle; los demás quedan sin precio
+   de pick (se borra: era de la categoría vieja) y con sus precios por opción repartidos. */
+const verduVieja = () => ({ stores: [{ id: "verdu", name: "Verdulería", emoji: "🥬", color: "#3E8914", note: "", sections: [
+  { id: "vs", name: "Siempre en stock", items: [{ id: "va", name: "Ajo", note: "", spec: "", have: true }] },
+  { id: "vc", name: "Algo de cada categoría", items: [
+    { id: "f", name: "Fruta", type: "pick", options: ["Banana"], picked: [], note: "", spec: "", have: true },
+    { id: "se", name: "Solo ensalada", type: "pick", options: ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"], picked: ["Apio"], note: "", spec: "", have: true,
+      price: 2464, priceNote: "la más barata hoy: Lechuga", priceV: "10/12/2026" },
+    { id: "es", name: "Estructurales", type: "pick", options: ["Berenjena", "Brócoli", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"], picked: ["Brócoli"], note: "Flexibles", spec: "", have: false,
+      priceOp: { "Brócoli": { p: 3000, s: "dia", u: "kg" } } },
+    { id: "ap", name: "Apoyo", type: "pick", options: ["Acelga", "Chaucha", "Espinaca", "Kale"], picked: ["Chaucha", "Espinaca"], note: "Flexibles", spec: "", have: true,
+      price: 2000, priceNote: "la más barata hoy: Acelga", priceOp: { "Acelga": { p: 2000, s: "dia", u: "kg" }, "Chaucha": { p: 4000, s: "coto", u: "kg" } } },
+    { id: "co", name: "Contundentes", type: "pick", options: ["Batata", "Calabaza", "Choclo", "Coliflor", "Mandioca", "Remolacha", "Zapallo anco"], picked: ["Batata", "Calabaza", "Coliflor"], note: "", spec: "", have: false,
+      price: 2500, priceNote: "la más barata hoy: Calabaza", priceOp: { "Calabaza": { p: 2500, s: "dia", u: "kg" }, "Batata": { p: 3000, s: "coto", u: "kg" }, "Coliflor": { p: 3500, s: "dia", u: "kg" } } },
+    { id: "hi", name: "Hierbas de terminación", type: "pick", options: ["Albahaca", "Cilantro", "Perejil"], picked: [], note: "", spec: "", have: true },
+  ] },
+] }] });
+const domV31 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+domV31.window.localStorage.setItem("el-changuito-v1", JSON.stringify(verduVieja()));
+domV31.window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ version: "11/12/2026",
+  prices: { "Almidones": { p: 2490, n: "la más barata hoy: Zapallo anco ($2.490/kg, DIA) · 3/4 con precio", s: "dia", u: "kg", op: { "Zapallo anco": { p: 2490, s: "dia", u: "kg" } } } } }) });
+domV31.window.eval(fs.readFileSync("app.js", "utf8"));
+await esperarPintado(domV31.window);
+await new Promise((r) => setTimeout(r, 300));
+const verduV31 = () => JSON.parse(domV31.window.localStorage.getItem("el-changuito-v1")).stores.find((s) => s.id === "verdu");
+const pickV31 = (n) => verduV31().sections.flatMap((sec) => sec.items).find((it) => it.name === n);
+
+test("migración v31: las categorías nuevas quedan en el lugar de las viejas, en orden, y no queda ninguna vieja", () => {
+  const cat = verduV31().sections.find((sec) => sec.name === "Algo de cada categoría");
+  assert.deepEqual(cat.items.map((it) => it.name), ["Fruta", "Crudos de ensalada", "Verduras de sartén", "Hojas de cocción", "Verduras de horno", "Almidones", "Hierbas de terminación"]);
+  assert.deepEqual(cat.items.map((it) => it.id), ["f", "se", "es", "ap", "mig-verdu-horno", "co", "hi"]);
+});
+
+test("migración v31: opciones de cada categoría (Chaucha y Coliflor pasan a sartén, el anco a almidones)", () => {
+  assert.deepEqual(pickV31("Crudos de ensalada").options, ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"]);
+  assert.deepEqual(pickV31("Verduras de sartén").options, ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"]);
+  assert.deepEqual(pickV31("Hojas de cocción").options, ["Acelga", "Espinaca", "Kale"]);
+  assert.deepEqual(pickV31("Verduras de horno").options, ["Calabaza", "Nabo", "Remolacha"]);
+  assert.deepEqual(pickV31("Almidones").options, ["Batata", "Choclo", "Mandioca", "Zapallo anco"]);
+});
+
+test("migración v31: la última compra sigue a cada opción a su categoría nueva", () => {
+  assert.deepEqual(pickV31("Crudos de ensalada").picked, ["Apio"]);
+  assert.deepEqual(pickV31("Verduras de sartén").picked, ["Brócoli", "Chaucha", "Coliflor"]);
+  assert.deepEqual(pickV31("Hojas de cocción").picked, ["Espinaca"]);
+  assert.deepEqual(pickV31("Verduras de horno").picked, ["Calabaza"]);
+  assert.deepEqual(pickV31("Almidones").picked, ["Batata"]);
+});
+
+test("migración v31: estado y nota de la categoría que renombra; horno nace con el estado de Contundentes", () => {
+  assert.equal(pickV31("Crudos de ensalada").have, true);
+  assert.equal(pickV31("Verduras de sartén").have, false);
+  assert.equal(pickV31("Hojas de cocción").have, true);
+  assert.equal(pickV31("Verduras de horno").have, false);
+  assert.equal(pickV31("Almidones").have, false);
+  assert.equal(pickV31("Verduras de sartén").note, "Flexibles");
+  assert.equal(pickV31("Hojas de cocción").note, "Flexibles");
+  assert.equal(pickV31("Verduras de horno").note, "");
+});
+
+test("migración v31: los precios por opción siguen a cada opción y el del pick viejo se borra", () => {
+  assert.deepEqual(Object.keys(pickV31("Verduras de sartén").priceOp).sort(), ["Brócoli", "Chaucha", "Coliflor"]);
+  assert.deepEqual(Object.keys(pickV31("Hojas de cocción").priceOp), ["Acelga"]);
+  assert.deepEqual(Object.keys(pickV31("Verduras de horno").priceOp), ["Calabaza"]);
+  assert.equal(pickV31("Hojas de cocción").price, 0); // era Acelga, la más barata de Apoyo: lo vuelve a traer precios.json
+  assert.equal(pickV31("Verduras de horno").price, 0);
+  assert.equal(pickV31("Crudos de ensalada").price, 0);
+});
+
+test("migración v31: precios.json con los nombres nuevos le llega a la categoría nueva", () => {
+  const alm = pickV31("Almidones");
+  assert.equal(alm.price, 2490);
+  assert.match(alm.priceNote, /Zapallo anco/);
+  assert.deepEqual(Object.keys(alm.priceOp), ["Zapallo anco"]);
+});
+
+{ // idempotente: lo ya migrado, al volver a abrir, no cambia
+  const d = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const guardado = domV31.window.localStorage.getItem("el-changuito-v1");
+  d.window.localStorage.setItem("el-changuito-v1", guardado);
+  d.window.fetch = domV31.window.fetch;
+  d.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d.window);
+  await new Promise((r) => setTimeout(r, 300));
+  test("migración v31: idempotente (abrir de nuevo no cambia nada)", () => {
+    const sec = (raw) => JSON.parse(raw).stores.find((s) => s.id === "verdu").sections;
+    assert.deepEqual(sec(d.window.localStorage.getItem("el-changuito-v1")), sec(guardado));
+  });
+}
 
 /* ---------- "A veces en stock" → "Siempre en stock" en plena temporada (01/12/2026) ----------
    App con la FECHA FIJA (el resultado no depende del mes en que corra el test): en enero el Tomate

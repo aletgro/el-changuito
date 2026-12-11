@@ -181,6 +181,19 @@ const I = (name, note = "", extra = {}) => ({ id: nid(), name, note, have: true,
 const P = (name, options, note = "") => I(name, note, { type: "pick", options, picked: [] });
 const G = (name) => I(name, "", { askSpec: true });
 
+/* Verdulería · "Algo de cada categoría" (v31, pedido 11/12/2026): una categoría por lugar en el plato y forma
+   de cocinarla, para tener en stock con qué armar platos distintos y balanceados. Las opciones de una misma
+   categoría se reemplazan entre sí según la temporada. Almidones = el cuarto de hidratos del plato (alterna
+   con la papa): el anco va ahí (~12 g de hidratos cada 100 g, dos tercios de la papa); la calabaza (~6,5 g)
+   queda en horno. */
+const VERDU_CATS = [
+  ["Crudos de ensalada", ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"], ""],
+  ["Verduras de sartén", ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"], "Flexibles"],
+  ["Hojas de cocción", ["Acelga", "Espinaca", "Kale"], "Flexibles"],
+  ["Verduras de horno", ["Calabaza", "Nabo", "Remolacha"], ""],
+  ["Almidones", ["Batata", "Choclo", "Mandioca", "Zapallo anco"], ""],
+];
+
 const FRUTAS = ["Ananá", "Arándanos", "Banana", "Caqui", "Cereza", "Ciruela", "Durazno", "Frambuesa", "Frutilla", "Granada", "Higo", "Kiwi", "Mandarina", "Mango", "Manzana", "Maracuya (fruta de la pasión)", "Melón", "Membrillo", "Mora", "Naranja", "Papaya", "Pera", "Pitahaya (fruta del dragón)", "Pomelo", "Sandía", "Uva"];
 
 function seedStores() {
@@ -241,10 +254,7 @@ function seedStores() {
         {
           id: nid(), name: "Algo de cada categoría", items: [
             P("Fruta", FRUTAS),
-            P("Solo ensalada", ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"]),
-            P("Estructurales", ["Alcaucil", "Berenjena", "Brócoli", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"], "Flexibles"),
-            P("Apoyo", ["Acelga", "Chaucha", "Espinaca", "Kale"], "Flexibles"),
-            P("Contundentes", ["Batata", "Calabaza", "Choclo", "Coliflor", "Mandioca", "Nabo", "Remolacha", "Zapallo anco"]),
+            ...VERDU_CATS.map(([nombre, opciones, nota]) => P(nombre, opciones, nota)),
             P("Hierbas de terminación", ["Albahaca", "Cilantro", "Perejil"]),
             P("Aromáticos de cocción", ["Puerro (frío)", "Verdeo (calor)"]),
           ]
@@ -1143,6 +1153,51 @@ function migrate(stores) {
       if (!nuevos.length) return { ...s, sections: secs };
       const items = [...sec.items, ...nuevos].sort((a, b) => [ASIA_PESCADO, ASIA_SOJA].indexOf(a.name) - [ASIA_PESCADO, ASIA_SOJA].indexOf(b.name));
       return { ...s, sections: secs.map((x, i) => (i === iAsia ? { ...sec, items } : x)) };
+    });
+  }
+
+  // v31 · Verdulería: las categorías pasan a pensarse por lugar en el plato y forma de cocinar (VERDU_CATS).
+  //       "Solo ensalada" → "Crudos de ensalada", "Estructurales" → "Verduras de sartén" (+ Chaucha, de Apoyo,
+  //       y Coliflor, de Contundentes), "Apoyo" → "Hojas de cocción", y "Contundentes" se parte en "Verduras de
+  //       horno" (Calabaza, Nabo, Remolacha; nace en su lugar, con su estado) y "Almidones" (Batata, Choclo,
+  //       Mandioca, Zapallo anco; conserva su id). Cada una conserva id, nota y estado de la que renombra; la
+  //       última compra (`picked`) y los precios por opción siguen a cada opción. El precio del pick (la más
+  //       barata) se borra: lo vuelve a traer precios.json con los nombres nuevos.
+  {
+    const RENOMBRA = { "Solo ensalada": "Crudos de ensalada", "Estructurales": "Verduras de sartén", "Apoyo": "Hojas de cocción", "Contundentes": "Almidones" };
+    const SIN_PRECIO_PICK = { price: 0, priceNote: "", priceD: 0, priceDV: "", priceLinks: null, priceOnline: false, priceSrc: "", priceV: "" };
+    out = out.map((s) => {
+      if (s.id !== "verdu") return s;
+      const viejos = s.sections.flatMap((sec) => sec.items).filter((it) => it.type === "pick" && RENOMBRA[it.name]);
+      if (!viejos.length) return s;
+      const picked = new Set(viejos.flatMap((it) => it.picked || []));
+      const priceOp = Object.assign({}, ...viejos.map((it) => it.priceOp || {}));
+      const canonicas = new Set(VERDU_CATS.flatMap(([, ops]) => ops));
+      const nueva = (nombre, base, extra = {}) => {
+        const [, canon] = VERDU_CATS.find(([n]) => n === nombre);
+        // opciones que no son de ninguna categoría nueva (no debería haber) se quedan con su ítem
+        const options = [...canon, ...((base && base.options) || []).filter((o) => !canonicas.has(o))];
+        const op = Object.fromEntries(options.filter((o) => priceOp[o]).map((o) => [o, priceOp[o]]));
+        return {
+          ...(base || { id: "mig-verdu-horno", note: "", spec: "", have: true }), ...SIN_PRECIO_PICK, ...extra,
+          name: nombre, type: "pick", options, picked: options.filter((o) => picked.has(o)), priceOp: Object.keys(op).length ? op : null,
+        };
+      };
+      return {
+        ...s,
+        sections: s.sections.map((sec) => {
+          if (!sec.items.some((it) => it.type === "pick" && RENOMBRA[it.name])) return sec;
+          return {
+            ...sec,
+            items: sec.items.flatMap((it) => {
+              if (it.type !== "pick" || !RENOMBRA[it.name]) return [it];
+              if (it.name !== "Contundentes") return [nueva(RENOMBRA[it.name], it)];
+              const yaHorno = s.sections.some((x) => x.items.some((y) => y.name === "Verduras de horno"));
+              return [...(yaHorno ? [] : [nueva("Verduras de horno", null, { have: it.have })]), nueva("Almidones", it)];
+            }),
+          };
+        }),
+      };
     });
   }
 

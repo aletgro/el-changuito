@@ -2124,11 +2124,13 @@
       "dv": "04/12/2026",
       "l": "11/12/2026"
     },
-    "Solo ensalada": {
+    "Crudos de ensalada": {
       "p": 2464,
       "n": "la más barata hoy: Lechuga ($2.464/kg, COTO, solo online) · 6/6 con precio",
       "s": "coto",
       "u": "kg",
+      "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
+      "online": true,
       "op": {
         "Apio": {
           "p": 5790,
@@ -2192,17 +2194,15 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
-      "online": true,
-      "d": -35,
-      "dv": "10/12/2026",
       "l": "11/12/2026"
     },
-    "Estructurales": {
+    "Verduras de sartén": {
       "p": 1104,
-      "n": "la más barata hoy: Zapallito ($1.104/kg, COTO, solo online) · 7/9 con precio",
+      "n": "la más barata hoy: Zapallito ($1.104/kg, COTO, solo online) · 9/11 con precio",
       "s": "coto",
       "u": "kg",
+      "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
+      "online": true,
       "op": {
         "Alcaucil": {
           "p": 9499,
@@ -2228,6 +2228,33 @@
           "url": "https://www.coto.com.ar/productos/brocoli-x-kg-/_/R-00000598-00000598-200",
           "mc": {
             "p": 938,
+            "f": "11/12/2026"
+          }
+        },
+        "Chaucha": {
+          "p": 3999,
+          "s": "coto",
+          "u": "kg",
+          "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
+          "mc": {
+            "p": 1733,
+            "f": "11/12/2026"
+          }
+        },
+        "Coliflor": {
+          "p": 3399,
+          "s": "coto",
+          "u": "kg",
+          "url": "https://www.coto.com.ar/productos/coliflor-x-kg-/_/R-00000619-00000619-200",
+          "online": true,
+          "mc": {
+            "p": 733,
+            "f": "11/12/2026"
+          }
+        },
+        "Espárragos": {
+          "mc": {
+            "p": 9000,
             "f": "11/12/2026"
           }
         },
@@ -2275,12 +2302,6 @@
             "n": "Zapallito redondo"
           }
         },
-        "Espárragos": {
-          "mc": {
-            "p": 9000,
-            "f": "11/12/2026"
-          }
-        },
         "Zucchini": {
           "mc": {
             "p": 917,
@@ -2289,17 +2310,14 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
-      "online": true,
-      "d": -195,
-      "dv": "10/12/2026",
       "l": "11/12/2026"
     },
-    "Apoyo": {
+    "Hojas de cocción": {
       "p": 2990,
-      "n": "la más barata hoy: Acelga ($2.990/kg, DIA) · 4/4 con precio",
+      "n": "la más barata hoy: Acelga ($2.990/kg, DIA) · 3/3 con precio",
       "s": "dia",
       "u": "kg",
+      "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
       "op": {
         "Acelga": {
           "p": 2990,
@@ -2308,16 +2326,6 @@
           "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
           "mc": {
             "p": 667,
-            "f": "11/12/2026"
-          }
-        },
-        "Chaucha": {
-          "p": 3999,
-          "s": "coto",
-          "u": "kg",
-          "url": "https://www.coto.com.ar/productos/chaucha-balina-xkg-/_/R-00000613-00000613-200",
-          "mc": {
-            "p": 1733,
             "f": "11/12/2026"
           }
         },
@@ -2342,16 +2350,51 @@
           }
         }
       },
-      "url": "https://diaonline.supermercadosdia.com.ar/acelga-x-kg-90134/p",
-      "d": 186,
-      "dv": "07/12/2026",
       "l": "11/12/2026"
     },
-    "Contundentes": {
-      "p": 2190,
-      "n": "la más barata hoy: Zapallo anco ($2.190/kg, DIA) · 6/8 con precio",
+    "Verduras de horno": {
+      "p": 2490,
+      "n": "la más barata hoy: Calabaza ($2.490/kg, DIA) · 2/3 con precio",
       "s": "dia",
       "u": "kg",
+      "url": "https://diaonline.supermercadosdia.com.ar/zapallo-x-kg-94087/p",
+      "op": {
+        "Calabaza": {
+          "p": 2490,
+          "s": "dia",
+          "u": "kg",
+          "url": "https://diaonline.supermercadosdia.com.ar/zapallo-x-kg-94087/p",
+          "mc": {
+            "p": 999,
+            "f": "11/12/2026",
+            "n": "Zapallo"
+          }
+        },
+        "Nabo": {
+          "mc": {
+            "p": 1500,
+            "f": "11/12/2026"
+          }
+        },
+        "Remolacha": {
+          "p": 4590,
+          "s": "dia",
+          "u": "kg",
+          "url": "https://diaonline.supermercadosdia.com.ar/remolacha-x-kg-90125/p",
+          "mc": {
+            "p": 667,
+            "f": "11/12/2026"
+          }
+        }
+      },
+      "l": "11/12/2026"
+    },
+    "Almidones": {
+      "p": 2190,
+      "n": "la más barata hoy: Zapallo anco ($2.190/kg, DIA) · 3/4 con precio",
+      "s": "dia",
+      "u": "kg",
+      "url": "https://diaonline.supermercadosdia.com.ar/anco-x-kg-90120/p",
       "op": {
         "Batata": {
           "p": 2974,
@@ -2364,17 +2407,6 @@
             "f": "11/12/2026"
           }
         },
-        "Calabaza": {
-          "p": 2490,
-          "s": "dia",
-          "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/zapallo-x-kg-94087/p",
-          "mc": {
-            "p": 999,
-            "f": "11/12/2026",
-            "n": "Zapallo"
-          }
-        },
         "Choclo": {
           "p": 3299,
           "s": "coto",
@@ -2385,24 +2417,9 @@
             "f": "11/12/2026"
           }
         },
-        "Coliflor": {
-          "p": 3399,
-          "s": "coto",
-          "u": "kg",
-          "url": "https://www.coto.com.ar/productos/coliflor-x-kg-/_/R-00000619-00000619-200",
-          "online": true,
+        "Mandioca": {
           "mc": {
-            "p": 733,
-            "f": "11/12/2026"
-          }
-        },
-        "Remolacha": {
-          "p": 4590,
-          "s": "dia",
-          "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/remolacha-x-kg-90125/p",
-          "mc": {
-            "p": 667,
+            "p": 750,
             "f": "11/12/2026"
           }
         },
@@ -2416,23 +2433,8 @@
             "f": "11/12/2026",
             "n": "Zapallo anc.cokena"
           }
-        },
-        "Mandioca": {
-          "mc": {
-            "p": 750,
-            "f": "11/12/2026"
-          }
-        },
-        "Nabo": {
-          "mc": {
-            "p": 1500,
-            "f": "11/12/2026"
-          }
         }
       },
-      "url": "https://diaonline.supermercadosdia.com.ar/anco-x-kg-90120/p",
-      "d": -300,
-      "dv": "11/12/2026",
       "l": "11/12/2026"
     },
     "Hierbas de terminación": {
