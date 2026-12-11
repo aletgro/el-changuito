@@ -1748,6 +1748,48 @@ test("sucursales-dia --todas: junta lo de todos los puntos consultados sin repet
   assert.ok(REFERENCIAS.length > 50 && REFERENCIAS.every((cp) => /^\d{4}$/.test(cp)) && new Set(REFERENCIAS).size === REFERENCIAS.length);
 });
 
+/* ---------- COTO: listado de sucursales con dato de stock (npm run sucursales-coto) ----------
+   Los códigos y las sucursales de estos tests son inventados. */
+import * as sucCoto from "./sucursales-coto.mjs";
+
+test("sucursales-coto: lee el listado SOURCE_DATA de la página (por zona, código con ceros a 3 cifras, comillas escapadas en el HTML)", () => {
+  const html = `<script>
+  const SOURCE_DATA = [
+  { "heading": "ZONA SUR", "rows": [
+      { "sucursal": "9", "nombre": "SPRINGFIELD", "direccion": "Av. Siempreviva 742 - ZONA SUR", "tipo": "HIPER", "iconsHTML": "<img src=\\"x.png\\" alt=\\"pickup]\\">" },
+      { "sucursal": "", "nombre": "SIN CÓDIGO", "direccion": "", "tipo": "" } ] },
+  { "heading": "CAPITAL FEDERAL", "rows": [ { "sucursal": "901", "nombre": "SHELBYVILLE", "direccion": "Calle Falsa 123 - CAPITAL FEDERAL", "tipo": "MINI" } ] }
+  ];
+  render(SOURCE_DATA);
+  </script>`;
+  assert.deepEqual(sucCoto.sucursalesDePagina(html), [
+    { codigo: "009", nombre: "SPRINGFIELD", direccion: "Av. Siempreviva 742 - ZONA SUR", tipo: "HIPER", zona: "ZONA SUR" },
+    { codigo: "901", nombre: "SHELBYVILLE", direccion: "Calle Falsa 123 - CAPITAL FEDERAL", tipo: "MINI", zona: "CAPITAL FEDERAL" },
+  ]);
+  assert.deepEqual(sucCoto.sucursalesDePagina("<html>sin listado</html>"), []);
+  assert.deepEqual(sucCoto.sucursalesDePagina("SOURCE_DATA = [ roto"), []);
+});
+
+test("sucursales-coto: muestra SOLO las que tienen dato de stock en el catálogo, por zona, filtra por texto y avisa los códigos sin nombre", () => {
+  const codigos = sucCoto.codigosDelCatalogo([
+    { response: { results: [{ data: { store_availability: ["901", "009"] } }, { data: {} }] } },
+    { response: { results: [{ data: { store_availability: ["9", "977"] } }] } },
+    null,
+  ]);
+  assert.deepEqual([...codigos].sort(), ["009", "901", "977"]);
+  const s = (codigo, nombre, zona, direccion = "Calle 1") => ({ codigo, nombre, direccion, tipo: "HIPER", zona });
+  const pagina = [s("901", "SHELBYVILLE", "CAPITAL FEDERAL"), s("009", "SPRINGFIELD", "ZONA SUR", "Av. Siempreviva 742"), s("950", "OGDENVILLE", "ZONA SUR"), s("009", "REPETIDA", "ZONA SUR")];
+  const todo = sucCoto.cruzar(pagina, codigos);
+  assert.deepEqual(todo.lista.map((x) => x.codigo), ["901", "009"]); // la 950 existe pero sin dato de stock: no sale
+  assert.equal(todo.total, 2);
+  assert.deepEqual(todo.sinNombre, ["977"]);
+  const filtrado = sucCoto.cruzar(pagina, codigos, "siempreviva");
+  assert.deepEqual(filtrado.lista.map((x) => x.nombre), ["SPRINGFIELD"]);
+  assert.deepEqual(filtrado.sinNombre, []);
+  assert.deepEqual(sucCoto.cruzar(pagina, codigos, "ZONA sur").lista.map((x) => x.codigo), ["009"]);
+  assert.ok(sucCoto.BUSQUEDAS.length >= 5);
+});
+
 import { DIAS_VIEJO, diasEntre, marcarLecturas, resumenCorrida, publicarResumen } from "./actualizar-precios.mjs";
 import os from "node:os";
 import fsT from "node:fs";

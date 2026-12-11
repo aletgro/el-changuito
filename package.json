@@ -6,11 +6,12 @@
   "description": "Organizador de compras por comercio y temporada (PWA)",
   "scripts": {
     "build": "esbuild src/app.jsx --bundle --minify --loader:.jsx=jsx --jsx=automatic --define:process.env.NODE_ENV=\"\\\"production\\\"\" --outfile=app.js",
-    "check": "esbuild src/app.jsx --loader:.jsx=jsx --jsx=automatic --outfile=/dev/null && node --check src/carnes.js && node --check scripts/actualizar-precios.mjs && node --check scripts/mercado-central.mjs && node --check scripts/sucursales-dia.mjs",
+    "check": "esbuild src/app.jsx --loader:.jsx=jsx --jsx=automatic --outfile=/dev/null && node --check src/carnes.js && node --check scripts/actualizar-precios.mjs && node --check scripts/mercado-central.mjs && node --check scripts/sucursales-dia.mjs && node --check scripts/sucursales-coto.mjs",
     "test": "node scripts/test-precios.mjs && node scripts/test-mercado-central.mjs && node scripts/test-carnes.mjs && node scripts/test-app.mjs",
     "precios": "node scripts/actualizar-precios.mjs",
     "mayoristas": "node scripts/mercado-central.mjs",
     "sucursales-dia": "node scripts/sucursales-dia.mjs",
+    "sucursales-coto": "node scripts/sucursales-coto.mjs",
     "servir": "npx --yes serve ."
   },
   "dependencies": {

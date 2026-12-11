@@ -19,6 +19,7 @@ scripts/actualizar-precios.mjs  ← robot de precios (Node 20, sin deps)
 scripts/mercado-central.mjs     ← precios MAYORISTAS del Mercado Central (Node 20, sin deps); el robot lo importa
 precios-mayoristas/ultimo.json  ← salida de ese script: último día publicado, todas las especies (+ .csv)
 scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cerca de un código postal, o todas); no guarda nada
+scripts/sucursales-coto.mjs     ← lista en la terminal las sucursales de COTO que tienen dato de stock en el catálogo; no guarda nada
 .github/workflows/precios.yml   ← corre el robot todos los días 6:00 AR + botón Run workflow
 ```
 
@@ -108,6 +109,8 @@ npm run mayoristas # último día publicado por el Mercado Central → precios-m
                    #   (`-- --mes 2026-09` o `-- --todos` para un mes entero, día por día)
 npm run sucursales-dia -- 1425   # tiendas de DIA cerca de ese código postal, con el número para DIA_SUCURSALES
                                  #   (`-- --todas` para todas, `-- --todas quilmes` para filtrar por ciudad, barrio o calle)
+npm run sucursales-coto          # sucursales de COTO con dato de stock, con el código para COTO_SUCURSALES
+                                 #   (`-- quilmes` filtra por nombre, dirección o zona)
 npm test           # tests del robot + criterios de carnicería + smoke test de la app (jsdom sobre app.js compilado)
 npm run servir     # servidor local para probar la PWA
 ```
@@ -346,6 +349,14 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   lista: "sucursal 1" es el primer código, "sucursal 2" el segundo. Por eso en GitHub va como
   SECRETO (Settings → Secrets and variables → Actions → Secrets; el workflow lo pasa por `env`):
   como variable, GitHub lo imprimiría en el encabezado del paso.
+  **De dónde salen los códigos** (11/12/2026): `npm run sucursales-coto` (`scripts/sucursales-coto.mjs`) los
+  lista en la terminal, sin guardar nada. Cruza la página pública coto.com.ar/sucursales (bloque
+  `SOURCE_DATA`: ~120 sucursales por zona, con su número sin ceros; es el mismo código del catálogo) con
+  los códigos que aparecen en `store_availability` del catálogo (varias búsquedas, `BUSQUEDAS`), y muestra
+  SOLO las que tienen dato de stock: el catálogo informa unas 35, las que venden online. Las demás existen
+  pero el robot no puede avisar nada de ellas; la de La Plata (calle 43) NO está entre las que tienen dato
+  (verificado 11/12/2026: tampoco figura en `price[]`). Un código del catálogo que la página no nombra se
+  avisa al final. Los tests usan códigos y sucursales inventados.
   **El stock es solo un AVISO: no cambia qué se elige ni qué se recomienda** (decisión del
   usuario, 05/12/2026: "que recomiende todo igual esté o no en sucursal, pero que me avise —puede
   ser solo el número, o un vacío— para poder accionar"; la primera versión prefería lo que estaba
