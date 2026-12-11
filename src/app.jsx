@@ -48,6 +48,9 @@ const SEASON = {
   "Alcaucil": { k: "v", m: [3, 4, 8, 9, 10, 11], p: [9, 10, 11] },
   "Espárragos": { k: "v", m: [9, 10, 11, 12], p: [10, 11] },
   "Berro": { k: "v", m: [5, 6, 7, 8, 9, 10, 11], p: [7, 8, 9] },
+  "Achicoria": { k: "v", m: [3, 4, 5, 6, 7, 8, 9, 10, 11], p: [5, 6, 7, 8] },
+  "Escarola": { k: "v", m: [4, 5, 6, 7, 8, 9], p: [6, 7, 8] },
+  "Radicchio": { k: "v", m: [4, 5, 6, 7, 8, 9], p: [6, 7, 8] },
   "Lechuga": { k: "v", m: ALLM, p: [9, 10, 11] },
   "Rabanitos": { k: "v", m: ALLM, p: [9, 10, 11] },
   "Radicheta": { k: "v", m: ALLM, p: [4, 5, 6, 7, 8] },
@@ -55,6 +58,8 @@ const SEASON = {
   "Berenjena": { k: "v", m: [11, 12, 1, 2, 3, 4], p: [1, 2, 3] },
   "Brócoli": { k: "v", m: [4, 5, 6, 7, 8, 9, 10], p: [6, 7, 8] },
   "Hakusay": { k: "v", m: [4, 5, 6, 7, 8, 9], p: [6, 7] },
+  "Pak choi": { k: "v", m: [4, 5, 6, 7, 8, 9, 10], p: [6, 7, 8] },
+  "Repollitos de Bruselas": { k: "v", m: [5, 6, 7, 8, 9], p: [6, 7, 8] },
   "Hinojo": { k: "v", m: [5, 6, 7, 8, 9, 10], p: [6, 7, 8] },
   "Repollo": { k: "v", m: ALLM, p: [5, 6, 7, 8] },
   "Zapallito": { k: "v", m: [10, 11, 12, 1, 2, 3, 4], p: [12, 1, 2] },
@@ -185,14 +190,36 @@ const G = (name) => I(name, "", { askSpec: true });
    de cocinarla, para tener en stock con qué armar platos distintos y balanceados. Las opciones de una misma
    categoría se reemplazan entre sí según la temporada. Almidones = el cuarto de hidratos del plato (alterna
    con la papa): el anco va ahí (~12 g de hidratos cada 100 g, dos tercios de la papa); la calabaza (~6,5 g)
-   queda en horno. */
+   queda en horno. v32: el apio pasa a "Aromáticos" (sin "de cocción": el apio y lo verde del verdeo también
+   se comen crudos) y Verduras de sartén suma Pak choi y Repollitos de Bruselas. */
 const VERDU_CATS = [
-  ["Crudos de ensalada", ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"], ""],
-  ["Verduras de sartén", ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"], "Flexibles"],
+  ["Crudos de ensalada", ["Achicoria", "Berro", "Escarola", "Lechuga", "Rabanitos", "Radicchio", "Radicheta", "Rúcula"], ""],
+  ["Verduras de sartén", ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Pak choi", "Repollitos de Bruselas", "Repollo", "Zapallito", "Zucchini"], "Flexibles"],
   ["Hojas de cocción", ["Acelga", "Espinaca", "Kale"], "Flexibles"],
   ["Verduras de horno", ["Calabaza", "Nabo", "Remolacha"], ""],
   ["Almidones", ["Batata", "Choclo", "Mandioca", "Zapallo anco"], ""],
 ];
+const AROMATICOS = ["Apio", "Puerro (frío)", "Verdeo (calor)"];
+const SARTEN_NUEVAS = ["Pak choi", "Repollitos de Bruselas"]; // v32
+const CRUDOS_NUEVAS = ["Achicoria", "Escarola", "Radicchio"]; // v33: las achicorias de hoja amarga, como la radicheta
+/* Las categorías como las dejó v31 (congeladas: v32 y v33 parten de acá) */
+const VERDU_CATS_V31 = [
+  ["Crudos de ensalada", ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"]],
+  ["Verduras de sartén", ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"]],
+  ["Hojas de cocción", ["Acelga", "Espinaca", "Kale"]],
+  ["Verduras de horno", ["Calabaza", "Nabo", "Remolacha"]],
+  ["Almidones", ["Batata", "Choclo", "Mandioca", "Zapallo anco"]],
+];
+/* Suma a `opts` las que falten, cada una en su lugar alfabético (sin reordenar lo que ya estaba) */
+const sumarEnOrden = (opts, nuevas) => {
+  const out = [...opts];
+  for (const n of nuevas) {
+    if (out.includes(n)) continue;
+    const i = out.findIndex((o) => o.localeCompare(n, "es") > 0);
+    out.splice(i < 0 ? out.length : i, 0, n);
+  }
+  return out;
+};
 
 const FRUTAS = ["Ananá", "Arándanos", "Banana", "Caqui", "Cereza", "Ciruela", "Durazno", "Frambuesa", "Frutilla", "Granada", "Higo", "Kiwi", "Mandarina", "Mango", "Manzana", "Maracuya (fruta de la pasión)", "Melón", "Membrillo", "Mora", "Naranja", "Papaya", "Pera", "Pitahaya (fruta del dragón)", "Pomelo", "Sandía", "Uva"];
 
@@ -256,7 +283,7 @@ function seedStores() {
             P("Fruta", FRUTAS),
             ...VERDU_CATS.map(([nombre, opciones, nota]) => P(nombre, opciones, nota)),
             P("Hierbas de terminación", ["Albahaca", "Cilantro", "Perejil"]),
-            P("Aromáticos de cocción", ["Puerro (frío)", "Verdeo (calor)"]),
+            P("Aromáticos", AROMATICOS),
           ]
         },
         { id: nid(), name: "A veces en stock", items: [I("Limón"), I("Palta"), I("Tomate")] },
@@ -1172,9 +1199,9 @@ function migrate(stores) {
       if (!viejos.length) return s;
       const picked = new Set(viejos.flatMap((it) => it.picked || []));
       const priceOp = Object.assign({}, ...viejos.map((it) => it.priceOp || {}));
-      const canonicas = new Set(VERDU_CATS.flatMap(([, ops]) => ops));
+      const canonicas = new Set(VERDU_CATS_V31.flatMap(([, ops]) => ops));
       const nueva = (nombre, base, extra = {}) => {
-        const [, canon] = VERDU_CATS.find(([n]) => n === nombre);
+        const [, canon] = VERDU_CATS_V31.find(([n]) => n === nombre);
         // opciones que no son de ninguna categoría nueva (no debería haber) se quedan con su ítem
         const options = [...canon, ...((base && base.options) || []).filter((o) => !canonicas.has(o))];
         const op = Object.fromEntries(options.filter((o) => priceOp[o]).map((o) => [o, priceOp[o]]));
@@ -1200,6 +1227,53 @@ function migrate(stores) {
       };
     });
   }
+
+  // v32 · Verdulería: "Aromáticos de cocción" → "Aromáticos" (conserva id, nota y estado) y suma el Apio, primero;
+  //       el Apio sale de "Crudos de ensalada" con su última compra y su precio. "Verduras de sartén" suma Pak choi
+  //       y Repollitos de Bruselas en orden alfabético. Conserva picked y estado; solo agrega lo que falte.
+  out = out.map((s) => {
+    if (s.id !== "verdu") return s;
+    const items = s.sections.flatMap((sec) => sec.items);
+    const crudos = items.find((it) => it.type === "pick" && it.name === "Crudos de ensalada");
+    const apioComprado = !!(crudos && (crudos.picked || []).includes("Apio"));
+    const apioPrecio = crudos && crudos.priceOp && crudos.priceOp["Apio"];
+    const sinApio = (o) => { if (!o) return o; const { Apio, ...resto } = o; return Object.keys(resto).length ? resto : null; };
+    return {
+      ...s,
+      sections: s.sections.map((sec) => ({
+        ...sec,
+        items: sec.items.map((it) => {
+          if (it.type !== "pick") return it;
+          if (it.name === "Crudos de ensalada" && (it.options || []).includes("Apio")) {
+            return { ...it, options: it.options.filter((o) => o !== "Apio"), picked: (it.picked || []).filter((o) => o !== "Apio"), priceOp: sinApio(it.priceOp) };
+          }
+          if (it.name === "Aromáticos de cocción" || (it.name === "Aromáticos" && !(it.options || []).includes("Apio"))) {
+            return {
+              ...it, name: "Aromáticos", options: ["Apio", ...(it.options || []).filter((o) => o !== "Apio")],
+              picked: apioComprado && !(it.picked || []).includes("Apio") ? ["Apio", ...(it.picked || [])] : (it.picked || []),
+              priceOp: apioPrecio ? { Apio: apioPrecio, ...(it.priceOp || {}) } : (it.priceOp || null),
+            };
+          }
+          if (it.name === "Verduras de sartén" && SARTEN_NUEVAS.some((o) => !(it.options || []).includes(o))) {
+            return { ...it, options: sumarEnOrden(it.options || [], SARTEN_NUEVAS) };
+          }
+          return it;
+        }),
+      })),
+    };
+  });
+
+  // v33 · Verdulería/"Crudos de ensalada" suma Achicoria, Escarola y Radicchio en orden alfabético (conserva picked y estado)
+  out = out.map((s) => s.id !== "verdu" ? s : {
+    ...s,
+    sections: s.sections.map((sec) => ({
+      ...sec,
+      items: sec.items.map((it) => {
+        if (it.type !== "pick" || it.name !== "Crudos de ensalada" || CRUDOS_NUEVAS.every((o) => (it.options || []).includes(o))) return it;
+        return { ...it, options: sumarEnOrden(it.options || [], CRUDOS_NUEVAS) };
+      }),
+    })),
+  });
 
   // v5 · asegurar campos de precio y aplicar la foto embebida como base
   out = out.map((s) => ({

@@ -1602,8 +1602,35 @@ const ULTIMO = {
     "ZAPALLITO": { kilo: 1648.15, lineas: [L("REDONDO", 1648.15)] },   // sin LARGO ese día
     "CILANDRO": { kilo: 11000, lineas: [L("", 11000)] },
     "ACUSAY": { kilo: 765, lineas: [L("", 765)] },
+    "PACK CHOY": { kilo: 3000, lineas: [L("", 3000)] },
+    "REP.BRUSEL": { kilo: 4200, lineas: [L("", 4200)] },
   } },
 };
+
+test("Verdulería v32: el Apio va en Aromáticos (no en Crudos) y Sartén suma Pak choi y Repollitos de Bruselas", () => {
+  assert.deepEqual(VERDU_PICKS["Aromáticos"], ["Apio", "Puerro (frío)", "Verdeo (calor)"]);
+  assert.ok(!VERDU_PICKS["Crudos de ensalada"].includes("Apio"));
+  assert.ok(VERDU_PICKS["Verduras de sartén"].includes("Pak choi") && VERDU_PICKS["Verduras de sartén"].includes("Repollitos de Bruselas"));
+  assert.ok(!VERDU_PICKS["Aromáticos de cocción"]);
+});
+test("Verdulería v33: Crudos de ensalada suma las achicorias (Achicoria, Escarola, Radicchio) en orden alfabético", () => {
+  assert.deepEqual(VERDU_PICKS["Crudos de ensalada"], ["Achicoria", "Berro", "Escarola", "Lechuga", "Rabanitos", "Radicchio", "Radicheta", "Rúcula"]);
+});
+test("regexVerdu: Radicchio (también 'Radiccio') no se confunde con la Radicheta", () => {
+  const re = regexVerdu("Radicchio");
+  assert.match("Radicchio X Kg", re);
+  assert.match("Radiccio rojo", re);
+  assert.doesNotMatch("Radicheta X Kg", re);
+  assert.doesNotMatch("Radicchio X Kg", regexVerdu("Radicheta"));
+  assert.match("Achicoria orgánica CIDEL x Kg", regexVerdu("Achicoria"));
+});
+test("regexVerdu: Pak choi con sus grafías (COTO: 'Acelga Hidroponica Pack Choi') y Repollitos de Bruselas en singular", () => {
+  const pak = regexVerdu("Pak choi"), rep = regexVerdu("Repollitos de Bruselas");
+  for (const t of ["Acelga Hidroponica Pack Choi Compostela 1u", "Pak Choi X Kg", "Bok Choy bandeja"]) assert.match(t, pak);
+  assert.doesNotMatch("Acelga X Uni", pak);
+  for (const t of ["Repollito De Bruselas X Kg", "Repollitos de Bruselas bandeja 500 g"]) assert.match(t, rep);
+  assert.doesNotMatch("Repollo Blanco X Kg", rep);
+});
 
 test("MC_VERDU: todos los ítems simples y todas las opciones de los picks de Verdulería tienen especie del Mercado", () => {
   for (const n of [...VERDU_SIMPLES, ...Object.values(VERDU_PICKS).flat()]) assert.ok(MC_VERDU[n], `falta ${n}`);
@@ -1613,6 +1640,8 @@ test("mcParaVerdu: especie → $/kg de Prom.Esp. con fecha dd/mm/aaaa del rubro;
   assert.deepEqual(m["Papa"], { p: 1134, f: "03/09/2026" });
   assert.deepEqual(m["Palta"], { p: 4746, f: "04/09/2026" });
   assert.deepEqual(m["Arándanos"], { p: 18667, f: "04/09/2026" });        // plural de la app = ARANDANO
+  assert.deepEqual(m["Pak choi"], { p: 3000, f: "03/09/2026", n: "Pack choy" });              // otra grafía: se aclara
+  assert.deepEqual(m["Repollitos de Bruselas"], { p: 4200, f: "03/09/2026" });              // etiqueta fija = nombre de la app: sin "Rep.brusel"
 });
 test("mcParaVerdu: con `var` promedia SOLO esa variedad (Tomate redondo, no cherry) y etiqueta la diferencia", () => {
   const m = mcParaVerdu(ULTIMO);

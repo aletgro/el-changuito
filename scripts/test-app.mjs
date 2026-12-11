@@ -1018,7 +1018,7 @@ const verduVieja = () => ({ stores: [{ id: "verdu", name: "Verdulería", emoji: 
   { id: "vc", name: "Algo de cada categoría", items: [
     { id: "f", name: "Fruta", type: "pick", options: ["Banana"], picked: [], note: "", spec: "", have: true },
     { id: "se", name: "Solo ensalada", type: "pick", options: ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"], picked: ["Apio"], note: "", spec: "", have: true,
-      price: 2464, priceNote: "la más barata hoy: Lechuga", priceV: "10/12/2026" },
+      price: 2464, priceNote: "la más barata hoy: Lechuga", priceV: "10/12/2026", priceOp: { "Apio": { p: 5790, s: "dia", u: "kg" }, "Lechuga": { p: 2464, s: "coto", u: "kg" } } },
     { id: "es", name: "Estructurales", type: "pick", options: ["Berenjena", "Brócoli", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"], picked: ["Brócoli"], note: "Flexibles", spec: "", have: false,
       priceOp: { "Brócoli": { p: 3000, s: "dia", u: "kg" } } },
     { id: "ap", name: "Apoyo", type: "pick", options: ["Acelga", "Chaucha", "Espinaca", "Kale"], picked: ["Chaucha", "Espinaca"], note: "Flexibles", spec: "", have: true,
@@ -1026,6 +1026,8 @@ const verduVieja = () => ({ stores: [{ id: "verdu", name: "Verdulería", emoji: 
     { id: "co", name: "Contundentes", type: "pick", options: ["Batata", "Calabaza", "Choclo", "Coliflor", "Mandioca", "Remolacha", "Zapallo anco"], picked: ["Batata", "Calabaza", "Coliflor"], note: "", spec: "", have: false,
       price: 2500, priceNote: "la más barata hoy: Calabaza", priceOp: { "Calabaza": { p: 2500, s: "dia", u: "kg" }, "Batata": { p: 3000, s: "coto", u: "kg" }, "Coliflor": { p: 3500, s: "dia", u: "kg" } } },
     { id: "hi", name: "Hierbas de terminación", type: "pick", options: ["Albahaca", "Cilantro", "Perejil"], picked: [], note: "", spec: "", have: true },
+    { id: "ar", name: "Aromáticos de cocción", type: "pick", options: ["Puerro (frío)", "Verdeo (calor)"], picked: ["Verdeo (calor)"], note: "nota aromáticos", spec: "", have: false,
+      priceOp: { "Verdeo (calor)": { p: 6000, s: "coto", u: "kg" } } },
   ] },
 ] }] });
 const domV31 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
@@ -1040,20 +1042,20 @@ const pickV31 = (n) => verduV31().sections.flatMap((sec) => sec.items).find((it)
 
 test("migración v31: las categorías nuevas quedan en el lugar de las viejas, en orden, y no queda ninguna vieja", () => {
   const cat = verduV31().sections.find((sec) => sec.name === "Algo de cada categoría");
-  assert.deepEqual(cat.items.map((it) => it.name), ["Fruta", "Crudos de ensalada", "Verduras de sartén", "Hojas de cocción", "Verduras de horno", "Almidones", "Hierbas de terminación"]);
-  assert.deepEqual(cat.items.map((it) => it.id), ["f", "se", "es", "ap", "mig-verdu-horno", "co", "hi"]);
+  assert.deepEqual(cat.items.map((it) => it.name), ["Fruta", "Crudos de ensalada", "Verduras de sartén", "Hojas de cocción", "Verduras de horno", "Almidones", "Hierbas de terminación", "Aromáticos"]);
+  assert.deepEqual(cat.items.map((it) => it.id), ["f", "se", "es", "ap", "mig-verdu-horno", "co", "hi", "ar"]);
 });
 
 test("migración v31: opciones de cada categoría (Chaucha y Coliflor pasan a sartén, el anco a almidones)", () => {
-  assert.deepEqual(pickV31("Crudos de ensalada").options, ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"]);
-  assert.deepEqual(pickV31("Verduras de sartén").options, ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"]);
+  assert.deepEqual(pickV31("Crudos de ensalada").options, ["Achicoria", "Berro", "Escarola", "Lechuga", "Rabanitos", "Radicchio", "Radicheta", "Rúcula"]);
+  assert.deepEqual(pickV31("Verduras de sartén").options, ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Pak choi", "Repollitos de Bruselas", "Repollo", "Zapallito", "Zucchini"]);
   assert.deepEqual(pickV31("Hojas de cocción").options, ["Acelga", "Espinaca", "Kale"]);
   assert.deepEqual(pickV31("Verduras de horno").options, ["Calabaza", "Nabo", "Remolacha"]);
   assert.deepEqual(pickV31("Almidones").options, ["Batata", "Choclo", "Mandioca", "Zapallo anco"]);
 });
 
 test("migración v31: la última compra sigue a cada opción a su categoría nueva", () => {
-  assert.deepEqual(pickV31("Crudos de ensalada").picked, ["Apio"]);
+  assert.deepEqual(pickV31("Crudos de ensalada").picked, []);
   assert.deepEqual(pickV31("Verduras de sartén").picked, ["Brócoli", "Chaucha", "Coliflor"]);
   assert.deepEqual(pickV31("Hojas de cocción").picked, ["Espinaca"]);
   assert.deepEqual(pickV31("Verduras de horno").picked, ["Calabaza"]);
@@ -1080,6 +1082,21 @@ test("migración v31: los precios por opción siguen a cada opción y el del pic
   assert.equal(pickV31("Crudos de ensalada").price, 0);
 });
 
+test("migración v32: el Apio pasa de Crudos de ensalada a Aromáticos (primero), con su última compra y su precio", () => {
+  const aro = pickV31("Aromáticos");
+  assert.deepEqual(aro.options, ["Apio", "Puerro (frío)", "Verdeo (calor)"]);
+  assert.deepEqual(aro.picked, ["Apio", "Verdeo (calor)"]);
+  assert.deepEqual(Object.keys(aro.priceOp).sort(), ["Apio", "Verdeo (calor)"]);
+  assert.deepEqual(Object.keys(pickV31("Crudos de ensalada").priceOp), ["Lechuga"]);
+});
+
+test("migración v32: Aromáticos conserva id, nota y estado de Aromáticos de cocción", () => {
+  const aro = pickV31("Aromáticos");
+  assert.equal(aro.id, "ar");
+  assert.equal(aro.note, "nota aromáticos");
+  assert.equal(aro.have, false);
+});
+
 test("migración v31: precios.json con los nombres nuevos le llega a la categoría nueva", () => {
   const alm = pickV31("Almidones");
   assert.equal(alm.price, 2490);
@@ -1098,6 +1115,40 @@ test("migración v31: precios.json con los nombres nuevos le llega a la categor�
   test("migración v31: idempotente (abrir de nuevo no cambia nada)", () => {
     const sec = (raw) => JSON.parse(raw).stores.find((s) => s.id === "verdu").sections;
     assert.deepEqual(sec(d.window.localStorage.getItem("el-changuito-v1")), sec(guardado));
+  });
+}
+
+{ // v32 sobre datos ya migrados a v31: apio a Aromáticos, sartén suma Pak choi y Repollitos de Bruselas en orden
+  const d = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  d.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [{ id: "verdu", name: "Verdulería", emoji: "🥬", color: "#3E8914", note: "", sections: [
+    { id: "vc", name: "Algo de cada categoría", items: [
+      { id: "se", name: "Crudos de ensalada", type: "pick", options: ["Apio", "Berro", "Lechuga"], picked: ["Lechuga"], note: "", spec: "", have: false },
+      { id: "es", name: "Verduras de sartén", type: "pick", options: ["Hakusay", "Hinojo", "Repollo", "Zapallito"], picked: ["Repollo"], note: "Flexibles", spec: "", have: true },
+      { id: "ar", name: "Aromáticos de cocción", type: "pick", options: ["Puerro (frío)", "Verdeo (calor)"], picked: [], note: "", spec: "", have: true },
+    ] },
+  ] }] }));
+  // precios.json vacío: aplicar la foto dispara el guardado (el primer pintado no guarda)
+  d.window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ version: "11/12/2026", prices: {} }) });
+  d.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d.window);
+  await new Promise((r) => setTimeout(r, 600));
+  const pick = (n) => JSON.parse(d.window.localStorage.getItem("el-changuito-v1")).stores[0].sections[0].items.find((it) => it.name === n);
+  test("migración v32 desde v31: sartén suma Pak choi y Repollitos de Bruselas en orden alfabético, conservando lo elegido", () => {
+    assert.deepEqual(pick("Verduras de sartén").options, ["Hakusay", "Hinojo", "Pak choi", "Repollitos de Bruselas", "Repollo", "Zapallito"]);
+    assert.deepEqual(pick("Verduras de sartén").picked, ["Repollo"]);
+    assert.equal(pick("Verduras de sartén").have, true);
+  });
+  test("migración v33: Crudos de ensalada suma Achicoria, Escarola y Radicchio en orden alfabético, sin tocar lo elegido", () => {
+    assert.deepEqual(pick("Crudos de ensalada").picked, ["Lechuga"]);
+    assert.equal(pick("Crudos de ensalada").id, "se");
+  });
+  test("migración v32 desde v31: el Apio sin comprar pasa a Aromáticos sin marcarse; Crudos conserva su estado", () => {
+    assert.deepEqual(pick("Crudos de ensalada").options, ["Achicoria", "Berro", "Escarola", "Lechuga", "Radicchio"]); // + v33
+    assert.deepEqual(pick("Crudos de ensalada").picked, ["Lechuga"]);
+    assert.equal(pick("Crudos de ensalada").have, false);
+    assert.deepEqual(pick("Aromáticos").options, ["Apio", "Puerro (frío)", "Verdeo (calor)"]);
+    assert.deepEqual(pick("Aromáticos").picked, []);
+    assert.ok(!pick("Aromáticos de cocción"));
   });
 }
 

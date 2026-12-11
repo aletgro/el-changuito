@@ -172,10 +172,14 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    "Verduras de sartén" (+ Chaucha y Coliflor), "Apoyo" → "Hojas de cocción", y "Contundentes" se parte en
    "Verduras de horno" (nace en su lugar, id `mig-verdu-horno`, con su estado) y "Almidones" (conserva su id):
    cada una conserva id, nota y estado de la que renombra; `picked` y `priceOp` siguen a cada opción; el
-   precio del pick se borra (lo trae precios.json, que ya tiene las claves nuevas).
+   precio del pick se borra (lo trae precios.json, que ya tiene las claves nuevas). v31 usa las listas
+   congeladas `VERDU_CATS_V31` · v32 "Aromáticos de cocción" → "Aromáticos" (conserva id, nota y estado) y
+   suma el Apio primero, que sale de "Crudos de ensalada" con su `picked` y su `priceOp`; "Verduras de sartén"
+   suma Pak choi y Repollitos de Bruselas en orden alfabético · v33 "Crudos de ensalada" suma Achicoria,
+   Escarola y Radicchio en orden alfabético (`sumarEnOrden()`; conserva picked y estado).
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v44**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v46**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -555,7 +559,8 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   (no cherry) · Morrón = PIMIENTO MORRON, solo grado rojo (`grado: /^R/`, 08/09/2026) · Zapallito = ZAPALLITO REDONDO · Zucchini =
   ZAPALLITO LARGO · Calabaza = ZAPALLO (todas las variedades) · Zapallo anco = ZAPALLO
   ANC… · Papaya = MAMON · Hakusay = ACUSAY · Cilantro = CILANDRO (así lo escribe el
-  Mercado) · Verdeo = CEB.VERDEO. La etiqueta `n` ("Pimiento morron", "Mamon") solo va
+  Mercado) · Verdeo = CEB.VERDEO · Pak choi = PACK CHOY · Repollitos de Bruselas = REP.BRUSEL · Achicoria, Escarola y Radicchio con su nombre (etiqueta fija
+  `n`: desde v32 `n` vale también sin `var`). La etiqueta `n` ("Pimiento morron", "Mamon") solo va
   cuando la especie no se llama como el ítem. `aplicarMC()`: si el Mercado se leyó,
   manda lo de hoy y lo que no cotizó pierde el `mc` (fuera de temporada); si falló, se
   conservan los `mc` previos. El log lista ✔ por ítem y "·" para lo sin cotización (no
@@ -636,12 +641,25 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
 - **Verdulería: categorías** (pedido 11/12/2026): "Algo de cada categoría" busca tener siempre algo de cada
   una para armar platos distintos y balanceados, rotando por temporada; las opciones de una categoría se
   reemplazan entre sí. Se arman por lugar en el plato y forma de cocinar (`VERDU_CATS` en `src/app.jsx` =
-  `VERDU_PICKS` en el robot, mismos nombres): Fruta · Crudos de ensalada (el apio va acá: el usuario lo come
-  crudo) · Verduras de sartén (wok, salteado, plancha, vapor) · Hojas de cocción · Verduras de horno (Calabaza,
-  Nabo, Remolacha) · Almidones (Batata, Choclo, Mandioca, Zapallo anco: el cuarto de hidratos del plato,
-  alterna con la papa; el anco tiene ~12 g de hidratos cada 100 g, la calabaza ~6,5 g y por eso va a horno) ·
-  Hierbas de terminación · Aromáticos de cocción. Con el calendario de `SEASON`, cada categoría tiene algo de
-  estación los 12 meses; Hojas de cocción de noviembre a marzo solo tiene acelga.
+  `VERDU_PICKS` en el robot, mismos nombres): Fruta · Crudos de ensalada (desde v33 con las achicorias de hoja
+  amarga: Achicoria, Escarola, Radicchio, primas de la radicheta) · Verduras de sartén (wok, salteado,
+  plancha, vapor; desde v32 con Pak choi y Repollitos de Bruselas) · Hojas de cocción · Verduras de horno
+  (Calabaza, Nabo, Remolacha) · Almidones (Batata, Choclo, Mandioca, Zapallo anco: el cuarto de hidratos del
+  plato, alterna con la papa; el anco tiene ~12 g de hidratos cada 100 g, la calabaza ~6,5 g y por eso va a
+  horno) · Hierbas de terminación · Aromáticos (Apio, Puerro, Verdeo; sin "de cocción" porque el apio y lo verde
+  del verdeo también se comen crudos). Con el calendario de `SEASON`, cada categoría tiene algo de estación los
+  12 meses; Hojas de cocción de noviembre a marzo solo tiene acelga.
+  Cada verdura va en UNA categoría, la del papel donde menos se reemplaza: muchas de sartén se comen crudas
+  (repollo, hinojo, zucchini) y el nabo también, pero quedan en su categoría de cocción; Crudos es para lo que
+  pierde la gracia con el calor. Decisiones del usuario (11/12/2026): NO agregar pepino (no le gusta), ni
+  hongos frescos (los consume en lata, de COTO), ni arvejas/habas frescas (le alcanza con las secas de
+  Dietética); "Calabaza" se deja como está aunque el
+  robot la lea como "Zapallo x kg" de DIA y el promedio de todos los zapallos del Mercado Central.
+  Pak choi: COTO lo vende por unidad ("Acelga Hidroponica Pack Choi"); Repollitos de Bruselas: ni DIA ni COTO
+  los venden frescos, solo llevan la referencia del Mercado Central (REP.BRUSEL, otoño–invierno). Achicoria:
+  COTO vende la orgánica de CIDEL por kilo; Escarola y Radicchio, ni DIA ni COTO (solo Mercado Central; la
+  bolsa "Rúcula y Radicchio" de COTO la saca RECHAZO_VERDU por "ensalada"). Las temporadas de las cinco en
+  `SEASON` son estimación de Claude.
 - **Verdulería (referencia DIA/COTO desde 09/2026)**: el usuario compra en la verdulería
   de barrio; la referencia es el más barato entre DIA y COTO para cada verdura/fruta
   (`preciosVerdu()`: 10 ítems fijos + las 57 opciones de los picks, `VERDU_SIMPLES` /

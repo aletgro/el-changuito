@@ -2126,19 +2126,19 @@
     },
     "Crudos de ensalada": {
       "p": 2464,
-      "n": "la más barata hoy: Lechuga ($2.464/kg, COTO, solo online) · 6/6 con precio",
+      "n": "la más barata hoy: Lechuga ($2.464/kg, COTO, solo online) · 6/8 con precio",
       "s": "coto",
       "u": "kg",
       "url": "https://www.coto.com.ar/productos/lechuga-morada-x-kg-/_/R-00000651-00000651-200",
       "online": true,
       "op": {
-        "Apio": {
-          "p": 5790,
-          "s": "dia",
+        "Achicoria": {
+          "p": 2699,
+          "s": "coto",
           "u": "kg",
-          "url": "https://diaonline.supermercadosdia.com.ar/apio-x-kg-90130/p",
+          "url": "https://www.coto.com.ar/productos/achicoria-organica-cidel-x-kg-/_/R-00015890-00015890-200",
           "mc": {
-            "p": 1000,
+            "p": 700,
             "f": "11/12/2026"
           }
         },
@@ -2149,6 +2149,12 @@
           "url": "https://www.coto.com.ar/productos/berro-ximabe-220g-/_/R-00618222-00618222-200",
           "mc": {
             "p": 2600,
+            "f": "11/12/2026"
+          }
+        },
+        "Escarola": {
+          "mc": {
+            "p": 1350,
             "f": "11/12/2026"
           }
         },
@@ -2170,6 +2176,12 @@
           "url": "https://www.coto.com.ar/productos/rabanito-x-kg-/_/R-00000646-00000646-200",
           "mc": {
             "p": 1800,
+            "f": "11/12/2026"
+          }
+        },
+        "Radicchio": {
+          "mc": {
+            "p": 4000,
             "f": "11/12/2026"
           }
         },
@@ -2198,7 +2210,7 @@
     },
     "Verduras de sartén": {
       "p": 1104,
-      "n": "la más barata hoy: Zapallito ($1.104/kg, COTO, solo online) · 9/11 con precio",
+      "n": "la más barata hoy: Zapallito ($1.104/kg, COTO, solo online) · 10/13 con precio",
       "s": "coto",
       "u": "kg",
       "url": "https://www.coto.com.ar/productos/zapallito-largo-x-kg-/_/R-00000690-00000690-200",
@@ -2277,6 +2289,17 @@
           "mc": {
             "p": 1133,
             "f": "11/12/2026"
+          }
+        },
+        "Pak choi": {
+          "p": 949,
+          "s": "coto",
+          "u": "un",
+          "url": "https://www.coto.com.ar/productos/acelga-hidroponica-pack-choi-compostela-1u-/_/R-00572941-00572941-200",
+          "mc": {
+            "p": 3000,
+            "f": "11/12/2026",
+            "n": "Pack choy"
           }
         },
         "Repollo": {
@@ -2476,12 +2499,23 @@
       "dv": "03/12/2026",
       "l": "11/12/2026"
     },
-    "Aromáticos de cocción": {
-      "p": 17327,
-      "n": "la más barata hoy: Puerro (frío) ($17.327/kg, COTO) · 2/2 con precio",
-      "s": "coto",
+    "Aromáticos": {
+      "p": 5790,
+      "n": "la más barata hoy: Apio ($5.790/kg, DIA) · 3/3 con precio",
+      "s": "dia",
       "u": "kg",
+      "url": "https://diaonline.supermercadosdia.com.ar/apio-x-kg-90130/p",
       "op": {
+        "Apio": {
+          "p": 5790,
+          "s": "dia",
+          "u": "kg",
+          "url": "https://diaonline.supermercadosdia.com.ar/apio-x-kg-90130/p",
+          "mc": {
+            "p": 1000,
+            "f": "11/12/2026"
+          }
+        },
         "Puerro (frío)": {
           "p": 17327,
           "s": "coto",
@@ -2505,9 +2539,6 @@
           }
         }
       },
-      "url": "https://www.coto.com.ar/productos/puerro-rocky-fresco-seleccionado-150g-/_/R-00632441-00632441-200",
-      "d": -1333,
-      "dv": "11/12/2026",
       "l": "11/12/2026"
     },
     "Guantes grandes": {

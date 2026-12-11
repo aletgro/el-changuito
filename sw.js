@@ -1,5 +1,5 @@
 /* El Changuito — service worker: cachea la app para uso offline */
-const CACHE = "changuito-v44";
+const CACHE = "changuito-v46";
 const ASSETS = [
   "./",
   "./index.html",

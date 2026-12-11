@@ -1184,13 +1184,13 @@ const VERDU_SIMPLES = ["Ajo", "Cebolla", "Cúrcuma", "Jengibre", "Limón", "Morr
 const VERDU_PICKS = {
   "Fruta": ["Ananá", "Arándanos", "Banana", "Caqui", "Cereza", "Ciruela", "Durazno", "Frambuesa", "Frutilla", "Granada", "Higo", "Kiwi", "Mandarina", "Mango", "Manzana", "Maracuya (fruta de la pasión)", "Melón", "Membrillo", "Mora", "Naranja", "Papaya", "Pera", "Pitahaya (fruta del dragón)", "Pomelo", "Sandía", "Uva"],
   // categorías por lugar en el plato y forma de cocinar (11/12/2026; en la app, VERDU_CATS y la migración v31)
-  "Crudos de ensalada": ["Apio", "Berro", "Lechuga", "Rabanitos", "Radicheta", "Rúcula"],
-  "Verduras de sartén": ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Repollo", "Zapallito", "Zucchini"],
+  "Crudos de ensalada": ["Achicoria", "Berro", "Escarola", "Lechuga", "Rabanitos", "Radicchio", "Radicheta", "Rúcula"],
+  "Verduras de sartén": ["Alcaucil", "Berenjena", "Brócoli", "Chaucha", "Coliflor", "Espárragos", "Hakusay", "Hinojo", "Pak choi", "Repollitos de Bruselas", "Repollo", "Zapallito", "Zucchini"],
   "Hojas de cocción": ["Acelga", "Espinaca", "Kale"],
   "Verduras de horno": ["Calabaza", "Nabo", "Remolacha"],
   "Almidones": ["Batata", "Choclo", "Mandioca", "Zapallo anco"],
   "Hierbas de terminación": ["Albahaca", "Cilantro", "Perejil"],
-  "Aromáticos de cocción": ["Puerro (frío)", "Verdeo (calor)"],
+  "Aromáticos": ["Apio", "Puerro (frío)", "Verdeo (calor)"],
 };
 const NOMBRES_VERDU = [...VERDU_SIMPLES, ...Object.keys(VERDU_PICKS)];
 
@@ -1200,7 +1200,7 @@ const RECHAZO_VERDU = /\bmixto\b|papines|cocid[oa]s?\b|al vac[ií]o|almohadita|c
 /* Nombre de la app → regex tolerante a tildes/plurales, sobre la palabra base */
 function regexVerdu(nombre) {
   // Calabaza: en el súper es "Zapallo x Kg" (el Mercado Central también la llama ZAPALLO); el anco es la otra opción
-  const especiales = { "Calabaza": /calabaza|zapallo(?!\s*anco)(?![a-z])/i, "Zapallo anco": /zapallo\s*anco|\banco\b/i, "Hakusay": /hakusa[yi]/i, "Verdeo (calor)": /\bverdeo\b|cebolla de verdeo/i, "Puerro (frío)": /\bpuerro/i, "Maracuya (fruta de la pasión)": /maracuy[aá]/i, "Pitahaya (fruta del dragón)": /pitahaya|pitaya/i, "Zapallito": /zapallito/i, "Rabanitos": /rabanito/i, "Arándanos": /ar[aá]ndano/i, "Espárragos": /esp[aá]rrago/i, "Morrón": /(?:morr[oó]n(?:es)?|pim(?:ie|e)nt[oó]n?e?s?)\s+rojos?\b/i }; // Morrón: SOLO rojo (el usuario nunca compra verde, 08/09/2026)
+  const especiales = { "Calabaza": /calabaza|zapallo(?!\s*anco)(?![a-z])/i, "Zapallo anco": /zapallo\s*anco|\banco\b/i, "Hakusay": /hakusa[yi]/i, "Radicchio": /radicch?io/i, "Pak choi": /\b(pak|pack|bok) ?cho[iy]\b/i, "Repollitos de Bruselas": /repollitos? de bruselas/i, "Verdeo (calor)": /\bverdeo\b|cebolla de verdeo/i, "Puerro (frío)": /\bpuerro/i, "Maracuya (fruta de la pasión)": /maracuy[aá]/i, "Pitahaya (fruta del dragón)": /pitahaya|pitaya/i, "Zapallito": /zapallito/i, "Rabanitos": /rabanito/i, "Arándanos": /ar[aá]ndano/i, "Espárragos": /esp[aá]rrago/i, "Morrón": /(?:morr[oó]n(?:es)?|pim(?:ie|e)nt[oó]n?e?s?)\s+rojos?\b/i }; // Morrón: SOLO rojo (el usuario nunca compra verde, 08/09/2026)
   if (especiales[nombre]) return especiales[nombre];
   const base = nombre.replace(/\s*\(.*\)$/, "").toLowerCase();
   const pat = base.replace(/[aá]/g, "[aá]").replace(/[eé]/g, "[eé]").replace(/[ií]/g, "[ií]").replace(/[oó]/g, "[oó]").replace(/[uú]/g, "[uú]").replace(/[ñn]/g, "[ñn]");
@@ -1319,10 +1319,10 @@ const MC_VERDU = {
   "Membrillo": "MEMBRILLO", "Mora": "MORA", "Naranja": "NARANJA", "Papaya": ["MAMON", "PAPAYA"], "Pera": "PERA",
   "Pitahaya (fruta del dragón)": "PITAHAYA", "Pomelo": "POMELO", "Sandía": "SANDIA", "Uva": "UVA",
   // Crudos de ensalada
-  "Apio": "APIO", "Berro": "BERRO", "Lechuga": "LECHUGA", "Rabanitos": "RABANITO", "Radicheta": "RADICHETA", "Rúcula": "RUCULA",
+  "Achicoria": "ACHICORIA", "Escarola": "ESCAROLA", "Radicchio": "RADICCHIO", "Berro": "BERRO", "Lechuga": "LECHUGA", "Rabanitos": "RABANITO", "Radicheta": "RADICHETA", "Rúcula": "RUCULA",
   // Verduras de sartén
   "Alcaucil": "ALCAUCIL", "Berenjena": "BERENJENA", "Brócoli": "BROCOLI", "Espárragos": "ESPARRAGO", "Hakusay": ["ACUSAY", "HAKUSAY"],
-  "Hinojo": "HINOJO", "Repollo": "REPOLLO", "Zapallito": { esp: "ZAPALLITO", var: /REDONDO/ }, "Zucchini": { esp: "ZAPALLITO", var: /LARGO/ },
+  "Hinojo": "HINOJO", "Pak choi": ["PACK CHOY", "PAK CHOI", "PAK CHOY", "BOK CHOY"], "Repollitos de Bruselas": { esp: ["REP.BRUSEL", "REPOLLITO"], n: "Repollitos de Bruselas" }, "Repollo": "REPOLLO", "Zapallito": { esp: "ZAPALLITO", var: /REDONDO/ }, "Zucchini": { esp: "ZAPALLITO", var: /LARGO/ },
   "Chaucha": "CHAUCHA", "Coliflor": "COLIFLOR",
   // Hojas de cocción
   "Acelga": "ACELGA", "Espinaca": "ESPINACA", "Kale": "KALE",
@@ -1330,8 +1330,8 @@ const MC_VERDU = {
   "Calabaza": "ZAPALLO", "Nabo": "NABO", "Remolacha": "REMOLACHA",
   // Almidones
   "Batata": "BATATA", "Choclo": "CHOCLO", "Mandioca": "MANDIOCA", "Zapallo anco": { esp: "ZAPALLO", var: /ANC/ },
-  // Hierbas y aromáticos
-  "Albahaca": "ALBAHACA", "Cilantro": ["CILANTRO", "CILANDRO"], "Perejil": "PEREJIL", "Puerro (frío)": "PUERRO", "Verdeo (calor)": ["CEB.VERDEO", "VERDEO"],
+  // Hierbas de terminación y aromáticos
+  "Apio": "APIO", "Albahaca": "ALBAHACA", "Cilantro": ["CILANTRO", "CILANDRO"], "Perejil": "PEREJIL", "Puerro (frío)": "PUERRO", "Verdeo (calor)": ["CEB.VERDEO", "VERDEO"],
 };
 
 const sinTilde = (t) => String(t).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1352,7 +1352,7 @@ function mcParaVerdu(ultimo) {
       const clave = Object.keys(especies).find((k) => esps.includes(sinTilde(k)));
       if (!clave) continue;
       const e = especies[clave];
-      let p = e.kilo, etiqueta = clave;
+      let p = e.kilo, etiqueta = (cfg && cfg.n) || clave;
       if (re) {
         const lineas = (e.lineas || []).filter((l) => re.test(sinTilde(l.variedad)) && (!grado || grado.test(String(l.grado || ""))) && l.kilo && l.kilo.moda > 0);
         if (!lineas.length) continue;
