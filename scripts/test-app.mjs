@@ -2022,4 +2022,66 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   });
 }
 
+/* ---------- La que sigue en precio (alt, 11/12/2026): tocar la nota alterna entre las dos ---------- */
+{
+  const da = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const it = (id, name, have = false) => ({ id, name, note: "", spec: "", have });
+  da.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
+    { id: "tx", name: "Tienda Equis", emoji: "🛒", color: "#D7263D", note: "", sections: [
+      { id: "alm", name: "Almacén", items: [it("ac", "Aceite de girasol"), it("ye", "Yerba")] },
+    ] },
+  ] }));
+  const U = (n) => `https://diaonline.supermercadosdia.com.ar/${n}/p`;
+  da.window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ version: "11/12/2026", prices: {
+    "Aceite de girasol": { p: 1800, n: "Aceite de Girasol Cocinero 1,5 Lt · 2x1 llevando 2 · $1.200/L", url: U("cocinero"), suc: [1],
+      alt: { p: 1620, n: "Aceite de Girasol Natura 900 Ml · $1.800/L", url: U("natura"), dif: 50, suc: [] } },
+    "Yerba": { p: 4000, n: "Yerba Mate Taragui 1 Kg", url: U("taragui") },
+  } }) });
+  da.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(da.window);
+  await new Promise((r) => setTimeout(r, 300));
+  const doc = da.window.document;
+  const notaAlt = () => doc.querySelector('button[aria-pressed]');
+  const filaDe = (re) => [...doc.querySelectorAll(".py-2")].find((x) => re.test(x.textContent));
+  const tocarNota = async () => { notaAlt().click(); await new Promise((r) => setTimeout(r, 100)); };
+  await abrirEn(da, /Tienda Equis/);
+  test("Comprar: con segunda opción, la nota del precio es un botón con ●○; sin segunda, texto común", () => {
+    assert.equal(doc.querySelectorAll('button[aria-pressed]').length, 1);
+    assert.equal(notaAlt().getAttribute("aria-pressed"), "false");
+    assert.match(notaAlt().textContent, /^→ Aceite de Girasol Cocinero.*●○$/);
+    assert.match(filaDe(/Aceite de girasol/).textContent, /\$\s?1\.800/);
+    assert.match(filaDe(/Aceite de girasol/).textContent, /suc\. 1/);
+  });
+  await tocarNota();
+  test("Comprar: al tocarla muestra la que sigue, con su precio, su diferencia, su link y su stock", () => {
+    const fila = filaDe(/Aceite de girasol/);
+    assert.equal(notaAlt().getAttribute("aria-pressed"), "true");
+    assert.match(notaAlt().textContent, /^la que sigue \(\+50%\): Aceite de Girasol Natura 900 Ml · \$1\.800\/L○●$/);
+    assert.match(fila.textContent, /\$\s?1\.620/);
+    assert.ok([...fila.querySelectorAll("a")].some((a) => a.href === U("natura")));
+    assert.ok(![...fila.querySelectorAll("a")].some((a) => a.href === U("cocinero")));
+    assert.match(fila.textContent, /suc\. —/);
+    assert.equal(JSON.parse(da.window.localStorage.getItem("el-changuito-v1")).stores.find((x) => x.id === "tx").sections[0].items[0].have, false); // no la marcó comprada
+    assert.match(doc.body.textContent, /\$\s?5\.800/); // el total sigue con la más barata (1.800 + 4.000)
+  });
+  await tocarNota();
+  test("Comprar: tocarla otra vez vuelve a la más barata", () => {
+    assert.equal(notaAlt().getAttribute("aria-pressed"), "false");
+    assert.match(filaDe(/Aceite de girasol/).textContent, /\$\s?1\.800/);
+  });
+  [...doc.querySelectorAll("button")].find((b) => /^📋Listas$/.test(b.textContent)).click();
+  await new Promise((r) => setTimeout(r, 300));
+  [...doc.querySelectorAll("button")].find((b) => /Tienda Equis.*por comprar/.test(b.textContent)).click();
+  await new Promise((r) => setTimeout(r, 400));
+  test("Listas: también está la nota alternable", () => {
+    assert.ok(notaAlt(), "no está la nota alternable en Listas: " + doc.querySelector("main").textContent.slice(0, 600));
+    assert.equal(notaAlt().getAttribute("aria-pressed"), "false");
+  });
+  await tocarNota();
+  test("Listas: …muestra la que sigue y el ítem sigue por comprar", () => {
+    assert.match(notaAlt().textContent, /^la que sigue \(\+50%\)/);
+    assert.equal(JSON.parse(da.window.localStorage.getItem("el-changuito-v1")).stores.find((x) => x.id === "tx").sections[0].items[0].have, false);
+  });
+}
+
 console.log(`\n${pasan} tests de app OK`);

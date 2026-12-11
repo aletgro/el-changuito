@@ -785,6 +785,8 @@ async function preciosCoto(buscar = buscadorCoto()) {
       const cand = [];
       for (const q of [].concat(item.q)) cand.push(...await buscar(q)); // q puede ser una búsqueda o varias
       el = conSucursales(cand, (c) => elegir(item, c));
+      const alt = segundaOpcion(item, cand, el);
+      if (alt) el = { ...el, alt };
     } catch (e) { /* sin red: queda sin match */ }
     out.push([item.name, el]);
   }
@@ -1398,7 +1400,7 @@ function aplicarMC(precios, mapa, previo = {}) {
 }
 
 /* ---------- Selección según el criterio ---------- */
-function elegir(item, candidatos) {
+function elegir(item, candidatos, opts = {}) {
   const validos = [];
   for (const c of candidatos) {
     if (item.seccion && !item.seccion.test(c.cat || "")) continue; // solo esa sección del sitio (COTO/DIA traen `cat`)
@@ -1489,22 +1491,112 @@ function elegir(item, candidatos) {
   }
   if (g.online) nota += SOLO_ONLINE;
   const out = conOnline(conUrl({ p: Math.round(g.estimado), n: nota }, g.url), g.online);
-  return urls ? { ...out, urls } : out;
+  // `valor`: el número con el que se ordenó ($/kg, $/L, $ del paquete…), para comparar dos elegidos
+  const conValor = opts.valor ? { vc: item.cercano || item.comparaPor ? g.porUnidad : g.estimado } : {};
+  return urls ? { ...out, urls, ...conValor } : { ...out, ...conValor };
 }
 
-/* Variación de precio: d = diferencia en $ y dv = fecha en que cambió. Si el precio
-   no cambió hoy, se CONSERVA la última variación (la app decide cuánto tiempo
-   mostrarla — hoy 4 días). Correr el robot dos veces el mismo día ya no las pisa. */
+/* La que sigue en precio (pedido 11/12/2026, solo DIA y COTO): para chusmearla, o para cuando la
+   más barata no está. Tiene que ser OTRO PRODUCTO: ni el mismo con la promo "llevando N" (misma
+   página) ni el mismo en otro tamaño (mismo nombre sin cantidades, `claveProducto()`). Mismo
+   criterio que el ítem, sin la marca preferida (su comparación ya está en la nota del ganador); los
+   ítems con `marca.manda` no la llevan porque la nota ya dice "si no hay: …". Devuelve
+   { p, n, url?, online?, suc?, dif } — `dif` = % contra la ganadora, por la misma unidad del
+   criterio ($/kg, $/L, $/m o $ del paquete) —, o null. */
+const claveProducto = (nombre) => String(nombre || "").split(" · ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\d+(?:[.,]\d+)?/g, " ")
+  .replace(/\b(?:kgs?|g|grs?|gramos|l|lts?|litros?|ml|cc|cm3|m|mts|metros|u|uds?|un|unid|unidades|x|pack|panos)\b\.?/g, " ")
+  .replace(/[^a-z]+/g, " ").trim();
+
+function segundaOpcion(item, candidatos, el) {
+  if (!el || !el.url || (item.marca && item.marca.manda)) return null;
+  const ganador = candidatos.find((c) => c.url === el.url);
+  if (!ganador) return null;
+  const clave = claveProducto(ganador.nombre);
+  const resto = candidatos.filter((c) => c.url !== el.url && claveProducto(c.nombre) !== clave);
+  const { marca, ...sinMarca } = item;
+  const alt = elegir(sinMarca, resto, { valor: true });
+  if (!alt) return null;
+  const base = elegir(sinMarca, candidatos, { valor: true });
+  const { vc, urls, ...out } = alt;
+  if (base && base.vc > 0) out.dif = Math.round((vc / base.vc - 1) * 100);
+  const conSuc = resto.find((c) => c.url && c.url === out.url && Array.isArray(c.suc)); // COTO: stock por sucursal
+  if (conSuc) out.suc = conSuc.suc;
+  return out;
+}
+
+/* Variación de precio CONTRA LO QUE SUELE COSTAR (pedido 11/12/2026). Antes se comparaba con la
+   corrida anterior y una suba de 1 o 2 días daba, al volver, un ▼ falso ("¡es el momento!" cuando
+   solo había vuelto a su precio); el fin de una oferta corta, un ▲ "sobreprecio" falso.
+   Ahora cada entrada lleva `h`, su historial de CAMBIOS ({ "dd/mm/aaaa": precio desde ese día }; el
+   punto más viejo vale también para los días anteriores) y el precio habitual es la MEDIANA de los
+   VENTANA_DIAS días anteriores a hoy, día por día: una suba o una oferta de pocos días no la mueve,
+   y un cambio que se sostiene pasa a ser el habitual en una semana.
+   d = precio de hoy − habitual (sin `d` si coinciden) · dv = desde cuándo rige el precio de hoy (la
+   app muestra la variación DIAS_AVISO días desde ahí). Entradas sin `h` (las de antes, o una que se
+   corrigió a mano por cambio de criterio borrándole `h`, `d` y `dv`) arrancan con su precio de siempre
+   y, si traían `d`/`dv`, con el precio de antes del cambio. Volver a tener precio después de no
+   tenerlo arranca el historial de cero, sin variación. */
+const VENTANA_DIAS = 14;
+const diaAFecha = (n) => { const x = new Date(n * 86400000); return `${String(x.getUTCDate()).padStart(2, "0")}/${String(x.getUTCMonth() + 1).padStart(2, "0")}/${x.getUTCFullYear()}`; };
+
+function mediana(nums) {
+  const v = [...nums].sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+/* Puntos del historial [[día, precio]] ordenados; sin `h` válido, la semilla desde la entrada vieja */
+function puntosDe(prev, hoyDia) {
+  const pts = Object.entries((prev && prev.h && typeof prev.h === "object") ? prev.h : {})
+    .map(([f, p]) => [fechaADia(f), p]).filter(([dia, p]) => dia !== null && p > 0).sort((a, b) => a[0] - b[0]);
+  if (pts.length) return pts;
+  const dvDia = fechaADia(prev.dv) ?? hoyDia;
+  if (prev.d && prev.p - prev.d > 0) return [[dvDia - 1, prev.p - prev.d], [dvDia, prev.p]];
+  return [[hoyDia - 1, prev.p]];
+}
+
+/* Precio habitual: la mediana de los VENTANA_DIAS días anteriores a `hoyDia` */
+function habitual(pts, hoyDia) {
+  const dias = [];
+  for (let dia = hoyDia - VENTANA_DIAS; dia < hoyDia; dia++) {
+    let p = pts[0][1];
+    for (const [desde, precio] of pts) if (desde <= dia) p = precio; else break;
+    dias.push(p);
+  }
+  return mediana(dias);
+}
+
 function conDelta(el, prev, hoy) {
   if (!el) return el;
-  const { d, dv, ...limpio } = el;
-  if (prev && prev.p > 0 && prev.p !== limpio.p) return { ...limpio, d: limpio.p - prev.p, dv: hoy };
-  if (prev && prev.p === limpio.p && prev.d) return { ...limpio, d: prev.d, dv: prev.dv || hoy };
-  return limpio;
+  const { d, dv, h, ...limpio } = el;
+  const hoyDia = fechaADia(hoy);
+  if (!(limpio.p > 0) || hoyDia === null) return limpio;                 // sin referencia: ni variación ni historial
+  if (!prev || !(prev.p > 0)) return { ...limpio, h: { [hoy]: limpio.p } }; // ítem nuevo o vuelve a tener precio
+  let pts = puntosDe(prev, hoyDia);
+  const ref = habitual(pts, hoyDia);
+  const ultimo = pts[pts.length - 1];
+  if (ultimo[1] !== limpio.p) pts = ultimo[0] >= hoyDia ? [...pts.slice(0, -1), [hoyDia, limpio.p]] : [...pts, [hoyDia, limpio.p]]; // dos corridas el mismo día: manda la última
+  if (pts.length > 1 && pts[pts.length - 1][1] === pts[pts.length - 2][1]) pts = pts.slice(0, -1); // volvió en el día al precio de ayer
+  // poda: alcanza con los cambios dentro de la ventana y el que regía cuando empezó
+  const inicio = hoyDia - VENTANA_DIAS;
+  const primero = pts.reduce((idx, [desde], i) => (desde <= inicio ? i : idx), 0);
+  pts = pts.slice(primero);
+  const out = { ...limpio, h: Object.fromEntries(pts.map(([dia, p]) => [diaAFecha(dia), p])) };
+  const dif = Math.round(limpio.p - ref);
+  if (dif !== 0) { out.d = dif; out.dv = diaAFecha(pts[pts.length - 1][0]); }
+  return out;
 }
 
-/* En el log, la flecha solo para lo que cambió HOY (lo conservado no es novedad) */
-const flecha = (el, hoy) => (!el || !el.d || el.dv !== hoy ? "" : el.d > 0 ? `  ▲ +$${Math.round(el.d).toLocaleString("es-AR")}` : `  ▼ -$${Math.round(-el.d).toLocaleString("es-AR")}`);
+/* En el log, la flecha solo para lo que cambió HOY (lo conservado no es novedad); si cambió hoy y
+   quedó en su precio habitual (volvió de una suba o terminó una oferta), lo dice sin flecha */
+const flecha = (el, hoy) => {
+  if (!el) return "";
+  if (el.d && el.dv === hoy) return el.d > 0 ? `  ▲ +$${Math.round(el.d).toLocaleString("es-AR")}` : `  ▼ -$${Math.round(-el.d).toLocaleString("es-AR")}`;
+  const fechas = el.h ? Object.keys(el.h) : [];
+  return !el.d && fechas.length > 1 && fechas[fechas.length - 1] === hoy ? "  ↺ volvió a su precio habitual" : "";
+};
 
 /* ---------- Avisos de la corrida (pedido 10/12/2026) ----------
    Un error de lectura nunca borra un precio: queda el de la última lectura buena, y cada entrada de
@@ -1605,6 +1697,7 @@ async function main() {
   const cerrarGrupo = (nombre, total) => { grupos.push({ nombre, total, fallaron: fallos.slice(desde) }); desde = fallos.length; };
 
   const skusDia = {}; // ítem → SKU del producto elegido hoy (para preguntar el stock por tienda)
+  const skusAlt = {}; // ítem → SKU de la que sigue en precio (su stock va en `alt.suc`)
   for (const item of ITEMS) {
     let elegido = null;
     try {
@@ -1612,8 +1705,10 @@ async function main() {
       const candidatos = [];
       for (const q of [].concat(item.q)) candidatos.push(...await buscarVtex(DIA, q));
       elegido = elegir(item, candidatos);
-      const cand = elegido && elegido.url ? candidatos.find((c) => c.url === elegido.url && c.sku) : null;
-      if (cand) skusDia[item.name] = cand.sku;
+      const skuDe = (el) => { const c = el && el.url ? candidatos.find((x) => x.url === el.url && x.sku) : null; return c ? c.sku : null; };
+      if (skuDe(elegido)) skusDia[item.name] = skuDe(elegido);
+      const alt = segundaOpcion(item, candidatos, elegido);
+      if (alt) { elegido = { ...elegido, alt }; if (skuDe(alt)) skusAlt[item.name] = skuDe(alt); }
     } catch (e) {
       // API caída o bloqueada: probamos la página de categoría si la tenemos
       if (item.cat) {
@@ -1633,6 +1728,7 @@ async function main() {
       console.log(`✘ ${item.name} → sin match (queda el precio anterior si había)`);
       // el aviso de stock era del producto de otra corrida: no se arrastra
       if (precios[item.name] && "suc" in precios[item.name]) { const { suc, ...resto } = precios[item.name]; precios[item.name] = resto; }
+      if (precios[item.name] && precios[item.name].alt && "suc" in precios[item.name].alt) { const { suc, ...alt } = precios[item.name].alt; precios[item.name] = { ...precios[item.name], alt }; }
     }
     await dormir(ESPERA_MS);
   }
@@ -1645,7 +1741,7 @@ async function main() {
   } else {
     console.log(`(reviso stock en ${SUCURSALES_DIA.length} ${SUCURSALES_DIA.length === 1 ? "tienda" : "tiendas"} de DIA_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`);
     let res = { suc: null, fallidas: SUCURSALES_DIA.map((_, i) => i + 1) };
-    try { res = await stockDia([...new Set(Object.values(skusDia))]); } catch (e) { console.log("DIA, stock por tienda: error → " + e.message); }
+    try { res = await stockDia([...new Set([...Object.values(skusDia), ...Object.values(skusAlt)])]); } catch (e) { console.log("DIA, stock por tienda: error → " + e.message); }
     if (!res.suc) extras.push("DIA: no se pudo consultar el stock por tienda (hoy no se publica)");
     else if (res.fallidas.length) extras.push(`DIA: la ${txtSucursales(res.fallidas)} de tu lista de tiendas no respondió`);
     if (res.fallidas.length) console.log(`⚠ DIA_SUCURSALES: la ${txtSucursales(res.fallidas)} de tu lista no respondió; puede que el número esté mal o que esa tienda no venda online.`);
@@ -1657,6 +1753,10 @@ async function main() {
         if (!suc || !precios[name]) continue;
         precios[name] = { ...precios[name], suc };
         if (!suc.length) sin.push(name); else if (suc.length < validas) algunas.push(`${name} (${txtSucursales(suc)})`);
+      }
+      for (const [name, sku] of Object.entries(skusAlt)) {
+        const suc = res.suc[sku];
+        if (suc && precios[name] && precios[name].alt) precios[name] = { ...precios[name], alt: { ...precios[name].alt, suc } };
       }
       if (sin.length) console.log(`⚠ Sin stock en ninguna de tus tiendas: ${sin.join(", ")}`);
       if (algunas.length) console.log(`· Solo en algunas: ${algunas.join(" · ")}`);
@@ -1879,7 +1979,7 @@ async function main() {
 }
 
 export {
-  parseQty, metrosRollo, elegir, buscarVtex, paresDesdeVtex, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
+  parseQty, metrosRollo, elegir, segundaOpcion, claveProducto, buscarVtex, paresDesdeVtex, promoVtex, conDelta, mediana, VENTANA_DIAS, DESCUENTOS, opcionesElPuente,
   ITEMS, ITEMS_ELPUENTE, parsearListadoElPuente, candidatosElPuente,
   ITEMS_COTO, NOMBRES_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, buscarCoto, preciosCoto, leerSucursales, conSucursales, txtSucursales, stockLog, ACHURAS_CARNE,
   leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas, stockDia,

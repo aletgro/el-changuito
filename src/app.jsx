@@ -583,6 +583,40 @@ function MCLine({ mc }) {
   );
 }
 
+/* La que sigue en precio (pedido 11/12/2026, solo DIA y COTO; `alt` de precios.json → `priceAlt`):
+   tocar la nota del precio alterna entre la más barata y la segunda, con su precio, su link y su
+   stock; los puntitos ●○ avisan que hay dos. Es solo vista: no se guarda, y el total y los
+   descuentos de la tarjeta siguen con la más barata. */
+const conAlt = (it) => {
+  const a = it.priceAlt;
+  return { ...it, price: a.p, priceNote: a.n || "", priceLinks: a.url ? [{ url: a.url }] : null, priceOnline: !!a.online,
+    priceSuc: Array.isArray(a.suc) ? a.suc : null, priceD: 0, priceDV: "" };
+};
+function useAlt(it) {
+  const [ver, setVer] = useState(false);
+  const hay = !!(it.priceAlt && it.priceAlt.p > 0 && it.price > 0 && !it.dyn && it.type !== "pick");
+  const on = hay && ver;
+  return { hay, on, v: on ? conAlt(it) : it, alternar: () => setVer((x) => !x) };
+}
+
+/* La nota del precio; con segunda opción es un botón (blanco de toque de 32 px, no cambia el
+   estado de la fila) que alterna entre las dos */
+function NotaPrecio({ it, alt, className = "", style = {}, prefijo = "" }) {
+  const { hay, on, v, alternar } = alt;
+  if (!hay) return <div className={className} style={style}>{prefijo}{v.priceNote}</div>;
+  const dif = it.priceAlt.dif;
+  const difTxt = typeof dif === "number" && dif !== 0 ? ` (${dif > 0 ? "+" : ""}${dif}%)` : "";
+  return (
+    <button type="button" onClick={(e) => { e.stopPropagation(); alternar(); }} aria-pressed={on}
+      aria-label={on ? "Volver a la más barata" : "Ver la que sigue en precio"}
+      title={on ? "Tocá para volver a la más barata" : "Tocá para ver la que sigue en precio"}
+      className={className} style={{ ...style, display: "flex", alignItems: "flex-start", gap: 8, width: "100%", minHeight: 32, paddingTop: 4, paddingBottom: 4 }}>
+      <span style={{ flex: 1 }}>{on ? <><span style={{ fontWeight: 700 }}>la que sigue{difTxt}:</span> {v.priceNote}</> : <>{prefijo}{v.priceNote}</>}</span>
+      <span aria-hidden="true" style={{ fontSize: 10, letterSpacing: 2, color: "#8A8170", whiteSpace: "nowrap", lineHeight: "16px" }}>{on ? "○●" : "●○"}</span>
+    </button>
+  );
+}
+
 /* Píldora "ver en COTO ↗" que abre la página del producto en el navegador (otra pestaña).
    Compuestos: una por corte ("falda ↗ · osobuco ↗"). `corto`: solo "↗" (filas de opciones).
    Blanco de toque de 32 px y frena el click para no cambiar el estado de la fila. */
@@ -620,10 +654,10 @@ function applyPrices(stores, prices, version) {
         // p: 0 = "sin referencia real" (Verdulería: ni DIA ni COTO la venden): se BORRA el precio que
         // hubiera (típico: un SKU fantasma de COTO ya filtrado), conservando la referencia mayorista
         if (snap && snap.p === 0 && it.priceV !== "manual@" + version) {
-          return { ...it, price: 0, priceNote: "", priceD: 0, priceDV: "", priceOp: null, priceSrc: "", priceMC: snap.mc || null, priceLinks: null, priceSuc: null, priceV: version };
+          return { ...it, price: 0, priceNote: "", priceD: 0, priceDV: "", priceOp: null, priceSrc: "", priceMC: snap.mc || null, priceLinks: null, priceSuc: null, priceAlt: null, priceV: version };
         }
         if (snap && snap.p > 0 && it.priceV !== "manual@" + version) {
-          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceSuc: Array.isArray(snap.suc) ? snap.suc : null, priceL: snap.l || "", priceV: version };
+          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceSuc: Array.isArray(snap.suc) ? snap.suc : null, priceAlt: snap.alt && snap.alt.p > 0 ? snap.alt : null, priceL: snap.l || "", priceV: version };
         }
         return it;
       }),
@@ -1381,6 +1415,8 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
   const efLocal = dtoLoc ? Math.round(it.price * (1 - dtoLoc / 100) * (1 - dtoHoy / 100)) : 0;
   const note = it.dyn ? dynNote(it.dyn, month, it) : it.note;
   const hist = it.priceHist || [];
+  const alt = useAlt(it); // la que sigue en precio (tocar la nota)
+  const v = alt.v;
   return (
     <div className="flex items-start gap-3 py-2">
       <CircleBuy color={color} onClick={it.askPrice ? () => setAskingPrice((p) => !p) : () => onBuy()} />
@@ -1391,10 +1427,10 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
           <SeasonBadge name={it.name} month={month} />
         </div>
         {note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{note}</div> : null}
-        {it.price > 0 && it.priceNote && !(it.askPrice && hist.length > 0) ? (
-          <div className="text-xs mt-1 font-medium" style={{ color: "#4E6B35" }}>→ {it.priceNote}</div>
+        {v.price > 0 && v.priceNote && !(it.askPrice && hist.length > 0) ? (
+          <NotaPrecio it={it} alt={alt} className="text-xs mt-1 font-medium" style={{ color: "#4E6B35" }} prefijo="→ " />
         ) : null}
-        {linksDeItem(it) ? <div className="mt-1"><LinkChips links={linksDeItem(it)} /></div> : null}
+        {linksDeItem(v) ? <div className="mt-1"><LinkChips links={linksDeItem(v)} /></div> : null}
         <MCLine mc={it.priceMC} />
         {it.askPrice && hist.length > 0 ? (
           <div className="text-xs mt-1 italic" style={{ color: "#A39B89" }}>
@@ -1421,14 +1457,14 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
       </div>
       {it.price > 0 ? (
         <span className="flex-shrink-0" style={{ marginTop: 3, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
-          <span className="text-sm font-semibold" style={{ color: "#2B2620" }}>{fmt(it.price)}</span>
-          <DeltaBadge it={it} />
-          {it.priceOnline ? <OnlineChip /> : null}
-          <ViejoChip it={it} />
-          <SucChip suc={it.priceSuc} />
+          <span className="text-sm font-semibold" style={{ color: alt.on ? "#8A8170" : "#2B2620" }}>{fmt(v.price)}</span>
+          <DeltaBadge it={v} />
+          {v.priceOnline ? <OnlineChip /> : null}
+          <ViejoChip it={v} />
+          <SucChip suc={v.priceSuc} />
           {descuentos.map((d, i) => (
             <span key={i} className="text-xs" style={{ whiteSpace: "nowrap", color: esHoyDto(d) ? "#2F5E14" : "#A39B89", fontWeight: esHoyDto(d) ? 600 : 400 }}>
-              {abrevDto(d)} {fmt(conDto(it.price, d.pct))}
+              {abrevDto(d)} {fmt(conDto(v.price, d.pct))}
             </span>
           ))}
           {dtoLocal ? (
@@ -2587,6 +2623,8 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
   // Toda la fila cambia el estado (no solo el check): más fácil de tocar en el celular
   const [verOpc, setVerOpc] = useState(false); // picks: desplegar las opciones sin tocar el estado
   const ordenTemp = { peak: 0, in: 1, none: 2, out: 3 };
+  const alt = useAlt(it); // la que sigue en precio (tocar la nota)
+  const v = alt.v;
   return (
     <div onClick={onToggle} className="flex items-start gap-3 py-2 fila-toque" style={{ borderBottom: "1px solid #F6F2EA" }}>
       <button
@@ -2611,8 +2649,8 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
         </div>
         {contexto ? <div className="text-xs" style={{ color: "#A39B89" }}>{contexto}</div> : null}
         {it.dyn ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{dynNote(it.dyn, month, it)}</div> : it.note ? <div className="text-xs mt-1" style={{ color: "#8A8170" }}>{it.note}</div> : null}
-        {it.price > 0 && it.priceNote ? <div className="text-xs mt-1" style={{ color: "#A39B89" }}>{it.priceNote}</div> : null}
-        {linksDeItem(it) ? <div className="mt-1"><LinkChips links={linksDeItem(it)} /></div> : null}
+        {v.price > 0 && v.priceNote ? <NotaPrecio it={it} alt={alt} className="text-xs mt-1" style={{ color: alt.hay ? "#8A8170" : "#A39B89" }} /> : null}
+        {linksDeItem(v) ? <div className="mt-1"><LinkChips links={linksDeItem(v)} /></div> : null}
         <MCLine mc={it.priceMC} />
         {it.type === "pick" && it.picked && it.picked.length > 0 ? (
           <div className="text-xs mt-1 italic" style={{ color: "#A39B89" }}>Última compra: {it.picked.join(", ")}</div>
@@ -2653,11 +2691,11 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
       </div>
       {it.price > 0 ? (
         <span className="flex-shrink-0" style={{ marginTop: 2, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
-          <span className="text-sm font-semibold" style={{ color: it.have ? "#A39B89" : "#2B2620" }}>{fmt(it.price)}</span>
-          <DeltaBadge it={it} />
-          {it.priceOnline ? <OnlineChip /> : null}
-          <ViejoChip it={it} />
-          <SucChip suc={it.priceSuc} />
+          <span className="text-sm font-semibold" style={{ color: it.have || alt.on ? "#A39B89" : "#2B2620" }}>{fmt(v.price)}</span>
+          <DeltaBadge it={v} />
+          {v.priceOnline ? <OnlineChip /> : null}
+          <ViejoChip it={v} />
+          <SucChip suc={v.priceSuc} />
         </span>
       ) : null}
     </div>

@@ -5,10 +5,10 @@
 
 import assert from "node:assert/strict";
 import {
-  parseQty, metrosRollo, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
+  parseQty, metrosRollo, elegir, segundaOpcion, claveProducto, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
   ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog, leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
-  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, sinStockDePagina, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
+  ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, sinStockDePagina, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, mediana, VENTANA_DIAS, DESCUENTOS, opcionesElPuente,
   regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, catCoto, esDeVerduleria, VERDU_SIMPLES, VERDU_PICKS, MC_VERDU, mcParaVerdu, aplicarMC,
 } from "./actualizar-precios.mjs";
 
@@ -282,6 +282,48 @@ test("Caballa en lata: manda Ciudad del Lago aunque otra lata sea más barata, y
   assert.equal(sinCDL.p, 4512);
   assert.equal(sinCDL.n, "Caballa Al Natural La Campagnola Lat 300 Grm · $15.040/kg");
   assert.equal("urls" in sinCDL, false);
+  assert.equal(segundaOpcion(itemCoto("Caballa en lata"), cand, el), null); // con `manda` la nota ya dice cuál sigue
+});
+
+/* ---------- La que sigue en precio (alt, pedido 11/12/2026) ---------- */
+test("claveProducto: el mismo producto en otro tamaño o con promo da la misma clave", () => {
+  assert.equal(claveProducto("Aceite de Girasol Natura 900 Ml."), claveProducto("Aceite de Girasol Natura 1,5 Lt · 2x1 llevando 2"));
+  assert.equal(claveProducto("Rollo de Cocina 120 Paños 2 Ud."), claveProducto("Rollo de Cocina 60 Paños 3 Ud"));
+  assert.notEqual(claveProducto("Aceite de Girasol Natura 900 Ml."), claveProducto("Aceite de Girasol Cocinero 900 Ml."));
+  assert.equal(claveProducto("Aceite de Girasol Cañuelas 1 L"), "aceite de girasol canuelas"); // sin tildes ni eñes
+});
+
+test("segundaOpcion: OTRO producto (ni la misma página con promo ni otro tamaño), por el mismo criterio, con % contra la ganadora", () => {
+  const aceite = { name: "Aceite de girasol", unit: "un", qty: 1, comparaPor: "l", must: [/aceite/i, /girasol/i], reject: [/spray/i] };
+  const U = (n) => `https://diaonline.supermercadosdia.com.ar/${n}/p`;
+  const cand = [
+    { nombre: "Aceite de Girasol Cocinero 1,5 Lt", precio: 3600, lista: 3600, url: U("cocinero-15") },                       // $2.400/L
+    { nombre: "Aceite de Girasol Cocinero 1,5 Lt · 2x1 llevando 2", precio: 1800, lista: 3600, url: U("cocinero-15") },     // ← gana: $1.200/L
+    { nombre: "Aceite de Girasol Cocinero 900 Ml", precio: 1440, lista: 1440, url: U("cocinero-900") },                    // mismo producto, otro tamaño: $1.600/L
+    { nombre: "Aceite de Girasol Natura 900 Ml", precio: 1620, lista: 1620, url: U("natura-900") },                        // ← la que sigue: $1.800/L
+    { nombre: "Aceite de Girasol Cañuelas 1 L", precio: 2100, lista: 2100, url: U("canuelas-1") },
+  ];
+  const el = elegir(aceite, cand);
+  assert.equal(el.url, U("cocinero-15"));
+  assert.deepEqual(segundaOpcion(aceite, cand, el), { p: 1620, n: "Aceite de Girasol Natura 900 Ml · $1.800/L", url: U("natura-900"), dif: 50 }); // +50 % por litro
+  // sin otro producto que cumpla: no hay segunda
+  assert.equal(segundaOpcion(aceite, cand.slice(0, 3), elegir(aceite, cand.slice(0, 3))), null);
+  assert.equal(segundaOpcion(aceite, cand, null), null);
+  // elegir() no cambia para el resto del robot (vc solo con { valor: true })
+  assert.equal("vc" in el, false);
+});
+
+test("segundaOpcion: sin `comparaPor` compara el paquete; la marca preferida no se cuela en la nota; COTO trae su stock por sucursal", () => {
+  const yerba = { name: "Yerba", unit: "kg", qty: 1, must: [/yerba/i], reject: [], marca: { re: /playadito/i, nombre: "Playadito" } };
+  const U = (n) => `https://www.coto.com.ar/productos/${n}-/_/R-${n}-${n}-200`;
+  const cand = [
+    { nombre: "Yerba Mate Taragui 1 Kg", precio: 4000, lista: 4000, url: U(1), suc: [1] },
+    { nombre: "Yerba Mate Union 500 Gr", precio: 2300, lista: 2300, url: U(2), suc: [] },     // 2× = $4.600
+    { nombre: "Yerba Mate Playadito 1 Kg", precio: 5200, lista: 5200, url: U(3), suc: [1, 2] },
+  ];
+  const el = elegir(yerba, cand);
+  assert.match(el.n, /Playadito/);
+  assert.deepEqual(segundaOpcion(yerba, cand, el), { p: 4600, n: "2× Yerba Mate Union 500 Gr", url: U(2), dif: 15, suc: [] });
 });
 
 test("Champiñones en lata: UNA lata, la más barata POR KILO, y la nota compara siempre con la mejor de enteros (también por kilo)", () => {
@@ -1063,16 +1105,71 @@ test("DESCUENTOS: COTO es mar/mié/jue/vie, sin carnicería ni harinas comunes",
 });
 
 /* ---------- Variación diaria (campo d) ---------- */
-test("conDelta: fecha cada variación y la conserva mientras el precio no cambie", () => {
+test("mediana: el valor del medio; con cantidad par, el promedio de los dos del medio", () => {
+  assert.equal(mediana([3, 1, 2]), 2);
+  assert.equal(mediana([1000, 1200, 1000, 1000]), 1000);
+  assert.equal(mediana([1000, 1200]), 1100);
+  assert.equal(mediana([]), null);
+  assert.equal(VENTANA_DIAS, 14);
+});
+
+test("conDelta: entradas sin historial (las de antes) — fecha cada variación, la conserva y arranca el historial", () => {
   const HOY = "12/08/2026";
-  assert.deepEqual(conDelta({ p: 900, n: "x" }, { p: 1000, n: "x" }, HOY), { p: 900, n: "x", d: -100, dv: HOY }); // bajó hoy
-  assert.deepEqual(conDelta({ p: 1200, n: "x" }, { p: 1000, n: "x" }, HOY), { p: 1200, n: "x", d: 200, dv: HOY }); // subió hoy
-  // mismo precio: conserva la variación anterior con su fecha (correr el robot 2 veces ya no la pisa)
-  assert.deepEqual(conDelta({ p: 1000, n: "x" }, { p: 1000, n: "x", d: -50, dv: "10/08/2026" }, HOY), { p: 1000, n: "x", d: -50, dv: "10/08/2026" });
+  assert.deepEqual(conDelta({ p: 900, n: "x" }, { p: 1000, n: "x" }, HOY), { p: 900, n: "x", h: { "11/08/2026": 1000, [HOY]: 900 }, d: -100, dv: HOY }); // bajó hoy
+  assert.deepEqual(conDelta({ p: 1200, n: "x" }, { p: 1000, n: "x" }, HOY), { p: 1200, n: "x", h: { "11/08/2026": 1000, [HOY]: 1200 }, d: 200, dv: HOY }); // subió hoy
+  // mismo precio: conserva la variación anterior con su fecha (el precio de antes del cambio queda como habitual)
+  assert.deepEqual(conDelta({ p: 1000, n: "x" }, { p: 1000, n: "x", d: -50, dv: "10/08/2026" }, HOY), { p: 1000, n: "x", h: { "09/08/2026": 1050, "10/08/2026": 1000 }, d: -50, dv: "10/08/2026" });
   // entrada vieja sin fecha: hereda la variación fechándola hoy
-  assert.deepEqual(conDelta({ p: 1000, n: "x" }, { p: 1000, n: "x", d: 30 }, HOY), { p: 1000, n: "x", d: 30, dv: HOY });
-  assert.deepEqual(conDelta({ p: 1000, n: "x" }, undefined, HOY), { p: 1000, n: "x" }); // ítem nuevo
+  assert.deepEqual(conDelta({ p: 1000, n: "x" }, { p: 1000, n: "x", d: 30 }, HOY), { p: 1000, n: "x", h: { "11/08/2026": 970, [HOY]: 1000 }, d: 30, dv: HOY });
+  // sin cambios: solo el historial, sin variación
+  assert.deepEqual(conDelta({ p: 1000, n: "x" }, { p: 1000, n: "x" }, HOY), { p: 1000, n: "x", h: { "11/08/2026": 1000 } });
+  assert.deepEqual(conDelta({ p: 1000, n: "x" }, undefined, HOY), { p: 1000, n: "x", h: { [HOY]: 1000 } }); // ítem nuevo
+  assert.deepEqual(conDelta({ p: 0, n: "sin referencia" }, { p: 1000, n: "x", h: { "01/08/2026": 1000 } }, HOY), { p: 0, n: "sin referencia" }); // sin precio: nada
   assert.equal(conDelta(null, { p: 1000 }, HOY), null);
+});
+
+/* Corre el robot día por día: `precios` = el precio de cada día desde el 01/08/2026; devuelve lo que publica cada día */
+const dias = (precios, prev = undefined) => {
+  const out = [];
+  precios.forEach((p, i) => { prev = conDelta({ p, n: "x" }, prev, `${String(i + 1).padStart(2, "0")}/08/2026`); out.push(prev); });
+  return out;
+};
+const estable = (n, p = 1000) => Array(n).fill(p);
+
+test("conDelta: una suba de 1 o 2 días que vuelve NO da un ▼ (volvió a su precio habitual)", () => {
+  const r = dias([...estable(15), 1200, 1000]);
+  assert.deepEqual([r[15].d, r[15].dv], [200, "16/08/2026"]); // la suba se avisa
+  assert.equal("d" in r[16], false);                          // la vuelta, no
+  const r2 = dias([...estable(15), 1200, 1200, 1000]);
+  assert.deepEqual([r2[16].d, r2[16].dv], [200, "16/08/2026"]); // el segundo día sigue avisando la misma suba
+  assert.equal("d" in r2[17], false);
+});
+
+test("conDelta: una oferta corta se avisa ▼, y cuando termina NO da un ▲ 'sobreprecio'", () => {
+  const r = dias([...estable(15), 800, 800, 1000]);
+  assert.deepEqual([r[15].d, r[16].d, r[16].dv], [-200, -200, "16/08/2026"]);
+  assert.equal("d" in r[17], false);
+});
+
+test("conDelta: un cambio que se sostiene se avisa y en una semana pasa a ser el precio habitual", () => {
+  const r = dias([...estable(15), ...estable(10, 1200)]);
+  assert.deepEqual([r[15].d, r[15].dv], [200, "16/08/2026"]);
+  assert.deepEqual([r[19].d, r[19].dv], [200, "16/08/2026"]); // a los 4 días sigue igual (la app ya lo deja de mostrar)
+  assert.equal("d" in r[24], false);                          // a los 9 días ya es lo habitual
+  // si después baja a lo de antes, es una baja de verdad
+  const r2 = dias([...estable(15), ...estable(10, 1200), 1000]);
+  assert.deepEqual([r2[25].d, r2[25].dv], [-200, "26/08/2026"]);
+});
+
+test("conDelta: el historial guarda solo los cambios de la ventana (más el que regía al empezar) y dos corridas el mismo día no duplican", () => {
+  const r = dias([1000, 1100, ...estable(20, 1100), 1300]);
+  assert.deepEqual(r[22].h, { "02/08/2026": 1100, "23/08/2026": 1300 }); // el 1000 del primer día ya no hace falta
+  // segunda corrida el mismo día con otro precio: reemplaza el de hoy
+  const otra = conDelta({ p: 1250, n: "x" }, r[22], "23/08/2026");
+  assert.deepEqual([otra.h, otra.d, otra.dv], [{ "02/08/2026": 1100, "23/08/2026": 1250 }, 150, "23/08/2026"]);
+  // …y si la segunda vuelve al de ayer, no queda rastro del cambio
+  const vuelta = conDelta({ p: 1100, n: "x" }, r[22], "23/08/2026");
+  assert.deepEqual([vuelta.h, "d" in vuelta], [{ "02/08/2026": 1100 }, false]);
 });
 
 /* ---------- Farmacity ---------- */

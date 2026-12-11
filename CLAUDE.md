@@ -38,7 +38,8 @@ scripts/sucursales-coto.mjs     ← lista en la terminal las sucursales de COTO 
   ("falda ↗ · osobuco ↗") y solo "↗" en cada opción con precio de un pick; abre en otra
   pestaña y frena el click de la fila; los ítems SIN precio del robot pueden llevar un link fijo
   en `LINK_FIJO` de `src/app.jsx` — hoy Aceitunas → la Esquina de las Aceitunas, página de
-  categoría en Wix — y `linksDeItem()` elige cuál pintar), `priceOnline` (desde `online` de `precios.json`:
+  categoría en Wix — y `linksDeItem()` elige cuál pintar), `priceAlt` (solo DIA y COTO, desde `alt` de `precios.json`: la que sigue en precio, `{ p, n, url?, online?, suc?, dif }`;
+  ver "La que sigue en precio"), `priceOnline` (desde `online` de `precios.json`:
   el descuento o la promo solo vale comprando por internet; chip "solo online" junto al
   precio en Listas, Comprar y el resumen de precios, y "· solo online" en la opción de un
   pick) + opcionales
@@ -258,8 +259,16 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   picks; el pick lleva la de su opción más barata) o `urls: [{ n, url }]` en Combo/Asado
   (una por corte). El Puente publica un listado sin páginas por producto: sin `url`.
 - Variaciones de precio: cada entrada de `precios.json` puede llevar `d` (diferencia
-  en $) y `dv` (fecha del cambio, `conDelta()`). La variación se CONSERVA mientras el
-  precio no vuelva a cambiar (correr el robot dos veces ya no la pisa); la app la
+  en $) y `dv` (desde cuándo rige el precio de hoy, `conDelta()`). **Desde el 11/12/2026 `d` se
+  mide contra el precio HABITUAL, no contra la corrida anterior** (pedido del usuario: una suba
+  de 1 o 2 días daba, al volver, un ▼ "¡es el momento!" falso, y el fin de una oferta corta un
+  ▲ "sobreprecio" falso). Cada entrada lleva `h`, su historial de CAMBIOS (`{ "dd/mm/aaaa":
+  precio desde ese día }`, el punto más viejo vale hacia atrás, podado a la ventana) y el
+  habitual es la MEDIANA de los 14 días anteriores a hoy (`VENTANA_DIAS`), día por día: una
+  suba u oferta de pocos días no la mueve (al volver no hay `d`, y el log dice "↺ volvió a su
+  precio habitual") y un cambio que se sostiene pasa a ser el habitual en ~8 días. Las
+  entradas sin `h` arrancan con su precio y, si traían `d`/`dv`, con el de antes del cambio.
+  La app no lee `h`. Correr el robot dos veces el mismo día no duplica (manda la última). La app la
   considera "reciente" por 4 días (`DIAS_AVISO`): muestra el badge ▲/▼ con "hace Nd"
   y arma la tarjeta "Oportunidades" en Comprar — pendientes que bajaron (¡es el
   momento!), en stock que bajaron (botón "+ a Comprar") y pendientes que subieron
@@ -267,7 +276,8 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   pantalla): el título lleva las cuentas ("· 2 que necesitás · 9 que ya tenés"), cada
   lista de pendientes muestra hasta 3 filas y el resto va detrás de la píldora "ver las
   N ▾", y lo que ya tenés queda plegado entero en "Ya los tenés y bajaron · N ▾". Cambios de CRITERIO (otro producto elegido) van sin `d`: no son
-  movimientos de mercado. El log del robot solo flecha lo que cambió HOY.
+  movimientos de mercado. Al corregir uno a mano en precios.json, borrarle `d`, `dv` Y `h`
+  (si no, el próximo robot lo compara contra el historial del producto viejo). El log del robot solo flecha lo que cambió HOY.
 - Descuentos por día de semana (vigente 08/2026: DIA martes -20%, miércoles -10%
   y jueves -15% ·
   El Puente lun a vie -20% con TOPE de $6.000 de descuento · COTO mar -20%, mié -15%,
@@ -740,6 +750,20 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   rollo (el nombre de DIA está mal): con el "40 m" ganaba siempre.
 - **Bolsa de basura baño** (11/12/2026): DIA dejó de devolver resultados para "bolsas de residuos"; `q` son
   tres búsquedas ("bolsa residuo" trae las de marca DIA). Se descartan consorcio y las de 60 cm de ancho o más.
+- **La que sigue en precio** (pedido 11/12/2026, solo DIA y COTO): para chusmear la segunda opción o
+  tener a mano otra cuando la más barata no está. Robot: `segundaOpcion(item, candidatos, elegido)`
+  corre `elegir()` sin la marca preferida sobre los candidatos que son OTRO producto (ni la misma
+  página, que es la misma con la promo "llevando N", ni el mismo nombre sin cantidades,
+  `claveProducto()`: el mismo en otro tamaño) y viaja como `alt: { p, n, url?, online?, suc?, dif }`
+  (`dif` = % contra la ganadora por la unidad del criterio: $/kg, $/L, $/m o $ del paquete; sale de
+  `elegir(…, { valor: true })`, que agrega `vc`). El stock por sucursal/tienda se consulta también
+  para la segunda (COTO: del candidato; DIA: su SKU va en la misma simulación de carrito). Los ítems
+  con `marca.manda` (Caballa) no la llevan: su nota ya dice "si no hay: …". App: `useAlt()` +
+  `NotaPrecio` en `PendingRow` (Comprar) y `DisplayRow` (Listas): con `priceAlt`, la nota del precio
+  es un botón con ●○ (elegido por el usuario entre tres propuestas; no le gustaron ni deslizar ni una
+  píldora "la que sigue ▾"); tocarla alterna a "la que sigue (+50%): …" con su precio (en gris), su
+  link y su stock, y otra vez vuelve. Es solo vista (`conAlt()`, no se guarda): el total y los dtos de
+  la tarjeta siguen con la más barata, y tocarla no cambia el estado de la fila. Sin picks ni "Vaca".
 - **Marcas preferidas** (campo `marca: { re, nombre }` en la config del ítem): el
   criterio sigue siendo el más barato, pero si la marca preferida no gana, la nota
   muestra su precio y diferencia para que el usuario decida. Hoy: Agua = Glaciar ·
