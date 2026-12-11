@@ -1588,7 +1588,7 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   const itx = (id, name) => ({ id, name, note: "", spec: "", have: true });
   d7.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
     { id: "t1", name: "Tienda Uno", emoji: "🅰️", color: "#3E8914", note: "", sections: [
-      { id: "a", name: "Seccion Alfa", items: [itx("a1", "Producto Alfa")] },
+      { id: "a", name: "Seccion Alfa", items: [itx("a1", "Producto Alfa"), itx("a2", "Producto Alfa Dos")] },
       { id: "b", name: "Seccion Beta", items: [itx("b1", "Producto Beta")] },
     ] },
     { id: "t2", name: "Tienda Dos", emoji: "🅱️", color: "#D7263D", note: "", sections: [
@@ -1651,7 +1651,7 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   const pend = (id, name) => ({ id, name, note: "", spec: "", have: false });
   d9.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
     { id: "t1", name: "Tienda Uno", emoji: "🅰️", color: "#3E8914", note: "", sections: [
-      { id: "a", name: "Seccion Alfa", items: [pend("a1", "Producto Alfa")] },
+      { id: "a", name: "Seccion Alfa", items: [pend("a1", "Producto Alfa"), pend("a2", "Producto Alfa Dos")] },
       { id: "b", name: "Seccion Beta", items: [pend("b1", "Producto Beta")] },
     ] },
     { id: "t2", name: "Tienda Dos", emoji: "🅱️", color: "#D7263D", note: "", sections: [
@@ -1705,6 +1705,103 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
   });
 }
 
+/* ---------- Categorías que se abren solas (11/12/2026), en Listas y en Comprar ----------
+   Una sola categoría: siempre abierta y sin botón. Dos con un solo ítem cada una: arrancan abiertas las dos y se
+   cierran por separado. El resto, una a la vez (los bloques de arriba). */
+{
+  const d11 = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://el-changuito.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const it = (id, name, have = false) => ({ id, name, note: "", spec: "", have });
+  d11.window.localStorage.setItem("el-changuito-v1", JSON.stringify({ stores: [
+    { id: "t1", name: "Tienda Par", emoji: "🅰️", color: "#3E8914", note: "", sections: [
+      { id: "a", name: "Seccion Alfa", items: [it("a1", "Producto Alfa")] },
+      { id: "b", name: "Seccion Beta", items: [it("b1", "Producto Beta")] },
+    ] },
+    { id: "t2", name: "Tienda Sola", emoji: "🅱️", color: "#D7263D", note: "", sections: [
+      { id: "g", name: "Seccion Gama", items: [it("g1", "Producto Gama"), it("g2", "Producto Gama Dos")] },
+    ] },
+    { id: "t3", name: "Tienda Mixta", emoji: "🆎", color: "#2E6FA3", note: "", sections: [
+      { id: "d", name: "Seccion Delta", items: [it("d1", "Producto Delta"), it("d2", "Producto Delta Dos")] },
+      { id: "e", name: "Seccion Epsilon", items: [it("e1", "Producto Epsilon"), it("e2", "Producto Guardado", true)] },
+    ] },
+  ] }));
+  d11.window.fetch = () => Promise.reject(new Error("sin red en el test"));
+  d11.window.eval(fs.readFileSync("app.js", "utf8"));
+  await esperarPintado(d11.window);
+  const doc = d11.window.document;
+  const texto = () => doc.body.textContent;
+  const plegables = () => [...doc.querySelectorAll("button[aria-expanded]")];
+  const boton = (re) => plegables().find((b) => re.test(b.textContent));
+  const abierto = (re) => boton(re)?.getAttribute("aria-expanded") === "true";
+  const tocar = async (re) => { [...doc.querySelectorAll("button")].find((b) => re.test(b.textContent)).click(); await new Promise((r) => setTimeout(r, 400)); };
+
+  await abrirEn(d11, /Tienda Sola/);
+  test("Comprar: un comercio con una sola categoría la muestra abierta y no deja cerrarla", () => {
+    assert.match(texto(), /Seccion Gama/);
+    assert.match(texto(), /Producto Gama/);
+    assert.equal(boton(/Seccion Gama/), undefined, "el título no es un botón");
+  });
+
+  await abrirEn(d11, /Tienda Par/);
+  test("Comprar: dos categorías con un solo producto cada una arrancan abiertas las dos", () => {
+    assert.ok(abierto(/Seccion Alfa/) && abierto(/Seccion Beta/));
+    assert.match(texto(), /Producto Alfa[\s\S]*Producto Beta/);
+  });
+
+  await tocar(/Seccion Alfa/);
+  test("Comprar: esas dos se cierran por separado, y la cerrada se recuerda al volver", () => {
+    assert.ok(!abierto(/Seccion Alfa/) && abierto(/Seccion Beta/));
+    assert.doesNotMatch(texto(), /Producto Alfa/);
+  });
+  await abrirEn(d11, /Tienda Sola/);
+  await abrirEn(d11, /Tienda Par/);
+  test("Comprar: al reabrir la tarjeta sigue cerrada solo la que se cerró; tocarla la abre sin cerrar la otra", () => {
+    assert.ok(!abierto(/Seccion Alfa/) && abierto(/Seccion Beta/));
+  });
+  await tocar(/Seccion Alfa/);
+  test("Comprar: abrir una de las dos no cierra la otra", () => {
+    assert.ok(abierto(/Seccion Alfa/) && abierto(/Seccion Beta/));
+  });
+
+  await abrirEn(d11, /Tienda Mixta/);
+  test("Comprar: con dos categorías pero más de un producto en alguna, sigue abriéndose una a la vez", () => {
+    assert.ok(abierto(/Seccion Delta/) && !abierto(/Seccion Epsilon/));
+  });
+
+  doc.querySelector('button[aria-label="Marcar como comprado"]').click();
+  await new Promise((r) => setTimeout(r, 400));
+  test("Comprar: cuentan los pendientes — al comprar hasta quedar uno y uno, se abren las dos", () => {
+    assert.ok(abierto(/Seccion Delta/) && abierto(/Seccion Epsilon/));
+  });
+  doc.querySelector('button[aria-label="Marcar como comprado"]').click();
+  await new Promise((r) => setTimeout(r, 400));
+  test("Comprar: …y al quedar una sola categoría con pendientes, queda fija y abierta", () => {
+    assert.doesNotMatch(texto(), /Seccion Delta/);
+    assert.equal(boton(/Seccion Epsilon/), undefined);
+    assert.match(texto(), /Producto Epsilon/);
+  });
+
+  await tocar(/^📋Listas$/);
+  await tocar(/Tienda Sola/);
+  test("Listas: un comercio con una sola categoría la muestra abierta y no deja cerrarla", () => {
+    assert.match(texto(), /Seccion Gama/);
+    assert.match(texto(), /Producto Gama/);
+    assert.equal(boton(/Seccion Gama/), undefined);
+  });
+  await tocar(/Tienda Par/);
+  test("Listas: dos categorías con un solo producto cada una arrancan abiertas las dos", () => {
+    assert.ok(abierto(/Seccion Alfa/) && abierto(/Seccion Beta/));
+  });
+  await tocar(/Seccion Beta/);
+  test("Listas: …y se cierran por separado", () => {
+    assert.ok(abierto(/Seccion Alfa/) && !abierto(/Seccion Beta/));
+    assert.doesNotMatch(texto(), /Producto Beta/);
+  });
+  await tocar(/Tienda Mixta/);
+  test("Listas: con más de un producto en alguna, arrancan cerradas como siempre", () => {
+    assert.ok(boton(/Seccion Delta/) && !abierto(/Seccion Delta/) && !abierto(/Seccion Epsilon/));
+  });
+}
+
 /* ---------- Grado de procesamiento (NOVA, 09/12/2026) ----------
    "P"/"U" en un círculo chico junto al nombre; lo natural y los ingredientes culinarios, sin marca.
    En la Achura solo se marcan el chorizo y la morcilla (opción por opción). */
@@ -1730,7 +1827,7 @@ test("Mínimo y tope vacíos: ese día no tiene ninguno de los dos y el dto apli
     const m = el?.parentElement?.querySelector(".nova");
     return el ? (m ? m.textContent : null) : undefined;
   };
-  await abrirEn(d10, /Tienda Uno/, /Seccion Alfa/);
+  await abrirEn(d10, /Tienda Uno/); // una sola sección con pendientes: va abierta y sin botón
   test("NOVA en Comprar: ultra y proc junto al nombre; lo natural y la sal, sin marca", () => {
     assert.equal(marcaDe("Caldo en cubos"), "U");
     assert.equal(marcaDe("Atún"), "P");

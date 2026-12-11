@@ -70,6 +70,10 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   recordada ya no tiene pendientes, también vuelve a la primera) y, mientras el usuario no tocó
   ninguna, con pendientes en un solo comercio esa tarjeta va abierta (también si aparece con
   "+ a Comprar"). Los tests de Comprar abren la tarjeta y la sección que miran con `abrirEn()`.
+  **Categorías que se abren solas** (11/12/2026, en las dos vistas; `modoSecs()`): un comercio con UNA sola
+  categoría la muestra siempre abierta y no se puede cerrar (`TituloSec` sin botón ni flecha); con DOS de un
+  solo ítem cada una arrancan abiertas las dos y cada una se cierra por su cuenta (`cerradas`). En Comprar
+  cuentan solo las categorías e ítems pendientes, así que el modo cambia a medida que se compra.
 - **Buscador de Listas** (12/09/2026): `Buscador` (input `type=search`, 44 px, sticky arriba
   de las tarjetas, cruz propia) + `buscarItems()`: desde 2 letras, sin tildes ni
   mayúsculas, por nombre o por opción de un pick. Mientras se busca, las tarjetas se

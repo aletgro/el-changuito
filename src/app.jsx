@@ -1938,6 +1938,11 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
     setSecDe((p) => ({ ...p, [storeId]: abierta === secId ? null : secId }));
     if (abierta !== secId) aLaVista(titulos.current[storeId + ":" + secId]);
   };
+  const [cerradas, setCerradas] = useState({}); // modo "dos" (ver modoSecs): categorías que el usuario cerró
+  const alternarSec = (sk) => {
+    if (cerradas[sk]) aLaVista(titulos.current[sk]);
+    setCerradas((p) => ({ ...p, [sk]: !p[sk] }));
+  };
   const recoAchuras = recomendar((carnes || {}).cortes, month, (carnes || {}).achuras).achuras; // ranking de achuras del día
 
   if (pendings.length === 0) {
@@ -2014,6 +2019,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
         const gasto = gastoDe(rows); // para el mínimo de gasto de las promos
         const isCollapsed = tienda !== store.id;
         const secAbierta = secAbiertaDe(store.id, rows);
+        const modo = modoSecs(rows.map((g) => g.items.length));
         return (
           <section key={store.id} className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: `6px solid ${store.color}` }}>
             <header ref={(el) => { titulos.current[store.id] = el; }}
@@ -2061,21 +2067,19 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
               <div className="px-4 pb-2">
                 {rows.map(({ sec, items }) => {
                   const sk = store.id + ":" + sec.id;
-                  const secIsClosed = secAbierta !== sec.id;
+                  const secIsClosed = modo === "fija" ? false : modo === "dos" ? !!cerradas[sk] : secAbierta !== sec.id;
                   return (
                     <div key={sec.id} className="pt-2">
-                      <button ref={(el) => { titulos.current[sk] = el; }} aria-expanded={!secIsClosed}
-                        onClick={() => abrirSec(store.id, sec.id, secAbierta)}
-                        className="w-full flex items-center justify-between py-2 select-none"
-                      >
+                      <TituloSec fija={modo === "fija"} refEl={(el) => { titulos.current[sk] = el; }} abierta={!secIsClosed}
+                        onClick={() => (modo === "dos" ? alternarSec(sk) : abrirSec(store.id, sec.id, secAbierta))}>
                         <span className="text-xs uppercase font-semibold" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>{sec.name}</span>
                         <span className="flex items-center gap-2">
                           {secIsClosed ? (
                             <span className="rounded-full text-xs font-semibold" style={{ background: store.color + "1E", color: store.color, padding: "0px 7px" }}>{items.length}</span>
                           ) : null}
-                          <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />
+                          {modo === "fija" ? null : <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />}
                         </span>
-                      </button>
+                      </TituloSec>
                       <Desplegable abierto={!secIsClosed}>
                           {sec.banner === "carne" ? <CarneBanner month={month} /> : null}
                           <div style={{ borderTop: "1px dashed #EDE8DC" }}>
@@ -2270,6 +2274,19 @@ function Desplegable({ abierto, children }) {
     </div>
   );
 }
+/* Cómo se pliegan las categorías de un comercio según cuántas se ven y cuántos ítems tiene cada una
+   (pedido 11/12/2026; en Comprar cuentan solo las que tienen pendientes):
+   "fija"  = una sola: siempre abierta, no se puede cerrar (su título no es un botón);
+   "dos"   = dos con un solo ítem cada una: arrancan abiertas las dos y cada una se cierra por su cuenta;
+   "una"   = el resto: una abierta a la vez. */
+const modoSecs = (cantidades) => (cantidades.length === 1 ? "fija" : cantidades.length === 2 && cantidades.every((n) => n === 1) ? "dos" : "una");
+/* Título de una categoría: botón que la abre o la cierra, salvo en modo "fija" */
+function TituloSec({ fija, refEl, abierta, onClick, style, children }) {
+  const clase = "w-full flex items-center justify-between py-2 select-none";
+  return fija
+    ? <div ref={refEl} className={clase} style={style}>{children}</div>
+    : <button ref={refEl} aria-expanded={abierta} onClick={onClick} className={clase} style={style}>{children}</button>;
+}
 // Flecha ▾ que gira a ▴ al abrir
 const Giro = ({ abierto, style }) => <span className="giro" data-abierto={abierto ? "1" : "0"} aria-hidden="true" style={style}>▾</span>;
 
@@ -2300,6 +2317,11 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
     const abre = secDe[storeId] !== secId;
     setSecDe((p) => ({ ...p, [storeId]: abre ? secId : null }));
     if (abre) aLaVista(titulos.current[storeId + ":" + secId]);
+  };
+  const [cerradas, setCerradas] = useState({}); // modo "dos" (ver modoSecs): categorías que el usuario cerró
+  const alternarSec = (sk) => {
+    if (cerradas[sk]) aLaVista(titulos.current[sk]);
+    setCerradas((p) => ({ ...p, [sk]: !p[sk] }));
   };
   const [confirmReset, setConfirmReset] = useState(false);
   const [q, setQ] = useState("");
@@ -2354,6 +2376,7 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
         const total = store.sections.reduce((a, s) => a + s.items.length, 0);
         const pending = store.sections.reduce((a, s) => a + s.items.filter((i) => !i.have).length, 0);
         const isOpen = tienda === store.id;
+        const modo = modoSecs(store.sections.map((s) => s.items.length));
         return (
           <section key={store.id} className="rounded-xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid #E8E2D6", borderLeft: `6px solid ${store.color}` }}>
             <button ref={(el) => { titulos.current[store.id] = el; }} onClick={() => abrirTienda(store.id)} aria-expanded={isOpen}
@@ -2377,16 +2400,14 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                   onGuardar={(promos) => setDtoStore(store.id, promos)} onReset={() => setDtoStore(store.id, null)} />
                 {store.sections.map((sec) => {
                   const sk = store.id + ":" + sec.id;
-                  // Cerradas por default; abierta solo la que se eligió en esta tienda
-                  const secIsClosed = secDe[store.id] !== sec.id;
+                  // Cerradas por default; abierta solo la que se eligió en esta tienda (salvo "fija" y "dos", ver modoSecs)
+                  const secIsClosed = modo === "fija" ? false : modo === "dos" ? !!cerradas[sk] : secDe[store.id] !== sec.id;
                   const secPending = sec.items.filter((i) => !i.have).length;
                   return (
                     <div key={sec.id} className="pt-1 pb-2">
-                      <button ref={(el) => { titulos.current[sk] = el; }} aria-expanded={!secIsClosed}
-                        onClick={() => abrirSec(store.id, sec.id)}
-                        className="w-full flex items-center justify-between py-2 select-none"
-                        style={{ borderBottom: "1px dashed #EDE8DC" }}
-                      >
+                      <TituloSec fija={modo === "fija"} refEl={(el) => { titulos.current[sk] = el; }} abierta={!secIsClosed}
+                        onClick={() => (modo === "dos" ? alternarSec(sk) : abrirSec(store.id, sec.id))}
+                        style={{ borderBottom: "1px dashed #EDE8DC" }}>
                         <span className="text-xs uppercase font-semibold" style={{ color: "#A39B89", letterSpacing: "0.08em" }}>{sec.name}</span>
                         <span className="flex items-center gap-2">
                           {secIsClosed && secPending > 0 ? (
@@ -2395,9 +2416,9 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
                           {secIsClosed ? (
                             <span className="text-xs" style={{ color: "#C9C2B2" }}>{sec.items.length} ítems</span>
                           ) : null}
-                          <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />
+                          {modo === "fija" ? null : <Giro abierto={!secIsClosed} style={{ color: "#C9C2B2", fontSize: 12 }} />}
                         </span>
-                      </button>
+                      </TituloSec>
                       <Desplegable abierto={!secIsClosed}>
                         <div>
                           {sec.banner === "carne" ? <CarneBanner month={month} /> : null}
