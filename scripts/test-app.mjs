@@ -565,12 +565,12 @@ dom2.window.fetch = () => Promise.resolve({
       coto: [{ dia: "lunes", pct: 30 }],
     },
     prices: {
-      "Nueces 500 g": { p: 9000, n: "precio de prueba", d: -1000 },
-      "Chía 500 g": { p: 5806, n: "precio de prueba · solo online", d: 277, online: true }, // dto que solo vale por internet
+      "Nueces 500 g": { p: 9000, n: "precio de prueba", d: -1000, l: "11/08/2026" }, // leído hoy
+      "Chía 500 g": { p: 5806, n: "precio de prueba · solo online", d: 277, online: true, l: "07/08/2026" }, // dto que solo vale por internet; el robot no lo lee hace 4 días
       "Girasol 250 g": { p: 3000, n: "precio de prueba", d: -300, dv: "09/08/2026" },       // bajó hace 1 día
       "Porotos negros 1 kg": { p: 2000, n: "precio de prueba", d: -500, dv: "01/08/2026" }, // baja VIEJA (9 días)
       "Corte X": { p: 1000, n: "precio de prueba", urls: [{ n: "falda", url: "https://www.coto.com.ar/productos/_/R-00000011-00000011-200" }, { n: "osobuco", url: "https://www.coto.com.ar/productos/_/R-00000012-00000012-200" }] },
-      "Harina T": { p: 2000, n: "precio de prueba" },
+      "Harina T": { p: 2000, n: "precio de prueba", l: "09/08/2026" }, // 2 días sin leerse: todavía no es viejo
       "Queso para rayar": { p: 8730, n: "300 g de Sardo", op: { "Sardo": 8730, "Reggianito": 8820, "Romano": 8790, "Provolone": 8877 } },
       "Crema": { p: 7520, n: "2× Pote x 330 cc · $11.394/L" },
       // mc = referencia MAYORISTA del Mercado Central (último día publicado); Papaya solo tiene mc (sin DIA/COTO)
@@ -748,6 +748,15 @@ test("Solo online: chip junto al precio del ítem (fila y resumen) y aviso en la
   assert.doesNotMatch(fila("Banana").textContent, /solo online/);
 });
 
+test("Precio viejo: chip 'precio del dd/mm' cuando el robot no lo pudo leer hace 3 días o más (contra la foto), y la cuenta en el total", () => {
+  const chips = () => [...dom2.window.document.querySelectorAll("span")].filter((s) => /^precio del /.test(s.textContent));
+  // Chía, en '⚠ Con sobreprecio' (su fila está en Dietética, cerrada); Nueces (hoy) y Harina T (2 días), nada
+  assert.deepEqual(chips().map((s) => s.textContent), ["precio del 07/08"]);
+  assert.match(chips()[0].parentElement.textContent, /Chía 500 g/);
+  assert.match(chips()[0].getAttribute("title"), /No se pudo leer el precio desde el 07\/08/);
+  assert.match(dom2.window.document.body.textContent, /Precios al 11\/08\/2026[^·]*· 1 con precio viejo/);
+});
+
 test("Link al producto en las opciones de un pick: '↗' por opción con precio, nada en las que no tienen página", () => {
   const fila = (n) => [...dom2.window.document.querySelectorAll(".fila-toque")].find((d) => new RegExp("^[^A-Za-z]*" + n).test(d.textContent.trim()));
   const banana = fila("Banana").querySelector("a");
@@ -763,7 +772,9 @@ await abrirEn(dom2, /El Puente/, /Quesos/);
 test("Link al producto: El Puente no tiene páginas por producto (ni píldora ni '↗' por opción)", () => {
   const fila = (n) => [...dom2.window.document.querySelectorAll(".fila-toque")].find((d) => new RegExp("^[^A-Za-z]*" + n).test(d.textContent.trim()));
   assert.equal(fila("Sardo").querySelector("a"), null);
-  assert.equal([...dom2.window.document.querySelectorAll("a")].filter((a) => /ver en/.test(a.textContent)).length, 0);
+  // el único link de la tarjeta es el de la página del comercio
+  assert.deepEqual([...dom2.window.document.querySelectorAll("a")].filter((a) => /ver en/.test(a.textContent)).map((a) => [a.textContent, a.href, a.target]),
+    [["ver en El Puente ↗", "https://ofertas.lacteoselpuente.com.ar/", "_blank"]]);
 });
 
 await abrirEn(dom2, /Extra/, /Carnicería/);
@@ -846,6 +857,16 @@ test("v25: Limón y Tomate pasan a 'A veces en stock', última de Verdulería, c
 /* ---------- Descuentos por día configurables desde la app (Listas) ---------- */
 const editor2 = () => [...dom2.window.document.querySelectorAll("button")].find((b) => /editar dtos ▾/.test(b.textContent));
 const tarjeta2 = (nombre) => [...dom2.window.document.querySelectorAll("section")].find((sec) => new RegExp(nombre).test(sec.textContent));
+await click2(/El Puente/);
+await new Promise((r) => setTimeout(r, 400)); // que termine de cerrarse Verdulería
+
+test("Listas: la tarjeta de El Puente lleva el link a su página; las de los demás comercios, no", () => {
+  const links = [...dom2.window.document.querySelectorAll("a")].filter((a) => a.textContent === "ver en El Puente ↗");
+  assert.deepEqual(links.map((a) => a.href), ["https://ofertas.lacteoselpuente.com.ar/"]);
+  assert.match(links[0].closest("section").textContent, /El Puente/);
+});
+
+await click2(/El Puente/); await click2(/Verdulería/);
 await click2(/^Siempre en stock/); await click2(/Verdulería/); // cerramos Verdulería para quedarnos con un solo editor
 await click2(/Dietética/);
 

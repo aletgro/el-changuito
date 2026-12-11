@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import {
-  parseQty, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
+  parseQty, metrosRollo, elegir, buscarVtex, paresDesdeVtex, ITEMS_ELPUENTE, parsearListadoElPuente,
   ITEMS_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, CORTES_CARNE, ACHURAS_CARNE, elegirCorte, armarCarnes, leerSucursales, conSucursales, txtSucursales, stockLog, leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas,
   ITEMS_DIETETICA, normalizarPeso, paresProductoFa, paresVariacionesFa, paresDesdeNewGarden,
   ITEMS_OTROS, paresDesdeTiendaNube, productoDePagina, dtoTransferencia, sinStockDePagina, precioDePagina, ITEMS_FARMACITY, ITEMS_PESCE, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
@@ -408,7 +408,8 @@ test("elegirCorte: una oferta directa (15%Dto) también deja el precio normal en
 test("armarCarnes: con error de red el corte conserva lo anterior; sin match, sale; si no se leyó nada, queda todo lo previo", () => {
   const previo = { f: "04/12/2026", cortes: { "Falda": { p: 6999, n: "Falda" }, "Osobuco": { p: 9899, n: "Osobuco De Garron" }, "Marucha": { p: 12999, n: "Marucha" } } };
   const hoy = armarCarnes([["Falda", { p: 7200, n: "Falda" }, false], ["Osobuco", null, true], ["Marucha", null, false]], previo, "05/12/2026");
-  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda" }, "Osobuco": { p: 9899, n: "Osobuco De Garron" } } });
+  // `l` = última lectura buena: hoy lo leído; lo conservado, la fecha de la foto anterior si no tenía
+  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda", l: "05/12/2026" }, "Osobuco": { p: 9899, n: "Osobuco De Garron", l: "04/12/2026" } } });
   assert.equal(armarCarnes([["Falda", null, true]], previo, "05/12/2026"), previo);
   assert.equal(armarCarnes([], undefined, "05/12/2026"), null);
 });
@@ -563,10 +564,10 @@ test("Achuras: una por cada opción del ítem de la app; por kilo, de su categor
 test("armarCarnes: las achuras viajan en `carnes.achuras`; si hoy no se leyó ninguna, quedan las anteriores", () => {
   const cortes = [["Falda", { p: 7200, n: "Falda" }, false]];
   const hoy = armarCarnes(cortes, null, "05/12/2026", 0, [["Molleja", { p: 25000, n: "Molleja" }, false], ["Lengua", null, false]]);
-  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda" } }, achuras: { "Molleja": { p: 25000, n: "Molleja" } } });
+  assert.deepEqual(hoy, { f: "05/12/2026", cortes: { "Falda": { p: 7200, n: "Falda", l: "05/12/2026" } }, achuras: { "Molleja": { p: 25000, n: "Molleja", l: "05/12/2026" } } });
   const previo = { f: "04/12/2026", cortes: {}, achuras: { "Chorizo": { p: 8999, n: "Chorizo" } } };
-  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, [["Chorizo", null, true]]).achuras, { "Chorizo": { p: 8999, n: "Chorizo" } });
-  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, []).achuras, previo.achuras);
+  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, [["Chorizo", null, true]]).achuras, { "Chorizo": { p: 8999, n: "Chorizo", l: "04/12/2026" } });
+  assert.deepEqual(armarCarnes(cortes, previo, "05/12/2026", 0, []).achuras, { "Chorizo": { p: 8999, n: "Chorizo", l: "04/12/2026" } });
   assert.equal("achuras" in armarCarnes(cortes, null, "05/12/2026"), false); // sin achuras leídas ni previas, no viaja el campo
 });
 
@@ -578,7 +579,7 @@ test("Log y precios.json: el stock se nombra por posición en la lista, y `carne
   assert.equal(stockLog({ p: 1, suc: [] }), "  ⚠ SIN STOCK en tus sucursales"); // el aviso: el producto se publica igual
   assert.equal(stockLog({ p: 1 }), ""); // sin sucursales configuradas, el log queda como siempre
   const res = [["Falda", { p: 7200, n: "Falda", suc: [2] }, false]];
-  assert.deepEqual(armarCarnes(res, null, "05/12/2026", 2), { f: "05/12/2026", sucursales: 2, cortes: { "Falda": { p: 7200, n: "Falda", suc: [2] } } });
+  assert.deepEqual(armarCarnes(res, null, "05/12/2026", 2), { f: "05/12/2026", sucursales: 2, cortes: { "Falda": { p: 7200, n: "Falda", suc: [2], l: "05/12/2026" } } });
   assert.equal("sucursales" in armarCarnes(res, null, "05/12/2026", 0), false);
 });
 
@@ -731,7 +732,65 @@ test("Trapo rejilla: la Rejilla Pastelera de metal no es un trapo", () => {
   assert.match(el.n, /Trapo Rejilla/);
 });
 
-test("Rollos de cocina: gana el rollo más barato, sin comparar por metro (pedido del usuario)", () => {
+test("Papel higiénico: UN paquete, el más barato POR METRO (4 × 30 m = 120 m), no el más barato en $", () => {
+  const pares = [
+    { nombre: "Papel Higiénico Simple Hoja 50 mts 2 Ud.", precio: 1556, lista: 1556 },  // 100 m → $15,6/m: el más barato en $
+    { nombre: "Papel Higiénico Simple Hoja 30 mts 4 Ud.", precio: 2151, lista: 2151 },  // 120 m → $17,9/m
+    { nombre: "Papel Higiénico Simple Hoja 80mts 4 Ud.", precio: 4800, lista: 4800 },   // 320 m → $15/m ← gana
+    { nombre: "Papel Higiénico Doble Hoja Fusion Higienol 4 Ud.", precio: 900, lista: 900 }, // no dice los metros: no compite
+    { nombre: "Papel Higiénico Húmedo 10 m", precio: 10, lista: 10 },
+  ];
+  const el = elegir(itemDia("Papel higiénico"), pares);
+  assert.equal(el.p, 4800);
+  assert.equal(el.n, "Papel Higiénico Simple Hoja 80mts 4 Ud. · 320 m · $15/m");
+  // la promo "llevando 2" compite con su precio por paquete
+  const promo = elegir(itemDia("Papel higiénico"), [...pares, { nombre: "Papel Higiénico Higienol Fresh hoja simple 30 m 4 Ud. · 2x1 llevando 2", precio: 1320, lista: 2640 }]);
+  assert.equal(promo.p, 1320);
+  assert.match(promo.n, /2x1 llevando 2 · oferta -50% · 120 m · \$11\/m$/);
+});
+
+test("metrosRollo: rollos × paños × largo del paño (o los metros, si el nombre los dice)", () => {
+  const m = (n) => { const q = metrosRollo(n); return q && q.unit === "m" ? q.amount : q; };
+  assert.equal(m("Rollo de Cocina 120 Paños 2 Ud."), 48);
+  assert.equal(m("Rollo de Cocina 120 Paños 2 Ud. · 2da unidad -80% llevando 2"), 48);
+  assert.equal(m("Rollo de Cocina 50 paños 3 Ud."), 30);
+  assert.equal(m("Rollo de Cocina 60 Paños 2 Ud."), 21);                   // paños de 17,5 cm
+  assert.equal(m("Rollo Cocina Sussex Clásico 50 paños 3 Ud."), 30.75);    // de 20,5 cm
+  assert.equal(m("Rollo de Cocina Clasico Megarrollo Sussex 1 Ud."), 38);  // 200 de 19 cm: el nombre no lo dice
+  assert.equal(m("Mega Rollo De Cocina Dia 200 Paños 1 Ud."), 31);         // de 15,5 cm
+  assert.equal(m("Rollo Cocina Doble Hoja Con Extracto Algodon Elite 3 Ud."), 36);
+  assert.equal(m("Rollo De Cocina Golf 3 Ud. 40 Mt."), 24);                // DIA escribe "40 Mt." y son 40 PAÑOS por rollo
+  assert.equal(m("Rollo de Cocina Marca Nueva 12 m 3 Ud."), 36);           // metros creíbles: se respetan
+  assert.equal(m("Rollo de Cocina 3 x 50 Paños"), 30);
+  assert.equal(m("Rollo de Cocina Misterioso 3 Ud."), null);               // ni paños ni metros: no se puede comparar
+});
+
+test("Rollo de cocina: UN paquete, el más barato por metro; el 'Golf 40 Mt.' no gana por el error del nombre", () => {
+  const pares = [
+    { nombre: "Rollo De Cocina Golf 3 Ud. 40 Mt.", precio: 1649, lista: 1649 },                              // 24 m → $68,7/m
+    { nombre: "Rollo de Cocina 120 Paños 2 Ud.", precio: 3415, lista: 3415 },                                // 48 m → $71,1/m
+    { nombre: "Rollo de Cocina Misterioso 3 Ud.", precio: 100, lista: 100 },
+  ];
+  assert.equal(elegir(itemDia("Rollo de cocina"), pares).n, "Rollo De Cocina Golf 3 Ud. 40 Mt. · 24 m · $68,7/m");
+  const el = elegir(itemDia("Rollo de cocina"), [...pares, { nombre: "Rollo de Cocina 120 Paños 2 Ud. · 2da unidad -80% llevando 2", precio: 2049, lista: 3415 }]);
+  assert.equal(el.p, 2049);
+  assert.match(el.n, /· 48 m · \$42,7\/m$/);
+});
+
+test("Bolsa de basura baño: la más barata de las chicas; ni consorcio, ni de 60 cm o más, ni otra cosa que aparezca al buscar 'residuos'", () => {
+  const el = elegir(itemDia("Bolsa de basura baño"), [
+    { nombre: "Bolsas Residuo 60x90 Rollo Dia 10 Ud.", precio: 1500, lista: 1500 },
+    { nombre: "Bolsa Residuo 80X110 Dia 10 Ud.", precio: 1400, lista: 1400 },
+    { nombre: "Bolsa Consorcio Residuos 10 Ud.", precio: 1300, lista: 1300 },
+    { nombre: "Tacho De Basura 1 Ud.", precio: 1200, lista: 1200 },
+    { nombre: "Bolsa Residuos 45x55 Mortimer 15 Ud.", precio: 3190, lista: 3190 },
+    { nombre: "Bolsas Residuo 45X60 Dia 20 Ud. · 2da unidad -70% llevando 2", precio: 2242.5, lista: 3450 }, // ← gana
+  ]);
+  assert.equal(el.p, 2243);
+  assert.match(el.n, /^Bolsas Residuo 45X60 Dia 20 Ud\./);
+});
+
+test("Film, aluminio y manteca: gana el rollo más barato, sin comparar por metro (pedido del usuario)", () => {
   const el = elegir(itemDia("Film transparente"), [
     { nombre: "Film Transparente Dia 30 Mt.", precio: 3225, lista: 3225 },
     { nombre: "Film Adherente Económico 10 Mt.", precio: 2000, lista: 2000 }, // ← gana: es el rollo más barato
@@ -1658,6 +1717,97 @@ test("sucursales-dia --todas: junta lo de todos los puntos consultados sin repet
   assert.deepEqual(todas.filter((x) => coincide(x, "mitre")).map((x) => x.numero), ["1"]);     // por calle
   assert.equal(todas.filter((x) => coincide(x, "")).length, 4);
   assert.ok(REFERENCIAS.length > 50 && REFERENCIAS.every((cp) => /^\d{4}$/.test(cp)) && new Set(REFERENCIAS).size === REFERENCIAS.length);
+});
+
+import { DIAS_VIEJO, diasEntre, marcarLecturas, resumenCorrida, publicarResumen } from "./actualizar-precios.mjs";
+import os from "node:os";
+import fsT from "node:fs";
+import pathT from "node:path";
+
+test("diasEntre: días entre fechas dd/mm/aaaa, cruzando meses y años; null si no se entiende", () => {
+  assert.equal(diasEntre("07/12/2026", "10/12/2026"), 3);
+  assert.equal(diasEntre("30/11/2026", "02/12/2026"), 2);
+  assert.equal(diasEntre("31/12/2026", "01/01/2027"), 1);
+  assert.equal(diasEntre("", "10/12/2026"), null);
+  assert.equal(diasEntre(undefined, "10/12/2026"), null);
+});
+
+test("marcarLecturas: `l` = hoy en lo leído; lo que falló conserva su fecha (o toma la de la foto anterior)", () => {
+  const precios = {
+    "Leído": { p: 100, n: "x", l: "01/12/2026" },
+    "Falló con fecha": { p: 200, n: "y", l: "06/12/2026" },
+    "Falló sin fecha": { p: 300, n: "z" },
+    "Ajeno": { p: 400, n: "w" }, // no es de ninguna lista del robot: no se toca
+  };
+  marcarLecturas(precios, ["Leído", "Falló con fecha", "Falló sin fecha", "Nunca tuvo"], ["Falló con fecha", "Falló sin fecha", "Nunca tuvo"], "10/12/2026", "09/12/2026");
+  assert.equal(precios["Leído"].l, "10/12/2026");
+  assert.equal(precios["Falló con fecha"].l, "06/12/2026");
+  assert.equal(precios["Falló sin fecha"].l, "09/12/2026");
+  assert.equal("l" in precios["Ajeno"], false);
+  assert.equal("Nunca tuvo" in precios, false);
+});
+
+test("resumenCorrida: comercio entero caído y precios viejos son ERROR; fallas sueltas recientes, aviso; sin precio, nota", () => {
+  const hoy = "10/12/2026";
+  const precios = {
+    "Yerba": { p: 5000, l: "09/12/2026" },         // falló hoy, leída ayer → aviso
+    "Atún": { p: 2000, l: "07/12/2026" },          // falló hoy, leída hace 3 días → error
+    "Arroz": { p: 1500, l: hoy },
+    "Lavandina": { p: 1000, l: "09/12/2026" },     // de un comercio caído entero
+    "Cúrcuma": { p: 0, n: "sin referencia", l: hoy },
+  };
+  const grupos = [
+    { nombre: "DIA", total: 3, fallaron: ["Yerba", "Atún"] },
+    { nombre: "Farmacity", total: 1, fallaron: ["Lavandina"] },
+    { nombre: "Dietética", total: 2, fallaron: ["Achiote 10 g"] },
+    { nombre: "Verdulería", total: 2, fallaron: [] },
+  ];
+  const r = resumenCorrida({ grupos, precios, hoy, extras: ["Mercado Central: no se pudo leer"] });
+  assert.equal(DIAS_VIEJO, 3);
+  assert.deepEqual(r.errores, [
+    "Farmacity: hoy no se pudo leer ningún ítem (quedan los precios anteriores)",
+    "Precios sin poder leerse hace 3 días o más: Atún (del 07/12)",
+  ]);
+  assert.deepEqual(r.avisos, ["Mercado Central: no se pudo leer", "DIA: fallaron hoy Yerba (queda el precio anterior)"]);
+  assert.deepEqual(r.notas, ["Dietética, sin precio (no se encontró o no hay referencia): Achiote 10 g"]);
+  // todo bien: nada que avisar
+  const ok = resumenCorrida({ grupos: [{ nombre: "DIA", total: 2, fallaron: [] }], precios, hoy });
+  assert.deepEqual(ok, { errores: [], avisos: [], notas: [] });
+});
+
+test("resumenCorrida: cortes y achuras se miran en `carnes` (sin `l`, vale la fecha de la foto de carnes)", () => {
+  const hoy = "10/12/2026";
+  const carnes = { f: "06/12/2026", cortes: { "Falda": { p: 7000, l: hoy }, "Osobuco": { p: 9000, l: "09/12/2026" }, "Marucha": { p: 12000 } }, achuras: { "Molleja": { p: 25000, l: "05/12/2026" } } };
+  const grupos = [{ nombre: "Carnicería COTO", total: 5, fallaron: ["Osobuco", "Marucha", "Molleja", "Lengua"], carnes: true }];
+  const r = resumenCorrida({ grupos, precios: {}, carnes, hoy });
+  assert.deepEqual(r.avisos, ["Carnicería COTO: fallaron hoy Osobuco (queda el precio anterior)"]);
+  assert.deepEqual(r.errores, ["Precios sin poder leerse hace 3 días o más: Marucha (corte, del 06/12), Molleja (achura, del 05/12)"]);
+  assert.deepEqual(r.notas, ["Carnicería COTO, sin precio (no se encontró o no hay referencia): Lengua"]);
+});
+
+test("publicarResumen: en GitHub deja anotaciones, el resumen de la corrida y `grave` para el workflow", () => {
+  const dir = fsT.mkdtempSync(pathT.join(os.tmpdir(), "changuito-"));
+  const env = { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: pathT.join(dir, "resumen.md"), GITHUB_OUTPUT: pathT.join(dir, "salida") };
+  const log = [];
+  const orig = console.log;
+  console.log = (x) => log.push(String(x));
+  try {
+    publicarResumen({ errores: ["Farmacity: hoy no se pudo leer ningún ítem"], avisos: ["DIA: fallaron hoy Yerba"], notas: ["Dietética, sin precio: Achiote 10 g"] }, env);
+    publicarResumen({ errores: [], avisos: [], notas: [] }, { ...env, GITHUB_OUTPUT: pathT.join(dir, "salida2"), GITHUB_STEP_SUMMARY: pathT.join(dir, "r2.md") });
+    publicarResumen({ errores: ["x"], avisos: [], notas: [] }, {}); // fuera de GitHub: solo el log
+  } finally { console.log = orig; }
+  assert.ok(log.includes("::error title=Precios::Farmacity: hoy no se pudo leer ningún ítem"));
+  assert.ok(log.includes("::warning title=Precios::DIA: fallaron hoy Yerba"));
+  assert.ok(!log.some((l) => l.startsWith("::notice"))); // las notas no son anotaciones
+  assert.equal(log.filter((l) => l.startsWith("::")).length, 2);
+  assert.equal(fsT.readFileSync(env.GITHUB_OUTPUT, "utf8"), "grave=true\n");
+  assert.equal(fsT.readFileSync(pathT.join(dir, "salida2"), "utf8"), "grave=false\n");
+  const md = fsT.readFileSync(env.GITHUB_STEP_SUMMARY, "utf8");
+  assert.match(md, /### ✘ Para revisar\n- Farmacity/);
+  assert.match(md, /### ⚠ Avisos\n- DIA: fallaron hoy Yerba/);
+  assert.match(md, /### Notas\n- Dietética/);
+  assert.match(fsT.readFileSync(pathT.join(dir, "r2.md"), "utf8"), /Todo se leyó bien/);
+  fsT.rmSync(dir, { recursive: true });
 });
 
 console.log(`\n${pasan} tests OK`);

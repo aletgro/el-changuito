@@ -86,7 +86,8 @@ const ITEMS = [
   { name: "Yerba 1 kg", q: ["yerba mate", "yerba playadito"], unit: "kg", qty: 1, marca: { re: /playadito/i, nombre: "Playadito" }, must: [/yerba/i], reject: [/mate cocido|saquitos|compuesta|c[áa]psula/i], cat: DIA + "/desayuno/infusiones-y-endulzantes/yerba-mate" },
   // --- Limpieza e higiene ---
   { name: "Aerosol de ambiente", q: "desodorante de ambiente aerosol", unit: "un", qty: 1, must: [/ambiente/i], reject: [/repuesto|el[ée]ctrico|autom[áa]tico/i] },
-  { name: "Bolsa de basura baño", q: "bolsas de residuos", unit: "un", qty: 1, must: [/residuo|basura/i], reject: [/consorcio/i] },
+  // q: desde 12/2026 DIA no devuelve nada para "bolsas de residuos". Para el baño: ni consorcio ni las de 60 cm de ancho o más
+  { name: "Bolsa de basura baño", q: ["bolsa residuo", "bolsa de residuos", "residuos"], unit: "un", qty: 1, must: [/bolsa/i, /residuo|basura/i], reject: [/consorcio|\b(?:[6-9]\d|1\d\d)\s*x\s*\d{2}/i] },
   { name: "Cif crema", q: "cif crema", unit: "un", qty: 1, must: [/cif/i, /crema/i], reject: [] },
   { name: "Desinfectante de piso", q: "limpiador de pisos", unit: "un", qty: 1, must: [/piso/i], reject: [/madera|autobrillo|cera/i] },
   { name: "Desinfectante de superficies", q: "desinfectante superficies", unit: "un", qty: 1, must: [/desinfectante|lysoform|espadol/i], reject: [/piso|ropa/i] },
@@ -105,9 +106,10 @@ const ITEMS = [
   { name: "Lavandina para cocina", q: "lavandina", unit: "un", qty: 1, comparaPor: "l", hasta: 2, must: [/lavandina/i, /\bdia\b.*tradicional|tradicional.*\bdia\b|ayud[ií]n.*original|original.*ayud[ií]n|odex.*com[uú]n|com[uú]n.*odex/i], reject: [/ropa|triple|gel\b|antisplash|lavanda|c[ií]trica|glaciar|perfum|aroma|fragancia|concentrad/i] },
   { name: "Lavandina para limpieza", q: "lavandina", unit: "l", qty: 1, must: [/lavandina/i], reject: [/ropa color/i] },
   { name: "Limpia vidrios", q: "limpiavidrios", unit: "un", qty: 1, must: [/vidrio/i], reject: [/auto/i] },
-  { name: "Papel higiénico", q: "papel higienico", unit: "m", qty: 120, must: [/higi[ée]nico/i], reject: [/h[úu]medo/i] },
+  // Papel higiénico y rollo de cocina: UN paquete, el más barato POR METRO (4 × 30 m = 120 m; pedido 11/12/2026)
+  { name: "Papel higiénico", q: "papel higienico", unit: "un", qty: 1, comparaPor: "m", must: [/higi[ée]nico/i], reject: [/h[úu]medo/i] },
   { name: "Pastilla inodoro", q: "pastilla inodoro", unit: "un", qty: 1, must: [/inodoro/i], reject: [] },
-  { name: "Rollo de cocina", q: "rollo de cocina", unit: "un", qty: 1, must: [/cocina/i, /rollo|papel/i], reject: [] },
+  { name: "Rollo de cocina", q: "rollo de cocina", unit: "un", qty: 1, comparaPor: "m", medir: (n) => metrosRollo(n), must: [/cocina/i, /rollo|papel/i], reject: [] },
   // UNA botella, la más barata POR LITRO del tamaño que sea (igual que el aceite; pedido 08/09/2026)
   // (las dos búsquedas: con "para ropa" DIA no devuelve el doypack de 3 L, que es el más barato por litro)
   { name: "Suavizante", q: ["suavizante para ropa", "suavizante"], unit: "un", qty: 1, comparaPor: "l", must: [/suavizante/i], reject: [] },
@@ -172,6 +174,30 @@ function parseQty(nombre) {
   if ((m = base.match(/(\d+(?:\.\d+)?)\s*m(?:ts?)?\b/))) return { amount: parseFloat(m[1]) * mult, unit: "m" };
   if (/\bkilo\b|\bx\s*kg\b/.test(s)) return { amount: mult, unit: "kg" }; // "x kilo" / "x kg" sin dígito (Pesce, DIA)
   return { amount: mult, unit: "un" };
+}
+
+/* Metros de un paquete de rollos de cocina. DIA casi nunca los publica (dice "120 Paños 2 Ud."), así que
+   metros = rollos × paños × largo del paño. El largo, y los paños cuando el nombre no los dice, salen de la
+   letra chica de los envases (fotos de DIA, 11/12/2026); sin ficha, un paño mide 20 cm, lo habitual.
+   OJO: "Golf 3 Ud. 40 Mt." son 40 PAÑOS por rollo (lo dice el envase): en un paquete de varios rollos,
+   más de 30 m por rollo no existe y el número se toma como paños. null = no se puede saber. */
+const FICHAS_ROLLO = [
+  { re: /sussex.*mega\s*r?rollo|mega\s*r?rollo.*sussex/i, panos: 200, largo: 0.19 },
+  { re: /sussex/i, largo: 0.205 },
+  { re: /mega\s*r?rollo.*\bdia\b/i, panos: 200, largo: 0.155 },
+  { re: /^rollo de cocina 60 pa[ñn]os 2 ud/i, largo: 0.175 }, // marca DIA (el nombre no la dice)
+  { re: /elite/i, panos: 60 }, // el largo no se lee en la foto: va el habitual
+];
+const LARGO_PANO = 0.2;
+function metrosRollo(nombre) {
+  const s = String(nombre).split(" · ")[0]; // sin la condición de la promo ("2da unidad…")
+  const num = (re) => { const m = s.match(re); return m ? Number(m[1].replace(",", ".")) : 0; };
+  const ficha = FICHAS_ROLLO.find((f) => f.re.test(s)) || {};
+  const rollos = num(/(\d+)\s*(?:uds?|un|u|unidades|rollos?)\b/i) || num(/(\d+)\s*x\s*\d+\s*(?:m|mts?|metros|pa[ñn]os)\b/i) || num(/\bx\s*(\d+)\b(?!\s*(?:m|mts?|metros|pa[ñn]os)\b)/i) || 1;
+  const metros = num(/(\d+(?:[.,]\d+)?)\s*(?:m|mts?|metros)\b/i);
+  const panos = num(/(\d+)\s*pa[ñn]os/i) || ficha.panos || (rollos > 1 && metros > 30 ? metros : 0);
+  const total = panos ? rollos * panos * (ficha.largo || LARGO_PANO) : rollos * metros;
+  return total > 0 ? { amount: Math.round(total * 100) / 100, unit: "m" } : null;
 }
 
 /* Página del producto en el sitio de origen: viaja con cada candidato y, si gana, en
@@ -716,12 +742,15 @@ async function preciosCarnes(buscar = buscadorCoto(), lista = CORTES_CARNE) {
   return out;
 }
 
-/* Lo leído hoy + lo anterior → { nombre: elegido } y cuántos se leyeron hoy */
-function juntarCortes(res, antes = {}) {
+/* Lo leído hoy + lo anterior → { nombre: elegido } y cuántos se leyeron hoy. Con `hoy`, cada corte
+   leído lleva `l` (fecha de la última lectura buena); el conservado mantiene la suya o, si es de antes
+   de que existiera el campo, la fecha de la foto anterior (`fAntes`). */
+function juntarCortes(res, antes = {}, hoy = null, fAntes = null) {
   const cortes = {};
   let leidos = 0;
   for (const [name, el, error] of res) {
-    if (el) { cortes[name] = el; leidos++; } else if (error && antes[name]) cortes[name] = antes[name];
+    if (el) { cortes[name] = hoy ? { ...el, l: hoy } : el; leidos++; }
+    else if (error && antes[name]) cortes[name] = antes[name].l || !fAntes ? antes[name] : { ...antes[name], l: fAntes };
   }
   return { cortes, leidos };
 }
@@ -729,10 +758,13 @@ function juntarCortes(res, antes = {}) {
 /* Arma `carnes` de precios.json a partir de lo leído hoy y de lo anterior. `resAchuras` es opcional:
    si hoy no se leyó ninguna achura, quedan las anteriores. `sucursales` = cuántas hay configuradas. */
 function armarCarnes(res, previo, hoy, nSucursales = SUCURSALES_COTO.length, resAchuras = null) {
-  const { cortes, leidos } = juntarCortes(res, previo && previo.cortes);
+  const fAntes = (previo && previo.f) || null;
+  const { cortes, leidos } = juntarCortes(res, previo && previo.cortes, hoy, fAntes);
   if (leidos === 0) return previo || null;
-  const ach = resAchuras ? juntarCortes(resAchuras, previo && previo.achuras) : null;
-  const achuras = ach && ach.leidos > 0 ? ach.cortes : previo && previo.achuras;
+  const ach = resAchuras ? juntarCortes(resAchuras, previo && previo.achuras, hoy, fAntes) : null;
+  // si hoy no se leyó ninguna achura quedan las anteriores, con la fecha de su última lectura
+  const conFecha = (o) => o && Object.fromEntries(Object.entries(o).map(([n, v]) => [n, v.l || !fAntes ? v : { ...v, l: fAntes }]));
+  const achuras = ach && ach.leidos > 0 ? ach.cortes : conFecha(previo && previo.achuras);
   return { f: hoy, ...(nSucursales > 0 ? { sucursales: nSucursales } : {}), cortes, ...(achuras && Object.keys(achuras).length ? { achuras } : {}) };
 }
 
@@ -1368,7 +1400,9 @@ function elegir(item, candidatos) {
     if (item.seccion && !item.seccion.test(c.cat || "")) continue; // solo esa sección del sitio (COTO/DIA traen `cat`)
     if (!item.must.every((re) => re.test(c.nombre))) continue;
     if (item.reject.some((re) => re.test(c.nombre))) continue;
-    let q = c.pesable ? { amount: 1, unit: "kg" } : parseQty(c.nombre); // pesable de COTO: precio por kilo
+    // pesable de COTO: precio por kilo · `medir`: el ítem sabe leer su propia medida (rollo de cocina, en metros)
+    let q = c.pesable ? { amount: 1, unit: "kg" } : item.medir ? item.medir(c.nombre) : parseQty(c.nombre);
+    if (!q) continue;
     if (item.fraccionado) {
       // Venta por peso (quesos al mostrador): estimamos la fracción que compra el usuario
       // "Valor por kg / x kg" = precio POR KG aunque el nombre traiga el peso de la horma ("aprox. 4 kg")
@@ -1400,7 +1434,7 @@ function elegir(item, candidatos) {
       const paquetes = Math.max(1, Math.ceil((item.qty || 1) / unidades - 1e-9));
       // comparaPor: entre tamaños del mismo producto gana el más barato POR kg/L, no por pote
       const porUnidad = item.comparaPor ? c.precio / q.amount : c.precio / unidades;
-      validos.push({ ...c, paquetes, estimado: paquetes * c.precio, porUnidad });
+      validos.push({ ...c, paquetes, estimado: paquetes * c.precio, porUnidad, cantidad: q.amount });
     }
   }
   if (!validos.length) return null;
@@ -1420,7 +1454,9 @@ function elegir(item, candidatos) {
     nota = cant + " de " + limpio + " · $" + Math.round(g.porUnidad).toLocaleString("es-AR") + "/kg";
   } else {
     nota = (g.paquetes > 1 ? g.paquetes + "× " : "") + limpio + (desc >= 5 ? ` · oferta -${desc}%` : "");
-    if (item.comparaPor) nota += " · $" + Math.round(g.porUnidad).toLocaleString("es-AR") + "/" + (item.comparaPor === "l" ? "L" : item.comparaPor);
+    // por metro los precios son chicos ($11 contra $15): va con un decimal, y con los metros que trae el paquete
+    if (item.comparaPor === "m") nota += ` · ${g.cantidad.toLocaleString("es-AR")} m · $${(Math.round(g.porUnidad * 10) / 10).toLocaleString("es-AR")}/m`;
+    else if (item.comparaPor) nota += " · $" + Math.round(g.porUnidad).toLocaleString("es-AR") + "/" + (item.comparaPor === "l" ? "L" : item.comparaPor);
   }
   // Marca preferida del usuario: si no ganó por precio, la nota muestra su diferencia para decidir
   // Con `comparaPor`, la preferida se elige y se compara por esa unidad ($/kg, $/L): el paquete suelto engaña
@@ -1466,6 +1502,91 @@ function conDelta(el, prev, hoy) {
 /* En el log, la flecha solo para lo que cambió HOY (lo conservado no es novedad) */
 const flecha = (el, hoy) => (!el || !el.d || el.dv !== hoy ? "" : el.d > 0 ? `  ▲ +$${Math.round(el.d).toLocaleString("es-AR")}` : `  ▼ -$${Math.round(-el.d).toLocaleString("es-AR")}`);
 
+/* ---------- Avisos de la corrida (pedido 10/12/2026) ----------
+   Un error de lectura nunca borra un precio: queda el de la última lectura buena, y cada entrada de
+   precios.json lleva en `l` la fecha de esa lectura (la app marca "precio del dd/mm" a partir de
+   DIAS_VIEJO días). Al final de la corrida, `resumenCorrida()` junta lo que anduvo mal:
+   - errores (la corrida de GitHub termina en ROJO y llega el mail, pero los precios se publican igual):
+     un comercio que hoy no devolvió NADA, o precios que no se pueden leer desde hace DIAS_VIEJO días o más;
+   - avisos (anotaciones amarillas en la corrida, sin mail): ítems que fallaron hoy pero tienen un precio
+     reciente, el Mercado Central o el stock por tienda caídos;
+   - notas (solo en el resumen): ítems que nunca tuvieron precio (hoy, el Achiote). */
+const DIAS_VIEJO = 3;
+
+const fechaADia = (f) => {
+  const m = String(f || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) / 86400000 : null;
+};
+/* Días entre dos fechas dd/mm/aaaa (null si alguna no se entiende) */
+function diasEntre(desde, hasta) {
+  const a = fechaADia(desde), b = fechaADia(hasta);
+  return a === null || b === null ? null : b - a;
+}
+const ddmm = (f) => String(f).slice(0, 5);
+
+/* Pone `l` = hoy en lo que se leyó bien y, en lo que no, completa `l` con la fecha de la foto anterior
+   si todavía no la tenía (precios.json de antes de que existiera el campo). */
+function marcarLecturas(precios, nombres, fallaron, hoy, versionAnterior) {
+  const fallo = new Set(fallaron);
+  for (const name of nombres) {
+    const v = precios[name];
+    if (!v) continue;
+    if (!fallo.has(name)) precios[name] = { ...v, l: hoy };
+    else if (!v.l && versionAnterior) precios[name] = { ...v, l: versionAnterior };
+  }
+  return precios;
+}
+
+/* grupos: [{ nombre, total, fallaron: [ítems] }] · extras: avisos sueltos (Mercado Central, stock) */
+function resumenCorrida({ grupos, precios, carnes = null, hoy, extras = [] }) {
+  const errores = [], avisos = [...extras], notas = [];
+  const lectura = (v) => v.l || (carnes && carnes.f) || "";
+  const viejo = (v) => !!v && v.p > 0 && (diasEntre(v.l, hoy) ?? 0) >= DIAS_VIEJO;
+  // los cortes y achuras (grupo `carnes`) no viven en `prices` sino en `carnes`, y su `l` puede faltar
+  const entrada = (g, n) => (g.carnes ? (carnes && ((carnes.cortes || {})[n] || (carnes.achuras || {})[n])) || null : precios[n]);
+  for (const g of grupos) {
+    if (g.total > 0 && g.fallaron.length === g.total) errores.push(`${g.nombre}: hoy no se pudo leer ningún ítem (quedan los precios anteriores)`);
+    const recientes = g.fallaron.filter((n) => { const v = entrada(g, n); return v && v.p > 0 && !viejo({ ...v, l: lectura(v) }); });
+    const nunca = g.fallaron.filter((n) => { const v = entrada(g, n); return !v || !(v.p > 0); });
+    if (recientes.length && g.fallaron.length < g.total) avisos.push(`${g.nombre}: fallaron hoy ${recientes.join(", ")} (queda el precio anterior)`);
+    if (nunca.length) notas.push(`${g.nombre}, sin precio (no se encontró o no hay referencia): ${nunca.join(", ")}`);
+  }
+  const deLista = [...new Set(grupos.filter((g) => !g.carnes).flatMap((g) => g.fallaron))];
+  const viejos = deLista.filter((n) => viejo(precios[n])).map((n) => `${n} (del ${ddmm(precios[n].l)})`);
+  if (carnes) {
+    for (const [tipo, lista] of [["corte", carnes.cortes], ["achura", carnes.achuras]]) {
+      for (const [n, v] of Object.entries(lista || {})) {
+        if (viejo({ ...v, l: lectura(v) })) viejos.push(`${n} (${tipo}, del ${ddmm(lectura(v))})`);
+      }
+    }
+  }
+  if (viejos.length) errores.push(`Precios sin poder leerse hace ${DIAS_VIEJO} días o más: ${viejos.join(", ")}`);
+  return { errores, avisos, notas };
+}
+
+/* Imprime el resumen; en GitHub Actions además deja las anotaciones, el resumen de la corrida y la
+   salida `grave` (el workflow la usa para terminar en rojo DESPUÉS de commitear los precios). */
+function publicarResumen(r, env = process.env) {
+  console.log("\n— Resumen —");
+  if (!r.errores.length && !r.avisos.length) console.log("✔ Todo se leyó bien.");
+  r.errores.forEach((e) => console.log("✘✘ " + e));
+  r.avisos.forEach((a) => console.log("⚠ " + a));
+  r.notas.forEach((n) => console.log("· " + n));
+  if (env.GITHUB_ACTIONS !== "true") return;
+  const linea = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+  r.errores.forEach((e) => console.log(`::error title=Precios::${linea(e)}`));
+  r.avisos.forEach((a) => console.log(`::warning title=Precios::${linea(a)}`));
+  if (env.GITHUB_STEP_SUMMARY) {
+    const md = ["## Precios " + fechaHoyAR(), ""];
+    if (!r.errores.length && !r.avisos.length) md.push("✔ Todo se leyó bien.");
+    if (r.errores.length) md.push("### ✘ Para revisar", ...r.errores.map((e) => "- " + e), "");
+    if (r.avisos.length) md.push("### ⚠ Avisos", ...r.avisos.map((a) => "- " + a), "");
+    if (r.notas.length) md.push("### Notas", ...r.notas.map((n) => "- " + n), "");
+    fs.appendFileSync(env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n");
+  }
+  if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, `grave=${r.errores.length ? "true" : "false"}\n`);
+}
+
 /* ---------- Principal ---------- */
 async function main() {
   const archivo = "precios.json";
@@ -1474,6 +1595,10 @@ async function main() {
   const precios = { ...previoPrices };
   const hoy = fechaHoyAR();
   let ok = 0, fallos = [];
+  // para el resumen: qué falló en cada comercio (se arma con `fallos.slice(desde)` al terminar cada uno)
+  const grupos = [], extras = [];
+  let desde = 0;
+  const cerrarGrupo = (nombre, total) => { grupos.push({ nombre, total, fallaron: fallos.slice(desde) }); desde = fallos.length; };
 
   const skusDia = {}; // ítem → SKU del producto elegido hoy (para preguntar el stock por tienda)
   for (const item of ITEMS) {
@@ -1507,6 +1632,7 @@ async function main() {
     }
     await dormir(ESPERA_MS);
   }
+  cerrarGrupo("DIA", ITEMS.length);
 
   // --- DIA: stock por tienda (solo aviso; nunca se nombran los números de tienda) ---
   const diaCrudo = String(process.env.DIA_SUCURSALES || "").trim();
@@ -1516,6 +1642,8 @@ async function main() {
     console.log(`(reviso stock en ${SUCURSALES_DIA.length} ${SUCURSALES_DIA.length === 1 ? "tienda" : "tiendas"} de DIA_SUCURSALES; van por su posición en la lista: sucursal 1, sucursal 2…)`);
     let res = { suc: null, fallidas: SUCURSALES_DIA.map((_, i) => i + 1) };
     try { res = await stockDia([...new Set(Object.values(skusDia))]); } catch (e) { console.log("DIA, stock por tienda: error → " + e.message); }
+    if (!res.suc) extras.push("DIA: no se pudo consultar el stock por tienda (hoy no se publica)");
+    else if (res.fallidas.length) extras.push(`DIA: la ${txtSucursales(res.fallidas)} de tu lista de tiendas no respondió`);
     if (res.fallidas.length) console.log(`⚠ DIA_SUCURSALES: la ${txtSucursales(res.fallidas)} de tu lista no respondió; puede que el número esté mal o que esa tienda no venda online.`);
     if (res.suc) {
       const validas = SUCURSALES_DIA.length - res.fallidas.length;
@@ -1556,6 +1684,7 @@ async function main() {
     console.log("EL PUENTE: no pude leer el listado (se carga por JavaScript). Pasale este log a Claude para ajustar el lector.");
     ITEMS_ELPUENTE.forEach((i) => fallos.push(i.name));
   }
+  cerrarGrupo("El Puente", ITEMS_ELPUENTE.length);
 
   // --- COTO ---
   console.log("\n— COTO —");
@@ -1586,6 +1715,7 @@ async function main() {
       console.log(`✘ ${name} → sin match (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("COTO", NOMBRES_COTO.length);
 
   // --- Carnicería COTO: todos los cortes, para la recomendación por comida ---
   console.log("\n— Carnicería COTO (cortes para la recomendación por comida) —");
@@ -1602,6 +1732,12 @@ async function main() {
   console.log(`(${resCarnes.filter(([, el]) => el).length}/${CORTES_CARNE.length} cortes leídos hoy)`);
   console.log("\n— Achuras COTO —");
   resAchuras.forEach((r) => logCorte(r, "Menudencias/Embutidos por kilo"));
+  {
+    const leidos = new Set([...resCarnes, ...resAchuras].filter(([, el]) => el).map(([n]) => n));
+    const todos = [...CORTES_CARNE, ...ACHURAS_CARNE].map((c) => c.name);
+    // (no pasan por `fallos`: no son ítems de la lista y su precio vive en `carnes`)
+    grupos.push({ nombre: "Carnicería COTO", total: todos.length, fallaron: todos.filter((n) => !leidos.has(n)), carnes: true });
+  }
   if (SUCURSALES_COTO.length) {
     // El stock no cambia lo que se elige: es un aviso para que el usuario decida qué hacer
     const sinStock = [...resCoto, ...resCarnes, ...resAchuras].filter(([, el]) => el && Array.isArray(el.suc) && el.suc.length === 0).map(([name]) => name);
@@ -1627,6 +1763,7 @@ async function main() {
       console.log(`✘ ${name} → sin match (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("Dietética", NOMBRES_DIETETICA.length);
 
   // --- Farmacity ---
   console.log("\n— Farmacity —");
@@ -1644,6 +1781,7 @@ async function main() {
       console.log(`✘ ${name} → sin match (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("Farmacity", NOMBRES_FARMACITY.length);
 
   // --- Otros lugares (Laur, Asia Oriental) ---
   console.log("\n— Otros lugares —");
@@ -1661,6 +1799,7 @@ async function main() {
       console.log(`✘ ${name} → sin match (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("Otros lugares", NOMBRES_OTROS.length);
 
   // --- Frigorífico Pesce ---
   console.log("\n— Frigorífico Pesce —");
@@ -1678,6 +1817,7 @@ async function main() {
       console.log(`✘ ${name} → sin match o sin stock (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("Frigorífico Pesce", NOMBRES_PESCE.length);
 
   // --- Verdulería (referencia DIA vs COTO) ---
   console.log("\n— Verdulería (referencia DIA/COTO) —");
@@ -1699,6 +1839,7 @@ async function main() {
       console.log(`✘ ${name} → sin match en DIA ni COTO (queda el precio anterior si había)`);
     }
   }
+  cerrarGrupo("Verdulería", NOMBRES_VERDU.length);
 
   // --- Mercado Central (referencia mayorista para Verdulería) ---
   console.log("\n— Mercado Central (mayorista, último día publicado) —");
@@ -1711,21 +1852,30 @@ async function main() {
       const mc = mapaMC[nombre];
       console.log(mc ? `✔ ${nombre} → $${mc.p}/kg${mc.n ? ` (${mc.n})` : ""} · ${mc.f}` : `· ${nombre} → sin cotización ese día en el Central`);
     }
-  } catch (e) { console.log("MERCADO CENTRAL: error → " + e.message + " (quedan las referencias anteriores)"); }
+  } catch (e) {
+    console.log("MERCADO CENTRAL: error → " + e.message + " (quedan las referencias anteriores)");
+    extras.push("Mercado Central: no se pudo leer (quedan las referencias mayoristas anteriores)");
+  }
   console.log(`(${aplicarMC(precios, mapaMC, previoPrices)} referencias mayoristas en precios.json)`);
 
   if (ok === 0) {
+    publicarResumen(resumenCorrida({ grupos, precios, carnes, hoy, extras }));
     console.error("\nNingún ítem se pudo actualizar: no escribo el archivo para no romper nada.");
     process.exit(1);
   }
 
+  // fecha de la última lectura buena de cada precio (`l`): lo que falló hoy conserva la suya
+  const deLista = grupos.filter((g) => !g.carnes);
+  marcarLecturas(precios, [ITEMS, ITEMS_ELPUENTE].flatMap((l) => l.map((i) => i.name)).concat(NOMBRES_COTO, NOMBRES_DIETETICA, NOMBRES_FARMACITY, NOMBRES_OTROS, NOMBRES_PESCE, NOMBRES_VERDU),
+    deLista.flatMap((g) => g.fallaron), hoy, previo.version);
   fs.writeFileSync(archivo, JSON.stringify({ version: fechaHoyAR(), descuentos: DESCUENTOS, ...(carnes ? { carnes } : {}), prices: precios }, null, 2) + "\n");
   console.log(`\nListo: ${ok}/${ITEMS.length + ITEMS_ELPUENTE.length + NOMBRES_COTO.length + NOMBRES_DIETETICA.length + NOMBRES_FARMACITY.length + NOMBRES_OTROS.length + NOMBRES_PESCE.length + NOMBRES_VERDU.length} ítems actualizados en ${archivo} (versión ${fechaHoyAR()}).`);
   if (fallos.length) console.log("Sin match (revisar consultas): " + fallos.join(", "));
+  publicarResumen(resumenCorrida({ grupos, precios, carnes, hoy, extras }));
 }
 
 export {
-  parseQty, elegir, buscarVtex, paresDesdeVtex, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
+  parseQty, metrosRollo, elegir, buscarVtex, paresDesdeVtex, promoVtex, conDelta, DESCUENTOS, opcionesElPuente,
   ITEMS, ITEMS_ELPUENTE, parsearListadoElPuente, candidatosElPuente,
   ITEMS_COTO, NOMBRES_COTO, modaPrecios, promoCoto, normalCoto, paresDesdeCoto, buscarCoto, preciosCoto, leerSucursales, conSucursales, txtSucursales, stockLog, ACHURAS_CARNE,
   leerTiendasDia, disponiblesDeSimulacion, sucDeTiendas, stockDia,
@@ -1736,6 +1886,7 @@ export {
   ITEMS_PESCE, NOMBRES_PESCE, preciosPesce,
   VERDU_SIMPLES, VERDU_PICKS, NOMBRES_VERDU, regexVerdu, elegirVerdura, mejorVerdura, referenciaVerdu, preciosVerdu, catCoto, esDeVerduleria,
   MC_VERDU, mcParaVerdu, aplicarMC,
+  DIAS_VIEJO, diasEntre, marcarLecturas, resumenCorrida, publicarResumen,
   ITEMS_FARMACITY, NOMBRES_FARMACITY, preciosFarmacity,
 };
 

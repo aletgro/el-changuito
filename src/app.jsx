@@ -360,10 +360,30 @@ const opOnline = (v) => !!(v && typeof v === "object" && v.online);
 const OnlineChip = () => (
   <span className="text-xs font-semibold rounded-full" style={{ background: "#E3EDF7", color: "#1F4E79", padding: "2px 7px", whiteSpace: "nowrap" }}>solo online</span>
 );
+/* Precio que el robot no pudo volver a leer (pedido 10/12/2026): `l` de precios.json → `priceL` = fecha de
+   la última lectura buena. Si quedó DIAS_VIEJO días o más detrás de la foto de precios (no de hoy: si la
+   foto entera es vieja ya lo dice "Precios al…"), chip gris "precio del dd/mm" junto al precio. */
+const DIAS_VIEJO = 3;
+const diaDe = (f) => {
+  const m = String(f || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) / 86400000 : null;
+};
+const precioViejo = (it) => {
+  const l = diaDe(it.priceL), v = diaDe(it.priceV);
+  return it.price > 0 && l !== null && v !== null && v - l >= DIAS_VIEJO ? it.priceL.slice(0, 5) : "";
+};
+const ViejoChip = ({ it }) => {
+  const f = precioViejo(it);
+  if (!f) return null;
+  return (
+    <span className="text-xs rounded-full" title={`No se pudo leer el precio desde el ${f}: puede haber cambiado`}
+      style={{ background: "#EFEBE2", color: "#8A8170", padding: "2px 7px", whiteSpace: "nowrap" }}>precio del {f}</span>
+  );
+};
 const ETIQUETA_SRC = { dia: "DIA", coto: "COTO" };
 /* Página del producto en el sitio de origen (precios.json: `url`, o `urls: [{ n, url }]` en los
    compuestos de carnicería). En el ítem queda `priceLinks: [{ url, n? }]`; la pinta LinkChips. */
-const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["laurbuenosaires", "Laur"], ["laesquinadelasaceitunas", "la Esquina"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"], ["asiabaires", "Asia Oriental"]];
+const TIENDA_URL = [["supermercadosdia", "DIA"], ["coto.com", "COTO"], ["frutosare", "Frutos del Are"], ["newgarden", "New Garden"], ["farmacity", "Farmacity"], ["carmin", "Carmín"], ["laurbuenosaires", "Laur"], ["laesquinadelasaceitunas", "la Esquina"], ["tiendanova", "Tienda Nova"], ["tiendapesce", "Pesce"], ["asiabaires", "Asia Oriental"], ["lacteoselpuente", "El Puente"]];
 const tiendaDeUrl = (url) => {
   let host = "";
   try { host = new URL(url).hostname; } catch (e) { return ""; }
@@ -375,6 +395,8 @@ const tiendaDeUrl = (url) => {
 const LINK_FIJO = {
   "Aceitunas": [{ url: "https://www.laesquinadelasaceitunas.com/aceitunas" }],
 };
+/* Página del comercio, para entrar a mano desde su tarjeta en Listas y en Comprar (pedido 11/12/2026) */
+const LINK_COMERCIO = { puente: "https://ofertas.lacteoselpuente.com.ar/" };
 const linksDeItem = (it) => (it.price > 0 && it.priceLinks) || LINK_FIJO[it.name] || null;
 /* Grado de procesamiento según NOVA (pedido 09/12/2026), marcado muy sutil junto al nombre:
    "proc" = procesado (alimento + sal/aceite/vinagre, conservado: latas, quesos, aceitunas) ·
@@ -564,7 +586,7 @@ function applyPrices(stores, prices, version) {
           return { ...it, price: 0, priceNote: "", priceD: 0, priceDV: "", priceOp: null, priceSrc: "", priceMC: snap.mc || null, priceLinks: null, priceSuc: null, priceV: version };
         }
         if (snap && snap.p > 0 && it.priceV !== "manual@" + version) {
-          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceSuc: Array.isArray(snap.suc) ? snap.suc : null, priceV: version };
+          return { ...it, price: snap.p, priceNote: snap.n || "", priceD: snap.d || 0, priceDV: snap.dv || (snap.d ? version : ""), priceOp: snap.op || null, priceSrc: snap.s || "", priceMC: snap.mc || null, priceLinks: linksDe(snap), priceOnline: !!snap.online, priceSuc: Array.isArray(snap.suc) ? snap.suc : null, priceL: snap.l || "", priceV: version };
         }
         return it;
       }),
@@ -1273,6 +1295,7 @@ function PendingRow({ it, color, month, onBuy, onSpec, priceDate, descuentos = [
           <span className="text-sm font-semibold" style={{ color: "#2B2620" }}>{fmt(it.price)}</span>
           <DeltaBadge it={it} />
           {it.priceOnline ? <OnlineChip /> : null}
+          <ViejoChip it={it} />
           <SucChip suc={it.priceSuc} />
           {descuentos.map((d, i) => (
             <span key={i} className="text-xs" style={{ whiteSpace: "nowrap", color: esHoyDto(d) ? "#2F5E14" : "#A39B89", fontWeight: esHoyDto(d) ? 600 : 400 }}>
@@ -1352,6 +1375,7 @@ function PickPending({ it, color, month, onConfirm, dtoHoyDe = () => 0, dtoLocal
           <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
             <DeltaBadge it={it} />
             {it.priceOnline ? <OnlineChip /> : null}
+            <ViejoChip it={it} />
             <span className="text-sm font-semibold" style={{ color: "#2B2620" }}>{fmt(it.price)}</span>
           </span>
         ) : null}
@@ -1482,6 +1506,7 @@ function OportunidadesCard({ stores, patchItem }) {
       </span>
       <DeltaBadge it={f.it} />
       {f.it.priceOnline ? <OnlineChip /> : null}
+      <ViejoChip it={f.it} />
       <span className="text-sm font-semibold" style={{ color: "#2B2620" }}>{fmt(f.it.price)}</span>
       {accion || null}
     </div>
@@ -1931,6 +1956,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
   const subtotalDe = (rows) => rows.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.price > 0 ? i.price : 0), 0), 0);
   const totalEst = pendings.reduce((a, g) => a + subtotalDe(g.rows), 0);
   const totalSinPrecio = pendings.reduce((a, g) => a + g.rows.reduce((b, r) => b + r.items.filter((i) => !(i.price > 0)).length, 0), 0);
+  const totalViejos = pendings.reduce((a, g) => a + g.rows.reduce((b, r) => b + r.items.filter((i) => precioViejo(i)).length, 0), 0);
   // Subtotal que SÍ entra en la promo del comercio (deja afuera secciones/ítems excluidos y los
   // ítems de referencia que traen su propio comercio de origen, ej. verdulería vía DIA/COTO)
   const baseDtoDe = (cfg, rows) => rows.reduce((a, g) => a + g.items.reduce((b, i) => b + (i.price > 0 && !i.priceSrc && !excluidoDeDto(cfg, g.sec.name, i) ? i.price : 0), 0), 0);
@@ -1973,7 +1999,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
             </div>
           ) : null}
           <div className="text-xs mt-1" style={{ color: "#B3AB9A" }}>
-            Precios al {priceDate}{totalSinPrecio > 0 ? ` · ${totalSinPrecio} ítems sin precio` : ""}
+            Precios al {priceDate}{totalSinPrecio > 0 ? ` · ${totalSinPrecio} ítems sin precio` : ""}{totalViejos > 0 ? ` · ${totalViejos} con precio viejo` : ""}
           </div>
         </section>
       ) : null}
@@ -2006,6 +2032,7 @@ function ShoppingView({ stores, month, patchItem, priceDate, descuentos, carnes 
               </div>
             </header>
             <Desplegable abierto={!isCollapsed}>
+            {LINK_COMERCIO[store.id] ? <div className="px-4 pt-2"><LinkChips links={[{ url: LINK_COMERCIO[store.id] }]} /></div> : null}
             {dtos.length > 0 ? (
               <div className="px-4 pt-2 text-xs" style={{ color: "#6E6757" }}>
                 Dto. adicional:
@@ -2345,6 +2372,7 @@ function ListsView({ stores, month, patchItem, resetAll, descuentos = {}, dtosPr
             <Desplegable abierto={isOpen}>
               <div className="px-4 pb-3">
                 {store.note ? <p className="text-xs italic mb-2" style={{ color: "#A39B89" }}>{store.note}</p> : null}
+                {LINK_COMERCIO[store.id] ? <div className="mb-2"><LinkChips links={[{ url: LINK_COMERCIO[store.id] }]} /></div> : null}
                 <DtosEditor store={store} cfg={descuentos[store.id]} propio={!!dtosPropios[store.id]}
                   onGuardar={(promos) => setDtoStore(store.id, promos)} onReset={() => setDtoStore(store.id, null)} />
                 {store.sections.map((sec) => {
@@ -2478,6 +2506,7 @@ function DisplayRow({ it, color, month, onToggle, contexto = "", children = null
           <span className="text-sm font-semibold" style={{ color: it.have ? "#A39B89" : "#2B2620" }}>{fmt(it.price)}</span>
           <DeltaBadge it={it} />
           {it.priceOnline ? <OnlineChip /> : null}
+          <ViejoChip it={it} />
           <SucChip suc={it.priceSuc} />
         </span>
       ) : null}

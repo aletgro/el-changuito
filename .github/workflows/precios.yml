@@ -22,6 +22,7 @@ jobs:
           node-version: 20
 
       - name: Actualizar precios
+        id: robot
         # COTO_SUCURSALES: códigos de las sucursales de COTO donde comprás, separados por coma.
         # Va como SECRETO (GitHub → Settings → Secrets and variables → Actions → Secrets) para que
         # los códigos no queden a la vista: GitHub los enmascara y el robot solo nombra la posición
@@ -40,3 +41,12 @@ jobs:
           git add precios.json
           git diff --cached --quiet || git commit -m "Precios actualizados $(date +'%d/%m/%Y')"
           git push
+
+      # Los precios ya se publicaron; si el robot encontró algo grave (un comercio que hoy no devolvió
+      # nada, o precios que no se pueden leer desde hace 3 días o más) la corrida termina en ROJO para
+      # que GitHub mande el mail. El detalle queda en el resumen de la corrida.
+      - name: Avisar si algo anda mal
+        if: steps.robot.outputs.grave == 'true'
+        run: |
+          echo "::error title=Precios::Hay precios que no se pudieron leer: mirá el resumen de la corrida."
+          exit 1

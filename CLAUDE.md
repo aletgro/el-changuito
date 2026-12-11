@@ -27,7 +27,8 @@ scripts/sucursales-dia.mjs      ← lista en la terminal las tiendas de DIA (cer
   `el-changuito-dtos-v1`, con forma `{ [storeId]: [{ dia, pct, min?, tope? }] }`.
 - **Modelo**: `stores[] → sections[] → items[]`. Ítem: `{ id, name, note, have, spec, price,
   priceNote, priceD, priceV }` (`priceD` = variación en $ contra la foto anterior; la
-  pinta `DeltaBadge` como ▲/▼ con porcentaje, y se limpia al editar a mano), `priceMC`
+  pinta `DeltaBadge` como ▲/▼ con porcentaje, y se limpia al editar a mano), `priceL` (fecha
+  de la última lectura buena del robot, `l` de `precios.json`; ver "Fallas de lectura y avisos"), `priceMC`
   (solo Verdulería: `{ p: $/kg mayorista del Mercado Central, f: "dd/mm/aaaa", n?: etiqueta }`,
   lo pinta `MCLine` como línea aparte del precio minorista; en los picks va por opción en
   `priceOp[nombre].mc`), `priceLinks` (`[{ url, n? }]`: página del producto en el sitio de
@@ -165,7 +166,7 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
    Garden"); el precio viejo se borra, era otro producto.
 2. **Service worker**: tras cualquier cambio en archivos cacheados (app.js, styles,
    index, íconos), subir la versión `changuito-vN` en `sw.js` o los celulares siguen
-   viendo la versión vieja. Hoy va por **v42**. `precios.json` es red-primero: no requiere bump.
+   viendo la versión vieja. Hoy va por **v43**. `precios.json` es red-primero: no requiere bump.
 3. **Los nombres de ítems son claves**: `precios.json` y el robot matchean por el `name`
    exacto del ítem (tildes incluidas). Renombrar un ítem rompe su precio → actualizar
    también `ITEMS`/`ITEMS_ELPUENTE` en el robot, la `PRICES` embebida y agregar migración.
@@ -214,6 +215,23 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   la primera página y en Farmacity "pasta dental" (147 resultados) la Oral B 4 en 1 de
   180 g a $3.351 quedaba en la segunda; "desodorante" tiene 450. Conserva el precio
   anterior si un ítem no matchea; nunca escribe si TODO falló.
+- **Fallas de lectura y avisos** (pedido 10/12/2026): una falla nunca borra un precio (queda el de
+  la última lectura buena), pero ahora se NOTA. Cada entrada de `prices` lleva `l` = fecha de la
+  última lectura buena (`marcarLecturas()` al final de la corrida: hoy para lo leído; lo que falló
+  conserva la suya, o toma la `version` de la foto anterior si no tenía); los cortes y achuras de
+  `carnes` también (`juntarCortes()`/`armarCarnes()`). En la app es `priceL` y, si quedó
+  `DIAS_VIEJO` (3) días o más detrás de la foto (`version`, no de hoy: si la foto entera es vieja ya
+  lo dice "Precios al…"), `ViejoChip` pinta "precio del dd/mm" en gris junto al precio (Listas,
+  Comprar, Oportunidades) y el "Total estimado" suma "· N con precio viejo". Los cortes de la
+  recomendación de carnicería no llevan chip (solo el aviso del robot). Al terminar, `resumenCorrida()`
+  junta, por comercio (`cerrarGrupo()` en `main`): **errores** = un comercio que hoy no devolvió
+  NADA, o precios sin poder leerse hace 3 días o más; **avisos** = ítems que fallaron hoy con precio
+  reciente, Mercado Central caído, stock por tienda de DIA sin respuesta; **notas** = ítems sin
+  precio nunca (Achiote) o sin referencia. `publicarResumen()` lo imprime ("— Resumen —") y en GitHub
+  deja anotaciones `::error`/`::warning`, el resumen de la corrida (`GITHUB_STEP_SUMMARY`) y la
+  salida `grave`: el paso "Avisar si algo anda mal" del workflow, DESPUÉS de commitear los precios,
+  termina la corrida en ROJO para que llegue el mail (los avisos quedan en amarillo, sin mail). Si
+  NINGÚN ítem se leyó, como antes, no escribe y sale con error.
 - Página del producto ("ver en el navegador", pedido 07/09/2026): cada candidato lleva
   `url` (VTEX `link` · COTO `https://www.coto.com.ar/productos/<slug>/` + `data.url` (`urlCoto()`; la ruta en singular NO renderiza el producto, verificado 07/09/2026) · Frutos del
   Are `permalink` (la variación trae el peso preseleccionado) · New Garden `url_key` +
@@ -271,6 +289,8 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   El resumen marca "· tuyo" cuando hay config propia y "Volver al de la app" la borra.
   Al abrir el editor, si dos promos del JSON pisan el mismo día (lunes -30% y lun-vie -20%)
   se carga la mejor, como hace el resto de la app.
+- **Página del comercio** (11/12/2026): `LINK_COMERCIO` en `src/app.jsx` (por id; hoy solo El Puente →
+  ofertas.lacteoselpuente.com.ar) pinta la píldora "ver en El Puente ↗" al abrir su tarjeta, en Listas y en Comprar.
 - **Solo online** (pedido 09/09/2026): DIA/Farmacity lo anuncian en el NOMBRE del teaser o
   del highlight ("2x1 Solo Web#…", "-50% Solo Web#…"; `ONLINE_RE` en el robot, mirando
   `DiscountHighLight`+`clusterHighlights` para el descuento ya aplicado y
@@ -664,6 +684,15 @@ Deploy: push a `main` republica el sitio (GitHub Pages o Netlify conectado al re
   del tamaño que sea (`unit:"un", qty:1, comparaPor:"l"`); antes `unit:"l", qty:1` hacía
   comprar 2× 900 ml para "cubrir" el litro. `q` son dos búsquedas: con "para ropa" DIA no
   devuelve el doypack de 3 L, que es el más barato por litro.
+- **Papel higiénico y Rollo de cocina** (11/12/2026, pedido del usuario): UN paquete, el más barato POR
+  METRO (`unit:"un", qty:1, comparaPor:"m"`; 4 × 30 m = 120 m); la nota termina en los metros del paquete y
+  el $/m con un decimal ("· 120 m · $11/m"). No distingue simple de doble hoja; lo que no dice los metros
+  no compite. En los rollos de cocina DIA publica PAÑOS y no metros: `metrosRollo()` (campo `medir` del
+  ítem, que reemplaza a `parseQty` en `elegir()`) hace rollos × paños × largo del paño, con los largos
+  leídos de los envases en `FICHAS_ROLLO` (si no hay ficha, 20 cm). OJO: el "Golf 3 Ud. 40 Mt." son 40 PAÑOS por
+  rollo (el nombre de DIA está mal): con el "40 m" ganaba siempre.
+- **Bolsa de basura baño** (11/12/2026): DIA dejó de devolver resultados para "bolsas de residuos"; `q` son
+  tres búsquedas ("bolsa residuo" trae las de marca DIA). Se descartan consorcio y las de 60 cm de ancho o más.
 - **Marcas preferidas** (campo `marca: { re, nombre }` en la config del ítem): el
   criterio sigue siendo el más barato, pero si la marca preferida no gana, la nota
   muestra su precio y diferencia para que el usuario decida. Hoy: Agua = Glaciar ·
